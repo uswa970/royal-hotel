@@ -1,0 +1,744 @@
+
+<%- include('../../partials/sidebar') %>
+
+<%
+    const departmentList = typeof departments !== 'undefined' && Array.isArray(departments)
+        ? departments
+        : [];
+
+    const departmentCount = departmentList.length;
+
+    const activeDepartmentCount = departmentList.filter(
+        dept => dept.status === 'Active'
+    ).length;
+
+    const inactiveDepartmentCount = departmentList.filter(
+        dept => dept.status !== 'Active'
+    ).length;
+%>
+
+<style>
+    :root {
+        --black: #080808;
+        --brown: #21130F;
+        --brown-light: #382218;
+        --gold: #D6A84B;
+        --light-gold: #F4D58A;
+        --text: #E8DED0;
+        --muted: #B99C7C;
+        --border: rgba(214,168,75,.25);
+        --shadow: 0 10px 30px rgba(0,0,0,.4);
+    }
+
+    * {
+        box-sizing: border-box;
+        scrollbar-width: none;
+    }
+
+    *::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+    }
+
+    html, body {
+        margin: 0;
+        min-height: 100%;
+        background: var(--black) !important;
+        color: var(--text);
+        font-family: Arial, sans-serif;
+    }
+
+    .department-page {
+        width: calc(100% - 280px);
+        min-height: 100vh;
+        margin-left: 280px;
+        padding: 30px;
+        overflow-x: hidden;
+        background:
+            radial-gradient(ellipse at 85% 5%, rgba(214,168,75,.13), transparent 35%),
+            radial-gradient(ellipse at 5% 90%, rgba(115,75,40,.09), transparent 35%),
+            var(--black);
+        animation: deptPageReveal .9s ease both;
+    }
+
+    @keyframes deptPageReveal {
+        from {
+            opacity: 0;
+            filter: blur(9px);
+            transform: translateY(25px);
+        }
+        to {
+            opacity: 1;
+            filter: blur(0);
+            transform: translateY(0);
+        }
+    }
+
+    .page-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 18px;
+        margin-bottom: 28px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border);
+        position: relative;
+        animation: deptHeadingReveal .8s .15s ease both;
+    }
+
+    .page-heading::after {
+        content: "";
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        width: 150px;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+        animation: goldLineMove 3s infinite ease-in-out;
+    }
+
+    @keyframes deptHeadingReveal {
+        from { opacity: 0; transform: translateX(-35px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes goldLineMove {
+        0%, 100% { transform: translateX(0); opacity: .5; }
+        50% { transform: translateX(75px); opacity: 1; }
+    }
+
+    .page-heading h2 {
+        margin: 0 0 8px;
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: .5px;
+        color: var(--light-gold);
+        text-shadow: 0 0 18px rgba(214,168,75,.2);
+    }
+
+    .page-heading p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .heading-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .gold-btn {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 7px;
+        padding: 11px 17px;
+        border: 1px solid var(--gold);
+        border-radius: 7px;
+        background: linear-gradient(135deg, var(--gold), var(--light-gold));
+        color: var(--black);
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all .35s ease;
+    }
+
+    .gold-btn:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 9px 22px rgba(214,168,75,.25);
+        filter: brightness(1.08);
+    }
+
+    .gold-btn:active {
+        transform: scale(.96);
+    }
+
+    .dark-btn {
+        background: var(--black);
+        color: var(--light-gold);
+        border: 1px solid var(--gold);
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 19px;
+        margin-bottom: 28px;
+        perspective: 1000px;
+    }
+
+    .stat-card {
+        position: relative;
+        overflow: hidden;
+        padding: 23px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: linear-gradient(145deg, var(--brown-light), var(--brown), var(--black));
+        box-shadow: var(--shadow);
+        transition: transform .4s ease, border-color .4s ease, box-shadow .4s ease;
+        animation: deptCardReveal .85s cubic-bezier(.2,.8,.2,1) both;
+    }
+
+    .stat-card:nth-child(1) { animation-delay: .2s; }
+    .stat-card:nth-child(2) { animation-delay: .35s; }
+    .stat-card:nth-child(3) { animation-delay: .5s; }
+
+    @keyframes deptCardReveal {
+        from {
+            opacity: 0;
+            transform: translateY(45px) rotateX(15deg) scale(.94);
+            filter: blur(5px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) rotateX(0) scale(1);
+            filter: blur(0);
+        }
+    }
+
+    .stat-card::before {
+        content: "";
+        position: absolute;
+        top: -45px;
+        right: -35px;
+        width: 125px;
+        height: 125px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(214,168,75,.25), transparent 70%);
+        transition: transform .5s ease;
+    }
+
+    .stat-card::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -110%;
+        width: 70%;
+        height: 100%;
+        transform: skewX(-25deg);
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,.08), transparent);
+        transition: left .8s ease;
+    }
+
+    .stat-card:hover::after { left: 150%; }
+    .stat-card:hover::before { transform: scale(1.6); }
+
+    .stat-card:hover {
+        transform: translateY(-9px) scale(1.025);
+        border-color: var(--gold);
+        box-shadow: 0 16px 35px rgba(214,168,75,.16);
+    }
+
+    .stat-icon {
+        font-size: 27px;
+        margin-bottom: 13px;
+        position: relative;
+        z-index: 1;
+        filter: drop-shadow(0 0 8px rgba(214,168,75,.35));
+        transition: transform .4s ease;
+    }
+
+    .stat-card:hover .stat-icon {
+        transform: rotateY(180deg) scale(1.2);
+    }
+
+    .stat-card p {
+        margin: 0 0 12px;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 600;
+        position: relative;
+        z-index: 1;
+    }
+
+    .stat-card h3 {
+        margin: 0;
+        color: var(--light-gold);
+        font-size: 32px;
+        font-weight: 800;
+        position: relative;
+        z-index: 1;
+        text-shadow: 0 3px 15px rgba(214,168,75,.2);
+    }
+
+    .total-card { border-left: 5px solid var(--gold); }
+    .active-card { border-left: 5px solid #36b879; }
+    .inactive-card { border-left: 5px solid #d65b5b; }
+
+    .department-panel {
+        padding: 24px;
+        border: 1px solid var(--border);
+        border-radius: 13px;
+        background: linear-gradient(145deg, #1b120d, #100b08);
+        box-shadow: var(--shadow);
+        animation: deptPanelReveal .9s .6s ease both;
+        transition: border-color .35s ease;
+    }
+
+    @keyframes deptPanelReveal {
+        from { opacity: 0; transform: translateY(35px) scale(.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .department-panel:hover {
+        border-color: rgba(214,168,75,.5);
+    }
+
+    .panel-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .panel-heading h3 {
+        margin: 0;
+        color: var(--light-gold);
+        font-size: 20px;
+    }
+
+    .toolbar { margin-bottom: 20px; }
+
+    .search-form {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+        width: 100%;
+    }
+
+    .search-form input {
+        flex: 1;
+        min-width: 220px;
+        padding: 12px 14px;
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        background: var(--black);
+        color: var(--text);
+        outline: none;
+        font-size: 13px;
+        transition: all .3s ease;
+    }
+
+    .search-form input:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 4px rgba(214,168,75,.12);
+    }
+
+    .search-form input::placeholder { color: var(--muted); }
+
+    .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        border-radius: 9px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .department-table {
+        width: 100%;
+        min-width: 750px;
+        border-collapse: collapse;
+        background: var(--brown);
+    }
+
+    .department-table th,
+    .department-table td {
+        padding: 15px 13px;
+        border-bottom: 1px solid var(--border);
+        text-align: left;
+        color: var(--text);
+        font-size: 13px;
+    }
+
+    .department-table th {
+        background: #100b08;
+        color: var(--light-gold);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: .6px;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .department-table tbody tr {
+        transition: transform .3s ease, box-shadow .3s ease;
+        animation: deptRowReveal .6s ease both;
+    }
+
+    .department-table tbody tr:nth-child(1) { animation-delay: .7s; }
+    .department-table tbody tr:nth-child(2) { animation-delay: .8s; }
+    .department-table tbody tr:nth-child(3) { animation-delay: .9s; }
+    .department-table tbody tr:nth-child(4) { animation-delay: 1s; }
+    .department-table tbody tr:nth-child(5) { animation-delay: 1.1s; }
+
+    @keyframes deptRowReveal {
+        from { opacity: 0; transform: translateX(-20px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    .department-table tbody tr:hover {
+        transform: scale(1.003);
+        box-shadow: inset 4px 0 var(--gold);
+    }
+
+    .department-table tbody tr:hover td {
+        background: #302015;
+        color: var(--light-gold);
+    }
+
+    .status {
+        display: inline-block;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .active {
+        background: rgba(54,184,121,.16);
+        color: #72e2a8;
+        border: 1px solid rgba(54,184,121,.3);
+    }
+
+    .inactive {
+        background: rgba(214,91,91,.16);
+        color: #ff9292;
+        border: 1px solid rgba(214,91,91,.3);
+    }
+
+    .action-buttons {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .action-buttons form { margin: 0; }
+
+    .action-btn {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 5px;
+        padding: 8px 11px;
+        margin: 2px;
+        border: none;
+        border-radius: 5px;
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all .3s ease;
+    }
+
+    .action-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 14px rgba(0,0,0,.3);
+        filter: brightness(1.12);
+    }
+
+    .view-btn { background: var(--gold); color: #080808; }
+
+    .edit-btn {
+        background: #4a3024;
+        color: var(--light-gold);
+        border: 1px solid rgba(214,168,75,.25);
+    }
+
+    .delete-btn { background: #a52a2a; color: white; }
+
+    .empty-message {
+        text-align: center !important;
+        padding: 35px !important;
+        color: var(--muted) !important;
+        font-size: 14px !important;
+    }
+
+    .main-footer {
+        background: var(--black) !important;
+        border-top: 1px solid var(--border) !important;
+    }
+
+    @media(max-width: 1100px) {
+        .department-page {
+            width: calc(100% - 250px);
+            margin-left: 250px;
+            padding: 24px;
+        }
+
+        .stats-grid { gap: 14px; }
+    }
+
+    @media(max-width: 1000px) {
+        .department-page {
+            width: 100%;
+            margin-left: 0;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media(max-width: 650px) {
+        .department-page { padding: 16px; }
+
+        .page-heading {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .page-heading h2 { font-size: 23px; }
+
+        .heading-actions { width: 100%; }
+
+        .heading-actions > * {
+            flex: 1;
+            text-align: center;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+            gap: 13px;
+        }
+
+        .stat-card { padding: 19px; }
+        .department-panel { padding: 15px; }
+        .panel-heading h3 { font-size: 18px; }
+
+        .search-form { flex-direction: column; }
+
+        .search-form input {
+            width: 100%;
+            min-width: 0;
+        }
+
+        .search-form > * {
+            width: 100%;
+            text-align: center;
+        }
+    }
+
+    @media(max-width: 360px) {
+        .department-page { padding: 11px; }
+        .page-heading h2 { font-size: 21px; }
+        .department-panel { padding: 11px; }
+        .stat-card h3 { font-size: 27px; }
+    }
+
+    @media print {
+        .no-print,
+        .admin-sidebar,
+        header,
+        footer {
+            display: none !important;
+        }
+
+        .department-page {
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: white !important;
+            color: black !important;
+            animation: none !important;
+        }
+
+        .stat-card,
+        .department-panel {
+            background: white !important;
+            color: black !important;
+            box-shadow: none !important;
+            border: 1px solid #ccc !important;
+            animation: none !important;
+        }
+
+        .stat-card h3,
+        .stat-card p,
+        .panel-heading h3,
+        .department-table th,
+        .department-table td {
+            color: black !important;
+        }
+
+        .department-table th,
+        .department-table td {
+            background: white !important;
+            border-color: #ccc !important;
+        }
+
+        .department-table { min-width: 100% !important; }
+        .table-wrapper { overflow: visible !important; }
+    }
+
+    @media(prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: .01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: .01ms !important;
+        }
+    }
+</style>
+
+<main class="department-page">
+
+    <div class="page-heading">
+        <div>
+            <h2>🏢 Departments Management</h2>
+            <p>Manage and monitor all Royal Hotel departments</p>
+        </div>
+
+        <div class="heading-actions no-print">
+            <a href="/admin/departments/add" class="gold-btn">
+                ➕ Add Department
+            </a>
+
+        
+        </div>
+    </div>
+
+    <section class="stats-grid">
+
+        <div class="stat-card total-card">
+            <div class="stat-icon">🏢</div>
+            <p>Total Departments</p>
+            <h3><%= departmentCount %></h3>
+        </div>
+
+        <div class="stat-card active-card">
+            <div class="stat-icon">✅</div>
+            <p>Active Departments</p>
+            <h3><%= activeDepartmentCount %></h3>
+        </div>
+
+        <div class="stat-card inactive-card">
+            <div class="stat-icon">⏸️</div>
+            <p>Inactive Departments</p>
+            <h3><%= inactiveDepartmentCount %></h3>
+        </div>
+
+    </section>
+
+    <section class="department-panel">
+
+        <div class="panel-heading">
+            <h3>📋 All Departments</h3>
+        </div>
+
+        <div class="toolbar no-print">
+            <form action="/admin/departments" method="GET" class="search-form">
+
+                <input
+                    type="text"
+                    name="search"
+                    placeholder="🔍 Search department..."
+                    value="<%= typeof search !== 'undefined' ? search : '' %>"
+                >
+
+                <button type="submit" class="gold-btn">
+                    🔍 Search
+                </button>
+
+                <a href="/admin/departments" class="gold-btn dark-btn">
+                    ↻ Reset
+                </a>
+
+            </form>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="department-table">
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Department Name</th>
+                        <th>Department Code</th>
+                        <th>Manager</th>
+                        <th>Status</th>
+                        <th class="no-print">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <% if (departmentList.length > 0) { %>
+
+                        <% departmentList.forEach((department, index) => { %>
+                            <tr>
+                                <td><%= index + 1 %></td>
+
+                                <td>
+                                    <strong>🏢 <%= department.departmentName || 'N/A' %></strong>
+                                </td>
+
+                                <td><%= department.departmentCode || 'N/A' %></td>
+
+                                <td>
+                                    👤 <%= department.managerName || "Not Assigned" %>
+                                </td>
+
+                                <td>
+                                    <span class="status <%= department.status === 'Active' ? 'active' : 'inactive' %>">
+                                        <%= department.status || 'Inactive' %>
+                                    </span>
+                                </td>
+
+                                <td class="no-print">
+                                    <div class="action-buttons">
+
+                                        <a
+                                            href="/admin/departments/details/<%= department._id %>"
+                                            class="action-btn view-btn">
+                                            👁️ View
+                                        </a>
+
+                                        <a
+                                            href="/admin/departments/edit/<%= department._id %>"
+                                            class="action-btn edit-btn">
+                                            ✏️ Edit
+                                        </a>
+
+                                        <form
+                                            action="/admin/departments/delete/<%= department._id %>"
+                                            method="POST"
+                                            onsubmit="return confirm('Kya aap is department ko delete karna chahte hain?')">
+
+                                            <button type="submit" class="action-btn delete-btn">
+                                                🗑️ Delete
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }) %>
+
+                    <% } else { %>
+
+                        <tr>
+                            <td colspan="6" class="empty-message">
+                                🏢 No departments found. Add your first department!
+                            </td>
+                        </tr>
+
+                    <% } %>
+
+                </tbody>
+
+            </table>
+        </div>
+
+    </section>
+
+</main>
+
+<%- include('../../partials/footer') %>

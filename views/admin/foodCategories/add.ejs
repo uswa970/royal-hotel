@@ -1,0 +1,162 @@
+
+<%- include('../../partials/header', { pageTitle: 'Add Food Category | Royal Hotel' }) %>
+<%- include('../../partials/sidebar') %>
+
+<style>
+    :root {
+        --food-sidebar-width:var(--sidebar-width,280px);
+        --food-bg:#080808;
+        --food-card:#211711;
+        --food-gold:#d6a84b;
+        --food-muted:#b9a99b;
+        --food-border:rgba(214,168,75,.23);
+    }
+
+    * { box-sizing:border-box; }
+    html,body { margin:0; background:var(--food-bg); scrollbar-width:none; }
+    *::-webkit-scrollbar { display:none; }
+
+    .food-page {
+        min-height:100vh;
+        width:calc(100% - var(--food-sidebar-width));
+        margin-left:var(--food-sidebar-width);
+        padding:35px;
+        background:var(--food-bg);
+        color:#fff;
+        animation:foodIn .8s ease both;
+    }
+
+    @keyframes foodIn {
+        from { opacity:0; transform:translateY(22px); }
+        to { opacity:1; transform:translateY(0); }
+    }
+
+    .food-heading { margin-bottom:25px; }
+    .food-heading h1 { color:var(--food-gold); margin:0 0 8px; font-size:30px; }
+    .food-heading p { color:var(--food-muted); margin:0; }
+
+    .food-form-card {
+        max-width:850px;
+        padding:28px;
+        border-radius:16px;
+        background:linear-gradient(145deg,#291d15,#17100c);
+        border:1px solid var(--food-border);
+        box-shadow:0 15px 40px rgba(0,0,0,.3);
+        animation:foodGlow 4s ease-in-out infinite;
+    }
+
+    @keyframes foodGlow {
+        0%,100% { box-shadow:0 10px 30px rgba(214,168,75,.06); }
+        50% { box-shadow:0 10px 35px rgba(214,168,75,.18); }
+    }
+
+    .food-field { margin-bottom:22px; }
+    .food-field label {
+        display:block;
+        margin-bottom:9px;
+        color:var(--food-gold);
+        font-weight:700;
+        font-size:14px;
+    }
+
+    .food-field input,
+    .food-field textarea,
+    .food-field select {
+        width:100%;
+        padding:14px 15px;
+        background:#100c09;
+        border:1px solid rgba(214,168,75,.25);
+        border-radius:9px;
+        outline:none;
+        color:#fff;
+        font:inherit;
+        transition:.3s;
+    }
+
+    .food-field textarea { min-height:125px; resize:vertical; }
+    .food-field input:focus,
+    .food-field textarea:focus,
+    .food-field select:focus {
+        border-color:var(--food-gold);
+        box-shadow:0 0 0 3px rgba(214,168,75,.1);
+    }
+
+    .food-field select option { background:#211711; color:#fff; }
+
+    .food-buttons { display:flex; flex-wrap:wrap; gap:12px; margin-top:25px; }
+
+    .food-btn {
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        gap:8px;
+        padding:13px 22px;
+        border:0;
+        border-radius:8px;
+        background:linear-gradient(135deg,#e5bd62,#b9852d);
+        color:#160f09;
+        font-weight:800;
+        text-decoration:none;
+        cursor:pointer;
+        transition:.3s;
+    }
+
+    .food-btn:hover { transform:translateY(-4px); box-shadow:0 8px 20px rgba(214,168,75,.25); }
+    .food-cancel { background:#493329; color:#fff; }
+
+    @media(max-width:750px) {
+        .food-page { width:100%; margin-left:0; padding:85px 16px 25px; }
+        .food-form-card { padding:20px; }
+        .food-heading h1 { font-size:25px; }
+        .food-buttons .food-btn { flex:1; }
+    }
+
+    @media(min-width:751px) and (max-width:1024px) {
+        .food-page { padding:25px 18px; }
+    }
+
+    @media(max-width:420px) {
+        .food-buttons { flex-direction:column; }
+        .food-buttons .food-btn { width:100%; }
+    }
+</style>
+
+<main class="food-page">
+    <div class="food-heading">
+        <h1><i class="fas fa-plus-circle"></i> Add Food Category</h1>
+        <p>Create a new category for Royal Hotel food services</p>
+    </div>
+
+    <div class="food-form-card">
+        <form action="/admin/food-categories/add" method="POST">
+            <div class="food-field">
+                <label for="categoryName">Category Name *</label>
+                <input type="text" id="categoryName" name="categoryName"
+                       placeholder="Enter category name" required maxlength="100">
+            </div>
+
+            <div class="food-field">
+                <label for="description">Description</label>
+                <textarea id="description" name="description"
+                          placeholder="Enter category description"></textarea>
+            </div>
+
+            <div class="food-field">
+                <label for="status">Status</label>
+                <select id="status" name="status">
+                    <option value="Active" selected>Active</option>
+                    <option value="Inactive">Inactive</option>
+                </select>
+            </div>
+
+            <div class="food-buttons">
+                <button type="submit" class="food-btn">
+                    <i class="fas fa-save"></i> Save Category
+                </button>
+                <a href="/admin/food-categories" class="food-btn food-cancel">
+                    <i class="fas fa-arrow-left"></i> Back
+                </a>
+            </div>
+        </form>
+    </div>
+</main>

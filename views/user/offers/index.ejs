@@ -1,0 +1,808 @@
+<%- include('../partials/navbar') %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><%= title %></title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+    --bg:#080808;
+    --card:#1b120d;
+    --brown:#21130f;
+    --brown-light:#382218;
+    --gold:#d6a84b;
+    --light-gold:#f4d58a;
+    --text:#fff;
+    --muted:#b9a99b;
+    --border:rgba(214,168,75,.25);
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+    background:
+        radial-gradient(ellipse at 10% 5%,rgba(214,168,75,.10),transparent 35%),
+        radial-gradient(ellipse at 90% 50%,rgba(56,34,24,.30),transparent 40%),
+        var(--bg);
+    color:var(--text);
+    font-family:'Poppins',sans-serif;
+    min-height:100vh;
+    overflow-x:hidden;
+}
+
+body::-webkit-scrollbar{
+    display:none;
+}
+
+/* Background Decoration */
+
+body::before{
+    content:"";
+    position:fixed;
+    width:350px;
+    height:350px;
+    border:1px solid rgba(214,168,75,.07);
+    border-radius:50%;
+    top:12%;
+    left:-180px;
+    pointer-events:none;
+    animation:rotateDecoration 35s linear infinite;
+}
+
+body::after{
+    content:"";
+    position:fixed;
+    width:280px;
+    height:280px;
+    border:1px solid rgba(214,168,75,.08);
+    border-radius:50%;
+    bottom:-130px;
+    right:-100px;
+    pointer-events:none;
+    animation:rotateDecoration 30s linear infinite reverse;
+}
+
+@keyframes rotateDecoration{
+    to{transform:rotate(360deg)}
+}
+
+/* Main Container */
+
+.page{
+    max-width:1350px;
+    width:92%;
+    margin:auto;
+    padding:45px 0 70px;
+    position:relative;
+    z-index:1;
+    animation:pageReveal 1s ease both;
+}
+
+@keyframes pageReveal{
+    from{
+        opacity:0;
+        transform:translateY(35px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+/* Hero Section */
+
+.hero{
+    position:relative;
+    text-align:center;
+    padding:55px 20px 48px;
+    margin-bottom:38px;
+    border:1px solid var(--border);
+    border-radius:24px;
+    background:
+        linear-gradient(135deg,rgba(56,34,24,.88),rgba(8,8,8,.96)),
+        var(--brown);
+    overflow:hidden;
+    box-shadow:0 20px 55px rgba(0,0,0,.4);
+}
+
+.hero::before{
+    content:"";
+    position:absolute;
+    width:400px;
+    height:400px;
+    border-radius:50%;
+    background:rgba(214,168,75,.10);
+    filter:blur(90px);
+    top:-250px;
+    left:calc(50% - 200px);
+    animation:glowPulse 5s ease-in-out infinite alternate;
+}
+
+@keyframes glowPulse{
+    from{opacity:.4;transform:scale(.8)}
+    to{opacity:1;transform:scale(1.2)}
+}
+
+.hero-content{
+    position:relative;
+    z-index:2;
+}
+
+.eyebrow{
+    color:var(--light-gold);
+    text-transform:uppercase;
+    letter-spacing:5px;
+    font-size:12px;
+    font-weight:600;
+    margin-bottom:15px;
+}
+
+.hero h1{
+    font-family:'Cormorant Garamond',serif;
+    font-size:clamp(38px,6vw,66px);
+    line-height:1.1;
+    color:var(--gold);
+    font-weight:700;
+    text-shadow:0 0 25px rgba(214,168,75,.20);
+}
+
+.hero h1 span{
+    color:#fff;
+}
+
+.hero-description{
+    max-width:650px;
+    margin:17px auto 25px;
+    color:var(--muted);
+    font-size:14px;
+    line-height:1.9;
+}
+
+.gold-line{
+    width:90px;
+    height:2px;
+    margin:0 auto;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+
+/* Add Offer Button */
+
+.add-offer{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    padding:13px 25px;
+    margin-top:28px;
+    border-radius:50px;
+    background:linear-gradient(135deg,var(--light-gold),var(--gold));
+    color:#160e08;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:700;
+    box-shadow:0 7px 25px rgba(214,168,75,.20);
+    transition:all .35s ease;
+}
+
+.add-offer:hover{
+    transform:translateY(-5px) scale(1.04);
+    box-shadow:0 12px 35px rgba(214,168,75,.38);
+}
+
+/* Section Heading */
+
+.section-heading{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    margin:42px 0 23px;
+    flex-wrap:wrap;
+}
+
+.section-heading h2{
+    font-family:'Cormorant Garamond',serif;
+    font-size:32px;
+    color:var(--light-gold);
+}
+
+.section-heading p{
+    color:var(--muted);
+    font-size:12px;
+}
+
+/* Alerts */
+
+.alert{
+    padding:14px 18px;
+    border-radius:10px;
+    margin:15px 0;
+    font-size:13px;
+    animation:alertEnter .5s ease both;
+}
+
+@keyframes alertEnter{
+    from{opacity:0;transform:translateX(-15px)}
+    to{opacity:1;transform:translateX(0)}
+}
+
+.alert.success{
+    background:rgba(25,90,45,.25);
+    border:1px solid #397849;
+    color:#a9efb4;
+}
+
+.alert.error{
+    background:rgba(130,30,25,.20);
+    border:1px solid #873c32;
+    color:#ffc0b8;
+}
+
+/* Offer Grid */
+
+.offer-grid{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:27px;
+}
+
+/* Offer Card */
+
+.offer-card{
+    position:relative;
+    background:linear-gradient(145deg,#241710,#100b08);
+    border:1px solid var(--border);
+    border-radius:18px;
+    overflow:hidden;
+    min-width:0;
+    transition:transform .45s cubic-bezier(.2,.8,.2,1),
+               border-color .35s,
+               box-shadow .35s;
+    animation:cardReveal .8s ease both;
+}
+
+.offer-card:nth-child(2){animation-delay:.12s}
+.offer-card:nth-child(3){animation-delay:.24s}
+.offer-card:nth-child(4){animation-delay:.36s}
+.offer-card:nth-child(5){animation-delay:.48s}
+.offer-card:nth-child(6){animation-delay:.60s}
+
+@keyframes cardReveal{
+    from{
+        opacity:0;
+        transform:translateY(35px) scale(.97);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0) scale(1);
+    }
+}
+
+.offer-card:hover{
+    transform:translateY(-11px);
+    border-color:var(--gold);
+    box-shadow:
+        0 20px 45px rgba(0,0,0,.55),
+        0 0 25px rgba(214,168,75,.10);
+}
+
+/* Offer Image */
+
+.image-box{
+    height:220px;
+    position:relative;
+    overflow:hidden;
+    background:linear-gradient(135deg,#382218,#100b08);
+}
+
+.image-box img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+    transition:transform .8s ease;
+}
+
+.offer-card:hover .image-box img{
+    transform:scale(1.09);
+}
+
+.image-placeholder{
+    height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:70px;
+    color:var(--gold);
+    background:
+        radial-gradient(circle,rgba(214,168,75,.15),transparent 65%),
+        linear-gradient(135deg,#382218,#100b08);
+}
+
+/* Image Overlay */
+
+.image-box::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(0deg,rgba(8,8,8,.8),transparent 65%);
+    pointer-events:none;
+}
+
+/* Discount Badge */
+
+.discount-badge{
+    position:absolute;
+    top:16px;
+    right:15px;
+    z-index:2;
+    padding:9px 15px;
+    border-radius:50px;
+    background:linear-gradient(135deg,var(--light-gold),var(--gold));
+    color:#160e08;
+    font-size:12px;
+    font-weight:800;
+    box-shadow:0 5px 18px rgba(0,0,0,.35);
+    animation:badgeFloat 3s ease-in-out infinite;
+}
+
+@keyframes badgeFloat{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-5px)}
+}
+
+/* Card Body */
+
+.offer-content{
+    padding:23px;
+}
+
+.offer-title{
+    font-family:'Cormorant Garamond',serif;
+    font-size:27px;
+    font-weight:700;
+    color:var(--light-gold);
+    line-height:1.2;
+    margin-bottom:11px;
+}
+
+.offer-description{
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.9;
+    min-height:48px;
+    overflow-wrap:anywhere;
+}
+
+.price-area{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    margin:20px 0 14px;
+}
+
+.old-price{
+    font-size:13px;
+    color:#9b8978;
+    text-decoration:line-through;
+}
+
+.new-price{
+    font-size:22px;
+    font-weight:700;
+    color:var(--gold);
+}
+
+.price-label{
+    display:block;
+    color:var(--muted);
+    font-size:10px;
+    margin-top:2px;
+}
+
+/* Status */
+
+.card-meta{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    padding-top:15px;
+    border-top:1px solid rgba(214,168,75,.16);
+}
+
+.status{
+    padding:6px 12px;
+    border-radius:50px;
+    font-size:10px;
+    font-weight:600;
+    letter-spacing:.5px;
+    color:var(--light-gold);
+    background:rgba(214,168,75,.12);
+    border:1px solid rgba(214,168,75,.25);
+}
+
+.validity{
+    color:var(--muted);
+    font-size:10px;
+}
+
+/* Action Buttons */
+
+.card-actions{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-top:19px;
+}
+
+.action-btn{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    padding:11px 8px;
+    text-align:center;
+    text-decoration:none;
+    border-radius:8px;
+    font-size:11px;
+    font-weight:600;
+    transition:all .3s ease;
+}
+
+.details-btn{
+    background:linear-gradient(135deg,var(--light-gold),var(--gold));
+    color:#160e08;
+}
+
+.edit-btn{
+    border:1px solid var(--gold);
+    color:var(--light-gold);
+    background:rgba(214,168,75,.06);
+}
+
+.action-btn:hover{
+    transform:translateY(-3px);
+    box-shadow:0 7px 18px rgba(214,168,75,.17);
+}
+
+.details-btn:hover{
+    background:#fff0bd;
+}
+
+.edit-btn:hover{
+    background:var(--gold);
+    color:#160e08;
+}
+
+/* Empty State */
+
+.empty-state{
+    text-align:center;
+    padding:70px 20px;
+    border:1px dashed rgba(214,168,75,.5);
+    border-radius:20px;
+    background:linear-gradient(145deg,rgba(56,34,24,.35),rgba(8,8,8,.8));
+    animation:pageReveal .8s ease;
+}
+
+.empty-icon{
+    font-size:65px;
+    margin-bottom:15px;
+    animation:badgeFloat 3s ease-in-out infinite;
+}
+
+.empty-state h2{
+    color:var(--light-gold);
+    font-family:'Cormorant Garamond',serif;
+    font-size:34px;
+    margin-bottom:10px;
+}
+
+.empty-state p{
+    color:var(--muted);
+    font-size:13px;
+    margin-bottom:23px;
+}
+
+/* Footer Decoration */
+
+.bottom-note{
+    text-align:center;
+    color:#8e7864;
+    font-size:11px;
+    margin-top:55px;
+    letter-spacing:1px;
+}
+
+.bottom-note span{
+    color:var(--gold);
+}
+
+/* Responsive */
+
+@media(max-width:1050px){
+    .offer-grid{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+}
+
+@media(max-width:650px){
+    .page{
+        width:92%;
+        padding:22px 0 45px;
+    }
+
+    .hero{
+        padding:40px 17px;
+        border-radius:17px;
+    }
+
+    .eyebrow{
+        letter-spacing:3px;
+        font-size:10px;
+    }
+
+    .hero-description{
+        font-size:12px;
+    }
+
+    .section-heading h2{
+        font-size:27px;
+    }
+
+    .offer-grid{
+        grid-template-columns:1fr;
+        gap:20px;
+    }
+
+    .image-box{
+        height:210px;
+    }
+
+    .offer-content{
+        padding:20px;
+    }
+
+    .offer-title{
+        font-size:25px;
+    }
+
+    .add-offer{
+        width:100%;
+    }
+
+    .bottom-note{
+        margin-top:35px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+        animation-duration:.01ms!important;
+        animation-iteration-count:1!important;
+        scroll-behavior:auto!important;
+        transition-duration:.01ms!important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<main class="page">
+
+    <!-- Luxury Hero -->
+    <section class="hero">
+        <div class="hero-content">
+
+            <p class="eyebrow">✦ Royal Hotel Exclusive Collection ✦</p>
+
+            <h1>
+                Special <span>Offers</span>
+            </h1>
+
+            <p class="hero-description">
+                Discover exceptional experiences, exclusive savings and
+                specially designed offers. Enjoy luxury and comfort
+                with unforgettable Royal Hotel experiences.
+            </p>
+
+            <div class="gold-line"></div>
+
+            <a href="/user/offers/add" class="add-offer">
+                <span>✦</span> Create New Offer
+            </a>
+
+        </div>
+    </section>
+
+    <!-- Alerts -->
+    <% if (success) { %>
+        <div class="alert success auto-alert">
+            ✨ <%= success %>
+        </div>
+    <% } %>
+
+    <% if (error) { %>
+        <div class="alert error auto-alert">
+            ⚠️ <%= error %>
+        </div>
+    <% } %>
+
+    <!-- Offers Heading -->
+    <div class="section-heading">
+        <div>
+            <h2>✧ Our Exclusive Offers</h2>
+            <p>Explore our latest special deals and promotions.</p>
+        </div>
+    </div>
+
+    <!-- Offer Cards -->
+    <% if (offers && offers.length > 0) { %>
+
+        <section class="offer-grid">
+
+            <% offers.forEach(offer => { %>
+
+                <article class="offer-card">
+
+                    <div class="image-box">
+
+                        <% if (offer.imageUrl) { %>
+                            <img
+                                src="<%= offer.imageUrl %>"
+                                alt="<%= offer.offerTitle %>"
+                                loading="lazy"
+                            >
+                        <% } else { %>
+                            <div class="image-placeholder">
+                                ✨
+                            </div>
+                        <% } %>
+
+                        <div class="discount-badge">
+                            <%= offer.discountValue %><%= offer.discountType === "Percentage" ? "% OFF" : " Rs. OFF" %>
+                        </div>
+
+                    </div>
+
+                    <div class="offer-content">
+
+                        <h3 class="offer-title">
+                            <%= offer.offerTitle %>
+                        </h3>
+
+                        <p class="offer-description">
+                            <%= offer.description %>
+                        </p>
+
+                        <div class="price-area">
+
+                            <div>
+                                <div class="old-price">
+                                    Rs. <%= Number(offer.originalPrice).toLocaleString() %>
+                                </div>
+                                <span class="price-label">Original Price</span>
+                            </div>
+
+                            <div>
+                                <div class="new-price">
+                                    Rs. <%= Number(offer.offerPrice).toLocaleString() %>
+                                </div>
+                                <span class="price-label">Special Offer Price</span>
+                            </div>
+
+                        </div>
+
+                        <div class="card-meta">
+
+                            <span class="status">
+                                ✦ <%= offer.displayStatus %>
+                            </span>
+
+                            <span class="validity">
+                                Until <%= new Date(offer.endDate).toLocaleDateString() %>
+                            </span>
+
+                        </div>
+
+                        <div class="card-actions">
+
+                            <a
+                                href="/user/offers/detail/<%= offer._id %>"
+                                class="action-btn details-btn"
+                            >
+                                ✧ View Details
+                            </a>
+
+                            <a
+                                href="/user/offers/edit/<%= offer._id %>"
+                                class="action-btn edit-btn"
+                            >
+                                ✎ Edit Offer
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            <% }) %>
+
+        </section>
+
+    <% } else { %>
+
+        <!-- Empty State -->
+        <section class="empty-state">
+
+            <div class="empty-icon">🎁</div>
+
+            <h2>No Offers Available</h2>
+
+            <p>
+                There are currently no special offers.
+                Create your first exclusive Royal Hotel offer.
+            </p>
+
+            <a href="/user/offers/add" class="add-offer">
+                ✦ Add Your First Offer
+            </a>
+
+        </section>
+
+    <% } %>
+
+    <div class="bottom-note">
+        <span>✦</span> ROYAL HOTEL · LUXURY · COMFORT · EXCELLENCE <span>✦</span>
+    </div>
+
+</main>
+
+<script>
+/* Auto Hide Alerts After 3 Seconds */
+setTimeout(() => {
+    document.querySelectorAll(".auto-alert").forEach(alert => {
+        alert.style.transition = "opacity .6s ease, transform .6s ease";
+        alert.style.opacity = "0";
+        alert.style.transform = "translateY(-10px)";
+
+        setTimeout(() => alert.remove(), 600);
+    });
+}, 3000);
+
+/* Smooth Reveal on Scroll */
+const cards = document.querySelectorAll(".offer-card");
+
+if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = "1";
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.08 });
+
+    cards.forEach(card => observer.observe(card));
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><%= title %></title>
+<style>
+:root{--bg:#080808;--card:#1b120d;--brown:#21130f;--gold:#d6a84b;--light:#f4d58a;--text:#fff;--muted:#b9a99b}
+*{box-sizing:border-box}
+body{margin:0;padding:30px 15px;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+body::-webkit-scrollbar{display:none}
+.container{max-width:850px;margin:auto;background:linear-gradient(145deg,#21130f,#100b08);border:1px solid #d6a84b45;border-radius:15px;padding:30px;animation:show .6s ease}
+@keyframes show{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+h1{color:var(--gold);margin-top:0}
+.subtitle{color:var(--muted);margin-bottom:25px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.field{display:flex;flex-direction:column;gap:8px}
+.full{grid-column:1/-1}
+label{color:var(--light);font-size:14px;font-weight:bold}
+input,select,textarea{width:100%;padding:12px;background:#080808;color:white;border:1px solid #d6a84b55;border-radius:7px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 8px #d6a84b40}
+textarea{min-height:110px;resize:vertical}
+.buttons{display:flex;gap:12px;margin-top:25px;flex-wrap:wrap}
+.btn{padding:12px 20px;border:0;border-radius:7px;background:var(--gold);color:#160e08;font-weight:bold;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--light)}
+.btn.back{background:#382218;color:var(--light);border:1px solid var(--gold)}
+.error{padding:12px;background:#401a18;color:#ffc0b8;border-radius:7px;margin-bottom:18px}
+@media(max-width:600px){.container{padding:20px}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>🎁 Add New Offer</h1>
+    <p class="subtitle">Create a special offer for Royal Hotel guests.</p>
+
+    <% if (error) { %>
+        <div class="error auto-alert"><%= error %></div>
+    <% } %>
+
+    <form action="/user/offers/add" method="POST">
+        <div class="form-grid">
+            <div class="field">
+                <label>Offer Title *</label>
+                <input type="text" name="offerTitle" maxlength="120" required>
+            </div>
+
+            <div class="field">
+                <label>Offer Code</label>
+                <input type="text" name="offerCode" placeholder="ROYAL20">
+            </div>
+
+            <div class="field full">
+                <label>Description *</label>
+                <textarea name="description" required></textarea>
+            </div>
+
+            <div class="field">
+                <label>Discount Type *</label>
+                <select name="discountType" required>
+                    <option value="Percentage">Percentage (%)</option>
+                    <option value="Fixed">Fixed Amount (Rs.)</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Discount Value *</label>
+                <input type="number" name="discountValue" min="0" step="0.01" required>
+            </div>
+
+            <div class="field">
+                <label>Original Price (Rs.) *</label>
+                <input type="number" name="originalPrice" min="0" step="0.01" required>
+            </div>
+
+            <div class="field">
+                <label>Offer Price (Rs.) *</label>
+                <input type="number" name="offerPrice" min="0" step="0.01" required>
+            </div>
+
+            <div class="field">
+                <label>Start Date *</label>
+                <input type="date" name="startDate" required>
+            </div>
+
+            <div class="field">
+                <label>End Date *</label>
+                <input type="date" name="endDate" required>
+            </div>
+
+            <div class="field full">
+                <label>Offer Image URL</label>
+                <input type="url" name="imageUrl" placeholder="https://example.com/offer.jpg">
+            </div>
+
+            <div class="field full">
+                <label>Status</label>
+                <select name="status">
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="buttons">
+            <button type="submit" class="btn">Save Offer</button>
+            <a href="/user/offers" class="btn back">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+setTimeout(() => {
+    document.querySelectorAll(".auto-alert").forEach(alert => {
+        alert.style.transition = "opacity .5s";
+        alert.style.opacity = "0";
+        setTimeout(() => alert.remove(), 500);
+    });
+}, 3000);
+</script>
+</body>
+</html>

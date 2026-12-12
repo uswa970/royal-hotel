@@ -1,0 +1,339 @@
+
+<style>
+    :root {
+        --nav-black: #080808;
+        --nav-brown: #21130F;
+        --nav-brown-light: #382218;
+        --nav-gold: #D6A84B;
+        --nav-light-gold: #F4D58A;
+        --nav-text: #E8DED0;
+        --nav-muted: #B99C7C;
+        --nav-border: rgba(214,168,75,.25);
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    .royal-navbar {
+        width: 100%;
+        position: sticky;
+        top: 0;
+        left: 0;
+        z-index: 9999;
+        background: rgba(8,8,8,.97);
+        backdrop-filter: blur(15px);
+        border-bottom: 1px solid var(--nav-border);
+        box-shadow: 0 8px 25px rgba(33,19,15,.55);
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .royal-nav-container {
+        width: min(1200px, 94%);
+        min-height: 78px;
+        margin: auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+    }
+
+    /* LOGO */
+
+    .royal-logo {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        color: var(--nav-light-gold);
+        text-decoration: none;
+        font-family: 'Playfair Display', serif;
+        font-size: 25px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        white-space: nowrap;
+        transition: .3s ease;
+    }
+
+    .royal-logo span {
+        color: var(--nav-gold);
+    }
+
+    .royal-logo:hover {
+        transform: scale(1.04);
+        text-shadow: 0 0 15px rgba(214,168,75,.35);
+    }
+
+    .royal-logo-icon {
+        color: var(--nav-gold);
+        font-size: 29px;
+    }
+
+    /* NAVIGATION LINKS */
+
+    .royal-nav-links {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 25px;
+    }
+
+    .royal-nav-links a {
+        position: relative;
+        color: var(--nav-text);
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 500;
+        padding: 10px 0;
+        transition: color .3s ease;
+        white-space: nowrap;
+    }
+
+    .royal-nav-links a:not(.royal-book-btn)::after {
+        content: "";
+        position: absolute;
+        width: 0;
+        height: 2px;
+        left: 0;
+        bottom: 2px;
+        background: var(--nav-gold);
+        transition: width .3s ease;
+    }
+
+    .royal-nav-links a:not(.royal-book-btn):hover {
+        color: var(--nav-light-gold);
+    }
+
+    .royal-nav-links a:not(.royal-book-btn):hover::after {
+        width: 100%;
+    }
+
+    /* BOOK BUTTON */
+
+    .royal-nav-links .royal-book-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 20px;
+        border: 1px solid var(--nav-gold);
+        border-radius: 7px;
+        background: linear-gradient(
+            135deg,
+            var(--nav-gold),
+            var(--nav-light-gold)
+        );
+        color: var(--nav-black);
+        font-size: 12px;
+        font-weight: 700;
+        box-shadow: 0 5px 15px rgba(214,168,75,.15);
+        transition: all .35s ease;
+    }
+
+    .royal-nav-links .royal-book-btn:hover {
+        background: var(--nav-brown-light);
+        color: var(--nav-light-gold);
+        transform: translateY(-4px);
+        box-shadow: 0 8px 22px rgba(214,168,75,.3);
+    }
+
+    /* MOBILE MENU BUTTON */
+
+    .royal-menu-toggle {
+        display: none;
+        width: 44px;
+        height: 44px;
+        border: 1px solid var(--nav-gold);
+        border-radius: 8px;
+        background: var(--nav-brown);
+        color: var(--nav-light-gold);
+        font-size: 25px;
+        cursor: pointer;
+        transition: all .3s ease;
+    }
+
+    .royal-menu-toggle:hover {
+        background: var(--nav-gold);
+        color: var(--nav-black);
+        transform: rotate(5deg);
+    }
+
+    /* TABLET */
+
+    @media (max-width: 1000px) {
+        .royal-nav-container {
+            width: 95%;
+        }
+
+        .royal-nav-links {
+            gap: 15px;
+        }
+
+        .royal-nav-links a {
+            font-size: 11px;
+        }
+
+        .royal-logo {
+            font-size: 21px;
+        }
+
+        .royal-nav-links .royal-book-btn {
+            padding: 10px 13px;
+        }
+    }
+
+    /* MOBILE */
+
+    @media (max-width: 760px) {
+        .royal-nav-container {
+            min-height: 70px;
+        }
+
+        .royal-menu-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .royal-nav-links {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            padding: 15px 5% 22px;
+            background: #100b08;
+            border-bottom: 1px solid var(--nav-gold);
+            box-shadow: 0 15px 25px rgba(0,0,0,.6);
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0;
+        }
+
+        .royal-nav-links.show {
+            display: flex;
+            animation: royalMenuOpen .35s ease both;
+        }
+
+        .royal-nav-links a {
+            width: 100%;
+            padding: 13px 8px;
+            border-bottom: 1px solid rgba(214,168,75,.10);
+            font-size: 13px;
+        }
+
+        .royal-nav-links a:not(.royal-book-btn)::after {
+            display: none;
+        }
+
+        .royal-nav-links a:hover {
+            padding-left: 15px;
+            background: rgba(214,168,75,.07);
+        }
+
+        .royal-nav-links .royal-book-btn {
+            width: 100%;
+            margin-top: 13px;
+            padding: 13px;
+            border-bottom: none;
+        }
+    }
+
+    @keyframes royalMenuOpen {
+        from {
+            opacity: 0;
+            transform: translateY(-12px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .royal-navbar *,
+        .royal-navbar *::before,
+        .royal-navbar *::after {
+            animation-duration: .01ms !important;
+            transition-duration: .01ms !important;
+        }
+    }
+</style>
+
+<header class="royal-navbar">
+    <div class="royal-nav-container">
+
+        <!-- LOGO -->
+        <a href="/user" class="royal-logo">
+            <span class="royal-logo-icon">♛</span>
+            ROYAL <span>HOTEL</span>
+        </a>
+
+        <!-- MOBILE MENU BUTTON -->
+        <button
+            type="button"
+            class="royal-menu-toggle"
+            id="royalMenuToggle"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="royalNavLinks">
+            ☰
+        </button>
+
+        <!-- NAVIGATION -->
+        <nav class="royal-nav-links" id="royalNavLinks">
+
+            <a href="/user">Home</a>
+
+            <a href="/user/about">About</a>
+
+
+            <a href="/user/facilities">Facilities</a>
+
+            <a href="/user/services">Services</a>
+
+            <a href="/user/contact">Contact</a>
+
+          
+
+        </nav>
+
+    </div>
+</header>
+
+<script>
+    (function () {
+        const toggle = document.getElementById("royalMenuToggle");
+        const nav = document.getElementById("royalNavLinks");
+
+        if (!toggle || !nav) return;
+
+        function closeMenu() {
+            nav.classList.remove("show");
+            toggle.innerHTML = "☰";
+            toggle.setAttribute("aria-expanded", "false");
+            toggle.setAttribute("aria-label", "Open navigation menu");
+        }
+
+        toggle.addEventListener("click", function () {
+            const isOpen = nav.classList.toggle("show");
+
+            toggle.innerHTML = isOpen ? "×" : "☰";
+            toggle.setAttribute("aria-expanded", String(isOpen));
+            toggle.setAttribute(
+                "aria-label",
+                isOpen ? "Close navigation menu" : "Open navigation menu"
+            );
+        });
+
+        nav.querySelectorAll("a").forEach(function (link) {
+            link.addEventListener("click", closeMenu);
+        });
+
+        window.addEventListener("resize", function () {
+            if (window.innerWidth > 760) {
+                closeMenu();
+            }
+        });
+    })();
+</script>

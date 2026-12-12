@@ -1,0 +1,42 @@
+
+{
+  "settings": {
+    "title": "ہوٹل کی ترتیبات",
+    "subtitle": "اپنے ہوٹل کی ترجیحات تبدیل کریں",
+    "hotelInformation": "ہوٹل کی معلومات",
+    "hotelName": "ہوٹل کا نام",
+    "hotelEmail": "ہوٹل کا ای میل",
+    "hotelPhone": "ہوٹل کا فون نمبر",
+    "hotelAddress": "ہوٹل کا پتہ",
+    "regionalSettings": "علاقائی ترتیبات",
+    "currency": "کرنسی",
+    "language": "ویب سائٹ کی زبان",
+    "timezone": "ٹائم زون",
+    "save": "ترتیبات محفوظ کریں",
+    "success": "ترتیبات کامیابی سے محفوظ ہو گئیں!",
+    "english": "انگریزی",
+    "urdu": "اردو",
+    "arabic": "عربی",
+    "selectCurrency": "کرنسی منتخب کریں",
+    "selectLanguage": "زبان منتخب کریں",
+    "selectTimezone": "ٹائم زون منتخب کریں"
+  },
+  "common": {
+    "dashboard": "ڈیش بورڈ",
+    "rooms": "کمرے",
+    "bookings": "بکنگز",
+    "customers": "گاہک",
+    "employees": "ملازمین",
+    "departments": "شعبہ جات",
+    "attendance": "حاضری",
+    "food": "فوڈ کورٹ",
+    "facilities": "سہولیات",
+    "events": "تقریبات",
+    "payments": "ادائیگیاں",
+    "expenses": "اخراجات",
+    "reports": "رپورٹس",
+    "profile": "پروفائل",
+    "settings": "ترتیبات",
+    "logout": "لاگ آؤٹ"
+  }
+}

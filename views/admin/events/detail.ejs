@@ -1,0 +1,454 @@
+
+<%- include('../../partials/sidebar') %>
+
+<%
+    const eventRecord = typeof event !== 'undefined' ? event : null;
+%>
+
+<style>
+    :root {
+        --gold: #D6A84B;
+        --light-gold: #F4D58A;
+        --black: #080808;
+        --brown: #21130F;
+        --page-bg: #080808;
+        --card-bg: #21130F;
+        --text: #E8DED0;
+        --muted: #B99C7C;
+        --border: rgba(214,168,75,.25);
+    }
+
+    * {
+        box-sizing: border-box;
+        scrollbar-width: none !important;
+        -ms-overflow-style: none !important;
+    }
+
+    *::-webkit-scrollbar { display: none !important; }
+
+    html, body {
+        margin: 0;
+        min-height: 100%;
+        background: var(--page-bg);
+        color: var(--text);
+        font-family: Arial, sans-serif;
+    }
+
+    .event-content {
+        width: calc(100% - 280px);
+        margin-left: 280px;
+        padding: 30px;
+        min-height: 100vh;
+        animation: reveal .9s ease both;
+    }
+
+    @keyframes reveal {
+        from { opacity: 0; transform: translateY(30px); filter: blur(5px); }
+        to { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+
+    .page-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .page-heading h1 {
+        margin: 0;
+        font-size: 28px;
+        background: linear-gradient(90deg, var(--text), var(--gold), var(--text));
+        background-size: 200%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: shimmer 5s linear infinite;
+    }
+
+    @keyframes shimmer {
+        to { background-position: 200% center; }
+    }
+
+    .page-heading p {
+        color: var(--muted);
+        font-size: 14px;
+    }
+
+    .action-btn {
+        display: inline-block;
+        text-decoration: none;
+        padding: 11px 17px;
+        border-radius: 8px;
+        border: 1px solid var(--gold);
+        background: var(--brown);
+        color: var(--light-gold);
+        transition: .3s;
+    }
+
+    .action-btn:hover {
+        transform: translateY(-4px);
+        background: var(--gold);
+        color: var(--black);
+    }
+
+    .detail-card {
+        max-width: 950px;
+        margin: auto;
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        padding: 28px;
+        box-shadow: 0 10px 30px rgba(0,0,0,.4);
+        animation: cardReveal 1s ease both;
+    }
+
+    @keyframes cardReveal {
+        from { opacity: 0; transform: scale(.94) translateY(25px); }
+        to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .event-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        padding-bottom: 20px;
+        margin-bottom: 22px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .event-top h2 {
+        margin: 0;
+        font-size: 22px;
+        color: var(--light-gold);
+    }
+
+    .event-id {
+        color: var(--gold);
+        font-size: 13px;
+        font-weight: bold;
+    }
+
+    .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+    }
+
+    .detail-item {
+        padding: 18px;
+        border: 1px solid var(--border);
+        background: #100b08;
+        border-radius: 10px;
+        transition: .35s;
+        animation: itemReveal .7s ease both;
+    }
+
+    .detail-item:hover {
+        transform: translateY(-5px);
+        border-color: var(--gold);
+        box-shadow: 0 8px 20px rgba(214,168,75,.1);
+    }
+
+    @keyframes itemReveal {
+        from { opacity: 0; transform: translateY(15px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .detail-item label {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        margin-bottom: 9px;
+    }
+
+    .detail-item strong {
+        color: var(--text);
+        font-size: 14px;
+        overflow-wrap: anywhere;
+    }
+
+    .description { grid-column: 1 / -1; }
+
+    .status {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        background: rgba(214,168,75,.15);
+        color: var(--light-gold);
+        border: 1px solid rgba(214,168,75,.3);
+        font-size: 12px;
+    }
+
+    .status-cancelled {
+        background: rgba(214,91,91,.15);
+        color: #ff9292;
+    }
+
+    .status-completed {
+        background: rgba(54,184,121,.15);
+        color: #72e2a8;
+    }
+
+    .status-ongoing {
+        background: rgba(74,156,232,.15);
+        color: #83bdff;
+    }
+
+    .bottom-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 25px;
+    }
+
+    .edit-btn {
+        background: linear-gradient(135deg, var(--gold), var(--light-gold));
+        color: var(--black);
+        border: none;
+    }
+
+    .back-btn {
+        background: var(--brown);
+        color: var(--light-gold);
+    }
+
+    .not-found {
+        max-width: 950px;
+        margin: auto;
+        padding: 35px;
+        text-align: center;
+        border: 1px solid var(--border);
+        background: var(--card-bg);
+        border-radius: 15px;
+        color: var(--light-gold);
+    }
+
+    @media(max-width: 1100px) {
+        .event-content {
+            width: calc(100% - 250px);
+            margin-left: 250px;
+            padding: 24px;
+        }
+    }
+
+    @media(max-width: 900px) {
+        .event-content {
+            width: 100%;
+            margin-left: 0;
+            padding: 20px;
+        }
+    }
+
+    @media(max-width: 600px) {
+        .detail-grid { grid-template-columns: 1fr; }
+        .description { grid-column: auto; }
+        .event-content { padding: 15px; }
+        .detail-card { padding: 18px; }
+        .page-heading h1 { font-size: 23px; }
+        .page-heading { align-items: flex-start; }
+        .bottom-actions > * { flex: 1; text-align: center; }
+    }
+
+    @media print {
+        .admin-sidebar,
+        header,
+        footer,
+        .bottom-actions,
+        .page-heading > a {
+            display: none !important;
+        }
+
+        .event-content {
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: white !important;
+        }
+
+        .detail-card,
+        .detail-item {
+            background: white !important;
+            color: black !important;
+            box-shadow: none !important;
+            border: 1px solid #ccc !important;
+            animation: none !important;
+        }
+
+        .detail-item strong,
+        .detail-item label,
+        .event-top h2,
+        .event-id {
+            color: black !important;
+        }
+    }
+
+    @media(prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: .01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: .01ms !important;
+        }
+    }
+</style>
+
+<main class="event-content">
+
+    <div class="page-heading">
+        <div>
+            <h1>🎉 Event Details</h1>
+            <p>Complete information about this event.</p>
+        </div>
+
+        <a href="/admin/events" class="action-btn">
+            ← Back to Events
+        </a>
+    </div>
+
+    <% if (eventRecord) { %>
+
+        <section class="detail-card">
+
+            <div class="event-top">
+                <div>
+                    <h2><%= eventRecord.eventName || '-' %></h2>
+                    <p class="event-id">
+                        <%= eventRecord.eventId || '-' %>
+                    </p>
+                </div>
+
+                <span class="status status-<%= String(eventRecord.status || 'upcoming').toLowerCase() %>">
+                    <%= eventRecord.status || 'Upcoming' %>
+                </span>
+            </div>
+
+            <div class="detail-grid">
+
+                <div class="detail-item">
+                    <label>Event Name</label>
+                    <strong><%= eventRecord.eventName || '-' %></strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Event Type</label>
+                    <strong><%= eventRecord.eventType || '-' %></strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Hall Name</label>
+                    <strong><%= eventRecord.hallName || '-' %></strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Event Date</label>
+                    <strong>
+                        <%= eventRecord.eventDate
+                            ? new Date(eventRecord.eventDate).toLocaleDateString('en-PK', {
+                                day: '2-digit',
+                                month: 'long',
+                                year: 'numeric'
+                            })
+                            : '-' %>
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Start Time</label>
+                    <strong><%= eventRecord.startTime || '-' %></strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>End Time</label>
+                    <strong><%= eventRecord.endTime || '-' %></strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Number of Guests</label>
+                    <strong><%= eventRecord.guests || 0 %></strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Total Amount</label>
+                    <strong>
+                        Rs. <%= Number(eventRecord.totalAmount || 0).toLocaleString('en-PK') %>
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Payment Received</label>
+                    <strong>
+                        Rs. <%= Number(eventRecord.paidAmount || 0).toLocaleString('en-PK') %>
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Remaining Amount</label>
+                    <strong>
+                        Rs. <%= Math.max(0, Number(eventRecord.totalAmount || 0) - Number(eventRecord.paidAmount || 0)).toLocaleString('en-PK') %>
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Payment Status</label>
+                    <strong><%= eventRecord.paymentStatus || 'Not Specified' %></strong>
+                </div>
+
+                <div class="detail-item description">
+                    <label>Description</label>
+                    <strong>
+                        <%= eventRecord.description || 'No description available.' %>
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <label>Created At</label>
+                    <strong>
+                        <%= eventRecord.createdAt
+                            ? new Date(eventRecord.createdAt).toLocaleDateString('en-PK')
+                            : '-' %>
+                    </strong>
+                </div>
+
+            </div>
+
+            <div class="bottom-actions">
+                <a
+                    href="/admin/events/edit/<%= eventRecord._id %>"
+                    class="action-btn edit-btn">
+                    ✏ Edit Event
+                </a>
+
+                <a href="/admin/events" class="action-btn back-btn">
+                    ← Back to Events
+                </a>
+
+                <button
+                    type="button"
+                    onclick="window.print()"
+                    class="action-btn">
+                    🖨️ Print Details
+                </button>
+            </div>
+
+        </section>
+
+    <% } else { %>
+
+        <section class="not-found">
+            <h2>⚠️ Event Not Found</h2>
+            <p>The requested event could not be found.</p>
+            <a href="/admin/events" class="action-btn">
+                Back to Events
+            </a>
+        </section>
+
+    <% } %>
+
+</main>
+
+<%- include('../../partials/footer') %>

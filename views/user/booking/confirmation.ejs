@@ -1,0 +1,280 @@
+
+<%- include('../partials/navbar') %>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+body{
+    background-color: #21130F;
+}
+
+.confirmation-page {
+    min-height: 90vh;
+    padding: 60px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #080808;
+    color: #E8DED0;
+}
+
+.confirmation-card {
+    width: 100%;
+    max-width: 700px;
+    padding: 35px;
+    border: 1px solid rgba(214,168,75,.35);
+    border-radius: 16px;
+    background: linear-gradient(145deg,#21130F,#100b08);
+    box-shadow: 0 15px 45px rgba(0,0,0,.5);
+    animation: confirmEnter .7s ease both;
+}
+
+.success-icon {
+    text-align: center;
+    font-size: 65px;
+}
+
+.confirmation-card h1 {
+    text-align: center;
+    color: #D6A84B;
+    margin: 15px 0;
+}
+
+.confirmation-card > p {
+    text-align: center;
+    color: #B99C7C;
+    line-height: 1.7;
+}
+
+.booking-number {
+    margin: 25px 0;
+    padding: 20px;
+    border: 1px dashed #D6A84B;
+    border-radius: 10px;
+    background: #080808;
+    text-align: center;
+}
+
+.booking-number span {
+    display: block;
+    color: #B99C7C;
+    margin-bottom: 8px;
+}
+
+.booking-number strong {
+    color: #F4D58A;
+    font-size: 28px;
+}
+
+.detail-list {
+    margin-top: 20px;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 13px 0;
+    border-bottom: 1px solid rgba(214,168,75,.15);
+}
+
+.detail-row span:first-child {
+    color: #B99C7C;
+}
+
+.detail-row strong {
+    color: #F4D58A;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.confirmation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.confirmation-actions a,
+.confirmation-actions button {
+    flex: 1;
+    min-width: 150px;
+    padding: 13px;
+    border: none;
+    border-radius: 7px;
+    text-align: center;
+    text-decoration: none;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.home-button {
+    background: linear-gradient(135deg,#D6A84B,#F4D58A);
+    color: #080808;
+}
+
+.print-button {
+    background: #382218;
+    color: #F4D58A;
+    border: 1px solid #D6A84B !important;
+}
+
+@keyframes confirmEnter {
+    from { opacity: 0; transform: translateY(25px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media(max-width:500px) {
+    .confirmation-card {
+        padding: 23px 16px;
+    }
+
+    .detail-row {
+        font-size: 13px;
+    }
+
+    .booking-number strong {
+        font-size: 23px;
+    }
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+
+    .confirmation-card,
+    .confirmation-card * {
+        visibility: visible;
+    }
+
+    .confirmation-card {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        max-width: none;
+        background: white;
+        color: black;
+        box-shadow: none;
+        border: 1px solid #999;
+    }
+
+    .confirmation-card h1,
+    .booking-number strong,
+    .detail-row strong {
+        color: black;
+    }
+
+    .confirmation-actions {
+        display: none;
+    }
+}
+</style>
+
+<section class="confirmation-page">
+    <div class="confirmation-card">
+
+        <div class="success-icon">✅</div>
+
+        <h1>Booking Successful!</h1>
+
+        <p>
+            Thank you for choosing Royal Hotel.
+            Your booking has been received successfully.
+        </p>
+
+        <div class="booking-number">
+            <span>Your Booking Number</span>
+            <strong><%= booking.bookingId %></strong>
+        </div>
+
+        <div class="detail-list">
+
+            <div class="detail-row">
+                <span>Guest Name</span>
+                <strong><%= booking.guestName %></strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Email</span>
+                <strong><%= booking.guestEmail || "Not provided" %></strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Phone</span>
+                <strong><%= booking.guestPhone %></strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Room Number</span>
+                <strong><%= booking.roomNumber %></strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Room Type</span>
+                <strong><%= booking.roomType %></strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Check-in</span>
+                <strong>
+                    <%= new Date(booking.checkIn).toLocaleDateString() %>
+                </strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Check-out</span>
+                <strong>
+                    <%= new Date(booking.checkOut).toLocaleDateString() %>
+                </strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Adults</span>
+                <strong><%= booking.adults %></strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Children</span>
+                <strong><%= booking.children %></strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Total Amount</span>
+                <strong>
+                    Rs. <%= Number(booking.totalAmount).toLocaleString() %>
+                </strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Payment Status</span>
+                <strong><%= booking.paymentStatus %></strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Booking Status</span>
+                <strong><%= booking.bookingStatus %></strong>
+            </div>
+
+        </div>
+
+        <div class="confirmation-actions">
+
+            <a href="/user/rooms" class="home-button">
+                Explore More Rooms
+            </a>
+
+            <button
+                type="button"
+                class="print-button"
+                onclick="window.print()"
+            >
+                🖨️ Print Confirmation
+            </button>
+
+        </div>
+
+    </div>
+</section>

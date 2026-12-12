@@ -1,0 +1,138 @@
+
+<%- include('../../partials/sidebar') %>
+
+<style>
+:root{--black:#080808;--brown:#21130F;--brown2:#382218;--gold:#D6A84B;--lightgold:#F4D58A;--text:#E8DED0;--muted:#B99C7C;--border:rgba(214,168,75,.25)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--black)!important;color:var(--text);font-family:Segoe UI,Arial,sans-serif}
+body{overflow-x:hidden}body::-webkit-scrollbar{width:0}
+.hk-page{margin-left:280px;padding:30px;min-height:100vh;animation:show .7s ease}
+@keyframes show{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.heading{display:flex;align-items:center;gap:14px;margin-bottom:25px}
+.heading-icon{width:52px;height:52px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(135deg,var(--gold),var(--brown2));font-size:26px;animation:glow 3s infinite}
+@keyframes glow{50%{box-shadow:0 0 25px #d6a84b80;transform:rotate(-5deg)}}
+.heading h1{margin:0 0 5px;color:var(--lightgold);font-size:26px}
+.heading p{margin:0;color:var(--muted);font-size:12px}
+.card{max-width:900px;background:linear-gradient(145deg,#21130f,#100c0a);border:1px solid var(--border);border-radius:18px;overflow:hidden;box-shadow:0 15px 35px #0008;animation:card .8s .1s both}
+@keyframes card{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.card-head{padding:20px 24px;border-bottom:1px solid var(--border)}
+.card-head h2{margin:0;color:var(--lightgold);font-size:17px}
+.card-head p{margin:7px 0 0;color:var(--muted);font-size:12px}
+.form-body{padding:25px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:19px}
+.field{display:flex;flex-direction:column;gap:8px}
+.full{grid-column:1/-1}
+label{font-size:12px;font-weight:700;color:var(--lightgold)}
+input,select,textarea{width:100%;padding:12px 13px;background:#080808;color:var(--text);border:1px solid var(--border);border-radius:9px;outline:none;font:13px Segoe UI,Arial;transition:.3s}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d6a84b20;transform:translateY(-2px)}
+select option{background:#21130f}
+textarea{min-height:100px;resize:vertical}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.btn{padding:12px 17px;border:0;border-radius:9px;text-decoration:none;font-size:12px;font-weight:700;cursor:pointer;transition:.3s}
+.gold{background:linear-gradient(135deg,var(--gold),var(--lightgold));color:#17100a}
+.gold:hover{transform:translateY(-3px);box-shadow:0 8px 18px #d6a84b40}
+.dark{background:#382218;border:1px solid var(--border);color:var(--lightgold)}
+.dark:hover{transform:translateY(-3px)}
+.alert{margin:18px 24px 0;padding:12px;background:#491b1b;color:#ffb1a8;border-radius:8px;font-size:12px}
+@media(max-width:768px){.hk-page{margin-left:0;padding:85px 14px 25px}.form-body{padding:18px}.heading h1{font-size:22px}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.actions .btn{width:100%;text-align:center}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<div class="hk-page">
+    <div class="heading">
+        <div class="heading-icon">✏️</div>
+        <div>
+            <h1>Edit Housekeeping Task</h1>
+            <p>Update task details, staff assignment and progress.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-head">
+            <h2>📝 Update Task Information</h2>
+            <p>Make the required changes and save your updates.</p>
+        </div>
+
+        <% if (error) { %><div class="alert">⚠️ <%= error %></div><% } %>
+
+        <form action="/admin/housekeeping/<%= task._id %>/edit" method="POST" class="form-body">
+            <div class="grid">
+
+                <div class="field">
+                    <label>🏨 Room *</label>
+                    <select name="roomId" required>
+                        <% rooms.forEach(room => { %>
+                            <option value="<%= room._id %>" <%= String(task.roomId) === String(room._id) ? 'selected' : '' %>>
+                                <%= room.roomNumber || 'Room' %>
+                                <%= room.floor ? ' - Floor ' + room.floor : '' %>
+                            </option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>👨‍🔧 Assigned Employee *</label>
+                    <select name="employeeId" required>
+                        <% employees.forEach(employee => { %>
+                            <option value="<%= employee._id %>" <%= String(task.employeeId) === String(employee._id) ? 'selected' : '' %>>
+                                <%= employee.employeeId || employee.name || employee.designation || 'Employee' %>
+                                <%= employee.designation ? ' - ' + employee.designation : '' %>
+                            </option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>🧽 Task Type *</label>
+                    <select name="taskType" required>
+                        <% ['Cleaning','Laundry','Maintenance','Inspection','Other'].forEach(type => { %>
+                            <option value="<%= type %>" <%= task.taskType === type ? 'selected' : '' %>><%= type %></option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>🚦 Priority *</label>
+                    <select name="priority" required>
+                        <% ['Low','Medium','High','Urgent'].forEach(priority => { %>
+                            <option value="<%= priority %>" <%= task.priority === priority ? 'selected' : '' %>><%= priority %></option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <div class="field full">
+                    <label>📋 Task Description *</label>
+                    <input type="text" name="task" value="<%= task.task %>" required maxlength="250">
+                </div>
+
+                <div class="field">
+                    <label>📅 Scheduled Date *</label>
+                    <input type="date" name="scheduledDate" value="<%= task.scheduledDate ? new Date(task.scheduledDate).toISOString().slice(0,10) : '' %>" required>
+                </div>
+
+                <div class="field">
+                    <label>📊 Task Status *</label>
+                    <select name="status" required>
+                        <% ['Pending','In Progress','Completed','On Hold'].forEach(status => { %>
+                            <option value="<%= status %>" <%= task.status === status ? 'selected' : '' %>><%= status %></option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <div class="field full">
+                    <label>🗒 Additional Notes</label>
+                    <textarea name="notes"><%= task.notes || '' %></textarea>
+                </div>
+
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn gold">💾 Update Task</button>
+                <a href="/admin/housekeeping" class="btn dark">↩ Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<%- include('../../partials/footer') %>

@@ -1,0 +1,334 @@
+
+<%- include('../partials/navbar') %>
+
+<style>
+:root {
+    --bg: #080808;
+    --card: #1b120d;
+    --brown: #21130f;
+    --brown-light: #382218;
+    --gold: #d6a84b;
+    --light-gold: #f4d58a;
+    --text: #fff;
+    --muted: #b9a99b;
+    --border: rgba(214,168,75,.25);
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+
+.booking-page {
+    min-height: 100vh;
+    padding: 40px 5%;
+}
+
+.booking-container {
+    max-width: 850px;
+    margin: auto;
+    padding: 32px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: linear-gradient(145deg, var(--card), #100b08);
+    box-shadow: 0 15px 40px rgba(0,0,0,.4);
+    animation: rise .7s ease both;
+}
+
+.heading {
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+.heading small {
+    color: var(--gold);
+    letter-spacing: 3px;
+}
+
+.heading h1 {
+    color: var(--light-gold);
+    font-size: clamp(25px,4vw,34px);
+}
+
+.heading p {
+    color: var(--muted);
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 19px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group.full {
+    grid-column: 1 / -1;
+}
+
+label {
+    color: var(--light-gold);
+    font-size: 13px;
+    font-weight: bold;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    outline: none;
+    background: #080808;
+    color: white;
+    font-size: 14px;
+    transition: .3s;
+}
+
+input:focus, textarea:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 12px rgba(214,168,75,.15);
+}
+
+input::placeholder, textarea::placeholder {
+    color: #8d8075;
+}
+
+input[type="date"],
+input[type="time"] {
+    color-scheme: dark;
+}
+
+textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.submit-btn {
+    width: 100%;
+    margin-top: 23px;
+    padding: 15px;
+    border: none;
+    border-radius: 8px;
+    background: var(--gold);
+    color: #080808;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.submit-btn:hover {
+    background: var(--light-gold);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(214,168,75,.2);
+}
+
+.back-link {
+    display: block;
+    margin-top: 18px;
+    color: var(--light-gold);
+    text-align: center;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.alert {
+    padding: 12px;
+    margin-bottom: 20px;
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    background: var(--brown);
+    color: var(--light-gold);
+    text-align: center;
+}
+
+@keyframes rise {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media(max-width:600px) {
+    .booking-page { padding: 25px 13px; }
+    .booking-container { padding: 22px 16px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .form-group.full { grid-column: auto; }
+}
+
+html { scrollbar-width: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
+</style>
+
+<main class="booking-page">
+
+    <section class="booking-container">
+
+        <div class="heading">
+            <small>ROYAL HOTEL MANAGEMENT</small>
+            <h1>🎉 Add Event Booking</h1>
+            <p>Enter your event details to submit a booking request.</p>
+        </div>
+
+        <% if (error) { %>
+            <div class="alert auto-message"><%= error %></div>
+        <% } %>
+
+        <form action="/user/events/booking" method="POST">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="eventName">🎊 Event Name *</label>
+                    <input
+                        type="text"
+                        id="eventName"
+                        name="eventName"
+                        placeholder="e.g. Wedding, Birthday, Conference"
+                        maxlength="100"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="guestName">👤 Guest Name *</label>
+                    <input
+                        type="text"
+                        id="guestName"
+                        name="guestName"
+                        placeholder="Enter your full name"
+                        maxlength="100"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="guestPhone">📞 Phone Number *</label>
+                    <input
+                        type="tel"
+                        id="guestPhone"
+                        name="guestPhone"
+                        placeholder="Enter phone number"
+                        maxlength="20"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="guestEmail">✉️ Email Address</label>
+                    <input
+                        type="email"
+                        id="guestEmail"
+                        name="guestEmail"
+                        placeholder="Enter email address"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="bookingDate">📅 Event Date *</label>
+                    <input
+                        type="date"
+                        id="bookingDate"
+                        name="bookingDate"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="numberOfGuests">👥 Number of Guests *</label>
+                    <input
+                        type="number"
+                        id="numberOfGuests"
+                        name="numberOfGuests"
+                        min="1"
+                        step="1"
+                        placeholder="Enter guest quantity"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="startTime">🕒 Start Time *</label>
+                    <input
+                        type="time"
+                        id="startTime"
+                        name="startTime"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="endTime">🕒 End Time *</label>
+                    <input
+                        type="time"
+                        id="endTime"
+                        name="endTime"
+                        required
+                    >
+                </div>
+
+                <div class="form-group full">
+                    <label for="totalAmount">💰 Total Event Amount (Rs.) *</label>
+                    <input
+                        type="number"
+                        id="totalAmount"
+                        name="totalAmount"
+                        min="0"
+                        step="0.01"
+                        placeholder="Enter total event amount in PKR"
+                        required
+                    >
+                </div>
+
+                <div class="form-group full">
+                    <label for="specialRequest">📝 Special Requests</label>
+                    <textarea
+                        id="specialRequest"
+                        name="specialRequest"
+                        maxlength="1000"
+                        placeholder="Enter decoration, food or other requirements..."
+                    ></textarea>
+                </div>
+
+            </div>
+
+            <button type="submit" class="submit-btn">
+                Confirm Event Booking →
+            </button>
+
+        </form>
+
+        <a href="/user/events" class="back-link">
+            ← Back to Event Bookings
+        </a>
+
+    </section>
+
+</main>
+
+<script>
+const dateInput = document.getElementById("bookingDate");
+
+const today = new Date();
+const localToday = new Date(
+    today.getTime() - today.getTimezoneOffset() * 60000
+).toISOString().split("T")[0];
+
+dateInput.min = localToday;
+
+document.querySelectorAll(".auto-message").forEach(message => {
+    setTimeout(() => {
+        message.style.transition = "opacity .4s ease, transform .4s ease";
+        message.style.opacity = "0";
+        message.style.transform = "translateY(-8px)";
+
+        setTimeout(() => message.remove(), 450);
+    }, 3000);
+});
+</script>

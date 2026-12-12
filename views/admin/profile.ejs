@@ -1,0 +1,401 @@
+
+<%- include('../partials/sidebar') %>
+
+<style>
+    :root {
+        --sidebar-width: 280px;
+        --black: #080808;
+        --brown: #100b08;
+        --card: #15100c;
+        --gold: #D6A84B;
+        --light-gold: #F4D58A;
+        --text: #E8DED0;
+        --muted: #B99C7C;
+        --border: rgba(214,168,75,.3);
+    }
+
+    * {
+        box-sizing: border-box;
+        scrollbar-width: none;
+    }
+
+    *::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+    }
+
+    html,
+    body {
+        min-height: 100% !important;
+        margin: 0;
+        background: #080808 !important;
+        color: var(--text);
+        font-family: 'Inter', Arial, sans-serif;
+    }
+
+    body {
+        min-height: 100vh !important;
+        overflow-x: hidden;
+    }
+
+    .profile-main {
+        margin-left: var(--sidebar-width);
+        width: calc(100% - var(--sidebar-width));
+        min-height: 100vh;
+        padding: 30px;
+        background: #080808 !important;
+        animation: profileReveal .9s ease both;
+    }
+
+    .profile-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        animation: profileDown .8s ease both;
+    }
+
+    .profile-heading h1 {
+        color: var(--light-gold);
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 30px;
+        margin: 0 0 7px;
+        letter-spacing: .5px;
+    }
+
+    .profile-heading p {
+        color: var(--muted);
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .profile-card {
+        max-width: 950px;
+        background: linear-gradient(145deg, #18120d, #100b08) !important;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 28px;
+        box-shadow: 0 10px 35px rgba(0,0,0,.4);
+        animation: profileCardIn 1s ease both;
+        transition: transform .35s ease, box-shadow .35s ease,
+                    border-color .35s ease;
+    }
+
+    .profile-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(214,168,75,.65);
+        box-shadow: 0 16px 40px rgba(0,0,0,.55),
+                    0 0 20px rgba(214,168,75,.08);
+    }
+
+    .profile-card-title {
+        color: var(--light-gold);
+        font-size: 19px;
+        margin: 0 0 23px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid rgba(214,168,75,.25);
+    }
+
+    .profile-form {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        min-width: 0;
+        animation: profileFieldIn .7s ease both;
+    }
+
+    .form-group:nth-child(2) { animation-delay: .08s; }
+    .form-group:nth-child(3) { animation-delay: .12s; }
+    .form-group:nth-child(4) { animation-delay: .16s; }
+    .form-group:nth-child(5) { animation-delay: .20s; }
+    .form-group:nth-child(6) { animation-delay: .24s; }
+
+    .form-group.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .form-group label {
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .form-group input,
+    .form-group textarea {
+        width: 100%;
+        padding: 13px 14px;
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        outline: none;
+        background: #080808 !important;
+        color: #F4D58A !important;
+        font-size: 13px;
+        font-family: inherit;
+        transition: border-color .3s ease, box-shadow .3s ease,
+                    transform .3s ease;
+    }
+
+    .form-group input::placeholder,
+    .form-group textarea::placeholder {
+        color: #806d55;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 3px rgba(214,168,75,.12),
+                    0 0 15px rgba(214,168,75,.08);
+        transform: translateY(-2px);
+    }
+
+    .form-group textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+
+    .profile-actions {
+        grid-column: 1 / -1;
+        display: flex;
+        gap: 12px;
+        margin-top: 8px;
+        flex-wrap: wrap;
+    }
+
+    .save-btn,
+    .reset-btn {
+        border: 1px solid var(--gold);
+        border-radius: 7px;
+        padding: 12px 22px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all .3s ease;
+    }
+
+    .save-btn {
+        background: linear-gradient(135deg, #D6A84B, #A87929);
+        color: #080808;
+        box-shadow: 0 4px 14px rgba(214,168,75,.15);
+    }
+
+    .save-btn:hover {
+        background: var(--light-gold);
+        transform: translateY(-3px);
+        box-shadow: 0 7px 20px rgba(214,168,75,.25);
+    }
+
+    .reset-btn {
+        background: transparent !important;
+        color: var(--light-gold) !important;
+    }
+
+    .reset-btn:hover {
+        background: var(--gold) !important;
+        color: #080808 !important;
+        transform: translateY(-3px);
+    }
+
+    .main-footer {
+        background: #100b08 !important;
+        color: var(--text) !important;
+        border-top: 1px solid rgba(214,168,75,.25);
+    }
+
+    @keyframes profileReveal {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes profileDown {
+        from {
+            opacity: 0;
+            transform: translateY(-25px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes profileCardIn {
+        from {
+            opacity: 0;
+            transform: translateY(35px) scale(.98);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    @keyframes profileFieldIn {
+        from {
+            opacity: 0;
+            transform: translateY(15px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media(max-width: 1000px) {
+        .profile-main {
+            padding: 25px 20px;
+        }
+
+        .profile-card {
+            max-width: 100%;
+        }
+    }
+
+    @media(max-width: 750px) {
+        .profile-main {
+            margin-left: 0;
+            width: 100%;
+            padding: 20px 15px;
+        }
+
+        .profile-form {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-card {
+            padding: 20px;
+        }
+
+        .profile-heading h1 {
+            font-size: 25px;
+        }
+    }
+
+    @media(max-width: 420px) {
+        .profile-topbar {
+            align-items: flex-start;
+        }
+
+        .profile-actions {
+            flex-direction: column;
+        }
+
+        .profile-actions button {
+            width: 100%;
+        }
+
+        .profile-card {
+            padding: 17px;
+        }
+
+        .profile-heading h1 {
+            font-size: 23px;
+        }
+    }
+
+    @media(prefers-reduced-motion: reduce) {
+        .profile-main,
+        .profile-topbar,
+        .profile-card,
+        .form-group {
+            animation: none !important;
+        }
+
+        * {
+            transition-duration: .01ms !important;
+        }
+    }
+</style>
+
+<main class="profile-main">
+
+    <div class="profile-topbar">
+        <div class="profile-heading">
+            <h1>Admin Profile</h1>
+            <p>Manage your personal information</p>
+        </div>
+    </div>
+
+    <section class="profile-card">
+        <h2 class="profile-card-title">Personal Information</h2>
+
+        <form class="profile-form" action="/admin/profile" method="POST">
+
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    placeholder="Enter your full name"
+                    value="<%= typeof admin !== 'undefined' && admin.name ? admin.name : '' %>"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter your email"
+                    value="<%= typeof admin !== 'undefined' && admin.email ? admin.email : '' %>"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    placeholder="Enter your phone number"
+                    value="<%= typeof admin !== 'undefined' && admin.phone ? admin.phone : '' %>">
+            </div>
+
+            <div class="form-group">
+                <label for="designation">Designation</label>
+                <input
+                    type="text"
+                    id="designation"
+                    name="designation"
+                    placeholder="Enter your designation"
+                    value="<%= typeof admin !== 'undefined' && admin.designation ? admin.designation : '' %>">
+            </div>
+
+            <div class="form-group">
+                <label for="department">Department</label>
+                <input
+                    type="text"
+                    id="department"
+                    name="department"
+                    placeholder="Enter your department"
+                    value="<%= typeof admin !== 'undefined' && admin.department ? admin.department : '' %>">
+            </div>
+
+            <div class="form-group full-width">
+                <label for="address">Address</label>
+                <textarea
+                    id="address"
+                    name="address"
+                    placeholder="Enter your address"><%= typeof admin !== 'undefined' && admin.address ? admin.address : '' %></textarea>
+            </div>
+
+            <div class="profile-actions">
+                <button type="submit" class="save-btn">Save Changes</button>
+                <button type="reset" class="reset-btn">Reset</button>
+            </div>
+
+        </form>
+    </section>
+
+</main>
+
+<%- include('../partials/footer') %>

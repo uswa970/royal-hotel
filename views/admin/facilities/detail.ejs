@@ -1,0 +1,423 @@
+
+
+<%- include('../../partials/sidebar') %>
+
+<style>
+
+    html,
+body {
+    min-height: 100% !important;
+    background: #080808 !important;
+    color: #F4EBDD !important;
+}
+
+body {
+    margin: 0;
+}
+
+.facility-page {
+    background: #080808 !important;
+    min-height: 100vh;
+}
+
+/* Page ke bilkul neeche white space nahi aayegi */
+body::after {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 1px;
+    background: #080808;
+}
+
+/* Footer bhi dark rahega */
+.main-footer {
+    background: #100b08 !important;
+    color: #F4EBDD !important;
+    border-top: 1px solid rgba(214,168,75,.25) !important;
+}
+
+.main-footer h3,
+.main-footer p {
+    color: #F4EBDD !important;
+}
+
+.main-footer h3 span,
+.main-footer .copyright {
+    color: #D6A84B !important;
+}
+
+/* Scrollbars hidden */
+html,
+body,
+* {
+    scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+    display: none;
+}
+
+    :root {
+        --gold: #D6A84B;
+        --light-gold: #F4D58A;
+        --facility-bg: #080808;
+        --facility-card: #1b120d;
+        --facility-text: #F4EBDD;
+        --facility-muted: #BBAA98;
+        --facility-border: rgba(214,168,75,.22);
+    }
+
+    .facility-page,
+    .facility-page * {
+        box-sizing: border-box;
+        scrollbar-width: none;
+    }
+
+    .facility-page *::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+    }
+
+    .facility-page {
+        margin-left: 280px;
+        min-height: 100vh;
+        padding: 32px;
+        background: var(--facility-bg);
+        color: var(--facility-text);
+        animation: facilityPageEnter .8s ease both;
+    }
+
+    @keyframes facilityPageEnter {
+        from { opacity: 0; transform: translateY(22px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .heading {
+        margin-bottom: 25px;
+    }
+
+    .heading h1 {
+        color: var(--gold);
+        font-size: 27px;
+        margin: 0 0 7px;
+    }
+
+    .heading p {
+        color: var(--facility-muted);
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .details-card {
+        max-width: 950px;
+        background: linear-gradient(145deg, #21150e, #120d09);
+        border: 1px solid var(--facility-border);
+        border-radius: 13px;
+        padding: 30px;
+        box-shadow: 0 12px 35px rgba(0,0,0,.35);
+        animation: facilityCardEnter .9s ease both;
+    }
+
+    @keyframes facilityCardEnter {
+        from { opacity: 0; transform: translateY(25px) scale(.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .details-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--facility-border);
+        margin-bottom: 20px;
+    }
+
+    .details-top h2 {
+        color: var(--gold);
+        font-size: 21px;
+        margin: 0;
+    }
+
+    .facility-id {
+        color: var(--facility-muted);
+        font-size: 11px;
+        margin-top: 7px;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 7px 13px;
+        border-radius: 30px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .Available {
+        background: rgba(22,131,74,.17);
+        color: #7de3a0;
+        border: 1px solid rgba(22,131,74,.25);
+    }
+
+    .Unavailable {
+        background: rgba(196,59,59,.17);
+        color: #ff9999;
+        border: 1px solid rgba(196,59,59,.25);
+    }
+
+    .Maintenance {
+        background: rgba(183,121,31,.17);
+        color: #f2c16b;
+        border: 1px solid rgba(183,121,31,.25);
+    }
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .detail-item {
+        min-width: 0;
+        padding: 17px;
+        background: #100b08;
+        border: 1px solid rgba(214,168,75,.16);
+        border-radius: 9px;
+        transition: all .35s ease;
+        animation: detailItemEnter .7s ease both;
+    }
+
+    @keyframes detailItemEnter {
+        from { opacity: 0; transform: translateY(18px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .detail-item:hover {
+        border-color: var(--gold);
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0,0,0,.3);
+    }
+
+    .detail-item.full {
+        grid-column: 1 / -1;
+    }
+
+    .detail-item label {
+        display: block;
+        color: var(--facility-muted);
+        font-size: 11px;
+        margin-bottom: 9px;
+    }
+
+    .detail-item p {
+        color: var(--facility-text);
+        font-size: 13px;
+        font-weight: 600;
+        margin: 0;
+        overflow-wrap: anywhere;
+        line-height: 1.6;
+    }
+
+    .actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 25px;
+    }
+
+    .btn {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        padding: 12px 20px;
+        border-radius: 7px;
+        text-decoration: none;
+        border: 1px solid transparent;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all .3s ease;
+    }
+
+    .edit-btn {
+        background: linear-gradient(135deg, #D6A84B, #F4D58A);
+        color: #080808;
+    }
+
+    .back-btn {
+        background: #2a1a11;
+        color: #fff;
+        border-color: var(--facility-border);
+    }
+
+    .btn:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 18px rgba(214,168,75,.2);
+    }
+
+    .back-btn:hover {
+        background: #49301f;
+        border-color: var(--gold);
+    }
+
+    @media(max-width: 900px) {
+        .facility-page {
+            margin-left: 0;
+            padding: 22px;
+        }
+    }
+
+    @media(max-width: 750px) {
+        .facility-page {
+            padding: 20px 13px;
+        }
+
+        .details-card {
+            padding: 18px;
+        }
+
+        .details-grid {
+            grid-template-columns: 1fr;
+            gap: 13px;
+        }
+
+        .detail-item.full {
+            grid-column: auto;
+        }
+    }
+
+    @media(max-width: 450px) {
+        .heading h1 {
+            font-size: 23px;
+        }
+
+        .actions {
+            flex-direction: column;
+        }
+
+        .actions .btn {
+            width: 100%;
+        }
+    }
+
+    @media(prefers-reduced-motion: reduce) {
+        .facility-page,
+        .details-card,
+        .detail-item {
+            animation: none;
+        }
+
+        .facility-page * {
+            transition-duration: .01ms !important;
+        }
+    }
+</style>
+
+<main class="facility-page">
+
+    <div class="heading">
+        <h1>Facility Details</h1>
+        <p>Complete information about this hotel facility.</p>
+    </div>
+
+    <section class="details-card">
+
+        <div class="details-top">
+            <div>
+                <h2><%= facility.facilityName %></h2>
+                <div class="facility-id">
+                    Facility ID: <%= facility.facilityId %>
+                </div>
+            </div>
+
+            <span class="status <%= facility.status %>">
+                <%= facility.status %>
+            </span>
+        </div>
+
+        <div class="details-grid">
+
+            <div class="detail-item">
+                <label>Facility Name</label>
+                <p><%= facility.facilityName %></p>
+            </div>
+
+            <div class="detail-item">
+                <label>Facility Type</label>
+                <p><%= facility.facilityType %></p>
+            </div>
+
+            <div class="detail-item full">
+                <label>Description</label>
+                <p><%= facility.description %></p>
+            </div>
+
+            <div class="detail-item">
+                <label>Location</label>
+                <p><%= facility.location %></p>
+            </div>
+
+            <div class="detail-item">
+                <label>Capacity</label>
+                <p><%= facility.capacity || 0 %></p>
+            </div>
+
+            <div class="detail-item">
+                <label>Opening Time</label>
+                <p><%= facility.openingTime || 'Not specified' %></p>
+            </div>
+
+            <div class="detail-item">
+                <label>Closing Time</label>
+                <p><%= facility.closingTime || 'Not specified' %></p>
+            </div>
+
+            <div class="detail-item">
+                <label>Charges</label>
+                <p>PKR <%= Number(facility.charges || 0).toLocaleString() %></p>
+            </div>
+
+            <div class="detail-item">
+                <label>Status</label>
+                <p><%= facility.status %></p>
+            </div>
+
+            <div class="detail-item">
+                <label>Created At</label>
+                <p>
+                    <%= facility.createdAt ? new Date(facility.createdAt).toLocaleDateString() : 'N/A' %>
+                </p>
+            </div>
+
+            <div class="detail-item">
+                <label>Last Updated</label>
+                <p>
+                    <%= facility.updatedAt ? new Date(facility.updatedAt).toLocaleDateString() : 'N/A' %>
+                </p>
+            </div>
+
+        </div>
+
+        <div class="actions">
+
+            <a
+                href="/admin/facilities/edit/<%= facility._id %>"
+                class="btn edit-btn">
+                Edit Facility
+            </a>
+
+            <a href="/admin/facilities" class="btn back-btn">
+                Back to Facilities
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+<%- include('../../partials/footer') %>

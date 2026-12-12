@@ -1,0 +1,345 @@
+
+<%- include('../../partials/header', { pageTitle: 'Edit Expense | Royal Hotel' }) %>
+<%- include('../../partials/sidebar') %>
+
+<style>
+    :root {
+        --gold: #D6A84B;
+        --light-gold: #F4D58A;
+        --black: #080808;
+        --brown: #21130F;
+        --bg: #F5F5F5;
+        --card: #FFFFFF;
+        --text: #222222;
+        --muted: #777777;
+        --border: #E8E8E8;
+    }
+
+    * {
+        box-sizing: border-box;
+        scrollbar-width: none !important;
+        -ms-overflow-style: none !important;
+    }
+
+    *::-webkit-scrollbar { display: none !important; }
+
+    body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: Arial, sans-serif;
+    }
+
+    .expense-content {
+        margin-left: 280px;
+        padding: 30px;
+        min-height: 100vh;
+        animation: reveal .9s ease both;
+    }
+
+    @keyframes reveal {
+        from { opacity: 0; transform: translateY(30px); filter: blur(5px); }
+        to { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+
+    .page-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .page-heading h1 {
+        margin: 0;
+        font-size: 28px;
+        background: linear-gradient(90deg, var(--text), var(--gold), var(--text));
+        background-size: 200%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: shimmer 5s linear infinite;
+    }
+
+    @keyframes shimmer { to { background-position: 200% center; } }
+
+    .page-heading p {
+        color: var(--muted);
+        font-size: 14px;
+    }
+
+    .back-btn {
+        text-decoration: none;
+        padding: 11px 18px;
+        background: var(--brown);
+        color: var(--light-gold);
+        border: 1px solid var(--gold);
+        border-radius: 8px;
+        transition: .3s;
+    }
+
+    .back-btn:hover {
+        background: var(--gold);
+        color: var(--black);
+        transform: translateY(-4px);
+    }
+
+    .expense-form {
+        max-width: 950px;
+        margin: auto;
+        padding: 28px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,.07);
+        animation: formReveal 1s ease both;
+    }
+
+    @keyframes formReveal {
+        from { opacity: 0; transform: scale(.95) translateY(25px); }
+        to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .form-title {
+        font-size: 19px;
+        margin: 0 0 25px;
+    }
+
+    .form-title::after {
+        content: "";
+        display: block;
+        width: 55px;
+        height: 3px;
+        margin-top: 9px;
+        background: var(--gold);
+        border-radius: 5px;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .form-group.full { grid-column: 1 / -1; }
+
+    .form-group label {
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 13px 14px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        outline: none;
+        background: var(--bg);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 13px;
+        transition: .3s;
+    }
+
+    .form-group textarea {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 4px rgba(214,168,75,.13);
+        transform: translateY(-2px);
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 28px;
+        flex-wrap: wrap;
+    }
+
+    .submit-btn,
+    .cancel-btn {
+        text-decoration: none;
+        border: none;
+        padding: 13px 23px;
+        border-radius: 8px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: .3s;
+        font-size: 13px;
+    }
+
+    .submit-btn {
+        background: linear-gradient(135deg, var(--gold), var(--light-gold));
+        color: var(--black);
+    }
+
+    .cancel-btn {
+        background: var(--brown);
+        color: white;
+    }
+
+    .submit-btn:hover,
+    .cancel-btn:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(214,168,75,.2);
+    }
+
+    body.dark-mode {
+        --bg: #080808;
+        --card: #21130F;
+        --text: #FFFFFF;
+        --muted: #C1B8AE;
+        --border: rgba(214,168,75,.2);
+    }
+
+    @media(max-width: 900px) {
+        .expense-content { margin-left: 0; padding: 20px; }
+    }
+
+    @media(max-width: 600px) {
+        .form-grid { grid-template-columns: 1fr; }
+        .form-group.full { grid-column: auto; }
+        .expense-form { padding: 19px; }
+        .page-heading h1 { font-size: 23px; }
+        .expense-content { padding: 15px; }
+    }
+</style>
+
+<main class="expense-content">
+
+    <div class="page-heading">
+        <div>
+            <h1>Edit Expense</h1>
+            <p>Update Royal Hotel expense information.</p>
+        </div>
+
+        <a href="/admin/expenses" class="back-btn">← Back to Expenses</a>
+    </div>
+
+    <form action="/admin/expenses/edit/<%= expense._id %>"
+        method="POST" class="expense-form">
+
+        <h2 class="form-title">Update Expense Information</h2>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Expense Title *</label>
+                <input type="text" name="title"
+                    value="<%= expense.title || '' %>" required>
+            </div>
+
+            <div class="form-group">
+                <label>Expense Category *</label>
+                <select name="category" required>
+                    <% [
+                        'Salary',
+                        'Food & Beverage',
+                        'Utilities',
+                        'Maintenance',
+                        'Cleaning',
+                        'Furniture',
+                        'Equipment',
+                        'Marketing',
+                        'Transport',
+                        'Other'
+                    ].forEach(category => { %>
+
+                        <option value="<%= category %>"
+                            <%= expense.category === category ? 'selected' : '' %>>
+                            <%= category %>
+                        </option>
+
+                    <% }) %>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Amount (Rs.) *</label>
+                <input type="number" name="amount" min="0" step="0.01"
+                    value="<%= expense.amount ?? 0 %>" required>
+            </div>
+
+            <div class="form-group">
+                <label>Payment Method *</label>
+                <select name="paymentMethod" required>
+                    <% ['Cash', 'Bank Transfer', 'Credit Card', 'Debit Card', 'Online'].forEach(method => { %>
+                        <option value="<%= method %>"
+                            <%= expense.paymentMethod === method ? 'selected' : '' %>>
+                            <%= method %>
+                        </option>
+                    <% }) %>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Expense Date *</label>
+                <input type="date" name="expenseDate"
+                    value="<%= expense.expenseDate ? new Date(expense.expenseDate).toISOString().split('T')[0] : '' %>"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label>Paid To</label>
+                <input type="text" name="paidTo"
+                    value="<%= expense.paidTo || '' %>"
+                    placeholder="Enter person or company name">
+            </div>
+
+            <div class="form-group">
+                <label>Reference Number</label>
+                <input type="text" name="reference"
+                    value="<%= expense.reference || '' %>"
+                    placeholder="Enter invoice or receipt number">
+            </div>
+
+            <div class="form-group">
+                <label>Payment Status</label>
+                <select name="status">
+                    <% ['Paid', 'Pending', 'Cancelled'].forEach(status => { %>
+                        <option value="<%= status %>"
+                            <%= expense.status === status ? 'selected' : '' %>>
+                            <%= status %>
+                        </option>
+                    <% }) %>
+                </select>
+            </div>
+
+            <div class="form-group full">
+                <label>Description</label>
+                <textarea name="description"><%= expense.description || '' %></textarea>
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="submit-btn">✓ Update Expense</button>
+            <a href="/admin/expenses" class="cancel-btn">Cancel</a>
+        </div>
+
+    </form>
+
+</main>
+
+<script>
+    if (localStorage.getItem('royalHotelTheme') === 'dark') {
+        document.body.classList.add('dark-mode');
+    }
+</script>
+
+<%- include('../../partials/footer') %>

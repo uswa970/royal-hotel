@@ -1,0 +1,134 @@
+
+<%- include('../../partials/sidebar') %>
+
+<style>
+:root{--black:#080808;--brown:#21130F;--gold:#D6A84B;--lightgold:#F4D58A;--text:#E8DED0;--muted:#B99C7C;--border:rgba(214,168,75,.25)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--black)!important;color:var(--text);font-family:Segoe UI,Arial,sans-serif}
+body{overflow-x:hidden}
+body::-webkit-scrollbar{width:0}
+.rooms-page{margin-left:280px;padding:30px;min-height:100vh;animation:enter .7s ease both}
+@keyframes enter{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:none}}
+.heading{margin-bottom:24px}
+.heading h1{color:var(--lightgold);font-size:28px;margin:0 0 7px}
+.heading p{color:var(--muted);font-size:13px;margin:0}
+.form-panel{max-width:950px;background:linear-gradient(145deg,#21130F,#100c0a);border:1px solid var(--border);border-radius:17px;padding:25px;box-shadow:0 12px 30px #0008;animation:formIn .8s .1s both}
+@keyframes formIn{from{opacity:0;transform:translateY(25px) scale(.98)}to{opacity:1;transform:none}}
+.form-heading{color:var(--lightgold);font-size:16px;margin:0 0 22px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.field{display:flex;flex-direction:column;gap:8px}
+.field.full{grid-column:1/-1}
+label{color:var(--lightgold);font-size:12px;font-weight:700}
+input,select,textarea{width:100%;padding:12px 13px;background:#080808;color:var(--text);border:1px solid var(--border);border-radius:9px;outline:none;font:13px Segoe UI;transition:.3s}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d6a84b18;transform:translateY(-1px)}
+textarea{min-height:100px;resize:vertical}
+.checks{display:flex;flex-wrap:wrap;gap:13px;padding:13px;background:#080808;border:1px solid var(--border);border-radius:9px}
+.checks label{font-weight:500;color:var(--text);display:flex;align-items:center;gap:6px}
+.checks input{width:auto;accent-color:var(--gold)}
+.actions{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
+.btn{padding:12px 19px;border:0;border-radius:8px;text-decoration:none;font-size:12px;font-weight:800;cursor:pointer;transition:.3s}
+.gold{background:linear-gradient(135deg,var(--gold),var(--lightgold));color:#170f09}
+.back{background:#382218;color:var(--lightgold);border:1px solid var(--border)}
+.btn:hover{transform:translateY(-3px);box-shadow:0 7px 18px #d6a84b30}
+.alert{background:#451b1b;color:#ffaaaa;padding:12px;border-radius:8px;margin-bottom:15px;font-size:13px}
+@media(max-width:768px){.rooms-page{margin-left:0;padding:85px 14px 25px}.form-grid{grid-template-columns:1fr}.form-panel{padding:18px}.heading h1{font-size:23px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+
+<main class="rooms-page">
+    <div class="heading">
+        <h1>➕ Add New Room</h1>
+        <p>🏨 Create a new room in Royal Hotel.</p>
+    </div>
+
+    <% if (error) { %>
+        <div class="alert">⚠️ <%= error %></div>
+    <% } %>
+
+    <section class="form-panel">
+        <h2 class="form-heading">🛏️ Room Information</h2>
+
+        <form action="/admin/rooms/add" method="POST">
+            <div class="form-grid">
+
+                <div class="field">
+                    <label>🏷️ Room Number *</label>
+                    <input type="text" name="roomNumber" placeholder="Example: 101" required>
+                </div>
+
+                <div class="field">
+                    <label>🛏️ Room Type *</label>
+                    <select name="roomType" required>
+                        <option value="">Select Room Type</option>
+                        <% roomTypes.forEach(type => { %>
+                            <option value="<%= type %>"><%= type %></option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>🏢 Floor *</label>
+                    <input type="number" name="floor" min="0" required placeholder="Example: 1">
+                </div>
+
+                <div class="field">
+                    <label>💰 Price Per Night (Rs.) *</label>
+                    <input type="number" name="pricePerNight" min="0" step="0.01" required placeholder="Example: 5000">
+                </div>
+
+                <div class="field">
+                    <label>👥 Guest Capacity *</label>
+                    <input type="number" name="capacity" min="1" required placeholder="Example: 2">
+                </div>
+
+                <div class="field">
+                    <label>🛌 Bed Type</label>
+                    <select name="bedType">
+                        <% bedTypes.forEach(type => { %>
+                            <option value="<%= type %>" <%= type === 'Double' ? 'selected' : '' %>><%= type %></option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>📌 Room Status</label>
+                    <select name="status">
+                        <% statuses.forEach(status => { %>
+                            <option value="<%= status %>" <%= status === 'Available' ? 'selected' : '' %>><%= status %></option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>🖼️ Room Image URL</label>
+                    <input type="url" name="imageUrl" placeholder="https://example.com/room.jpg">
+                </div>
+
+                <div class="field full">
+                    <label>✨ Room Amenities</label>
+                    <div class="checks">
+                        <% ['WiFi','Air Conditioning','TV','Mini Bar','Balcony','Room Service','Safe','Bathtub'].forEach(item => { %>
+                            <label>
+                                <input type="checkbox" name="amenities" value="<%= item %>">
+                                <%= item %>
+                            </label>
+                        <% }) %>
+                    </div>
+                </div>
+
+                <div class="field full">
+                    <label>📝 Room Description</label>
+                    <textarea name="description" placeholder="Write room description..."></textarea>
+                </div>
+
+            </div>
+
+            <div class="actions">
+                <button class="btn gold" type="submit">💾 Save Room</button>
+                <a class="btn back" href="/admin/rooms">↩ Back to Rooms</a>
+            </div>
+        </form>
+    </section>
+</main>
+
+<%- include('../../partials/footer') %>

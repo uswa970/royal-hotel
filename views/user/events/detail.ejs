@@ -1,0 +1,292 @@
+
+<%- include('../partials/navbar') %>
+
+<%
+const formatDate = date => date
+    ? new Date(date).toLocaleDateString('en-PK', {
+        day:'2-digit',
+        month:'long',
+        year:'numeric'
+    })
+    : 'Not available';
+%>
+
+<style>
+:root{
+    --bg:#080808;
+    --gold:#d6a84b;
+    --light-gold:#f4d58a;
+    --muted:#b9a99b;
+    --border:rgba(214,168,75,.25);
+}
+*{box-sizing:border-box}
+body{
+    margin:0;
+    background:var(--bg);
+    color:#fff;
+    font-family:Arial,sans-serif;
+}
+.page{
+    max-width:900px;
+    margin:40px auto;
+    padding:0 17px;
+}
+.detail-card{
+    padding:30px;
+    border:1px solid var(--border);
+    border-radius:17px;
+    background:linear-gradient(145deg,#21130f,#100b08);
+    animation:rise .7s ease both;
+}
+.print-heading{
+    text-align:center;
+    padding-bottom:20px;
+    border-bottom:1px solid var(--border);
+}
+.print-heading h1{
+    color:var(--light-gold);
+    font-size:30px;
+}
+.print-heading p{color:var(--muted)}
+.booking-id{
+    display:inline-block;
+    padding:10px 18px;
+    border:1px dashed var(--gold);
+    border-radius:7px;
+    color:var(--light-gold);
+    font-weight:bold;
+}
+.section-title{
+    color:var(--gold);
+    margin:25px 0 15px;
+    font-size:17px;
+}
+.grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:14px;
+}
+.item{
+    padding:16px;
+    border:1px solid var(--border);
+    border-radius:9px;
+    background:#080808;
+}
+.item span{
+    display:block;
+    color:var(--gold);
+    font-size:11px;
+    margin-bottom:8px;
+    text-transform:uppercase;
+}
+.item strong{
+    color:#eee0c9;
+    font-size:14px;
+    overflow-wrap:anywhere;
+}
+.request{
+    padding:17px;
+    background:#080808;
+    border:1px solid var(--border);
+    border-radius:9px;
+    color:var(--muted);
+    line-height:1.7;
+    overflow-wrap:anywhere;
+}
+.status{
+    display:inline-block;
+    color:var(--light-gold);
+    padding:7px 13px;
+    border:1px solid var(--gold);
+    border-radius:20px;
+    font-size:12px;
+}
+.actions{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-top:25px;
+}
+.btn{
+    flex:1;
+    min-width:150px;
+    padding:13px;
+    border-radius:7px;
+    text-align:center;
+    text-decoration:none;
+    border:1px solid var(--gold);
+    font-size:14px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.3s;
+}
+.back{
+    background:transparent;
+    color:var(--light-gold);
+}
+.print{
+    background:var(--gold);
+    color:#080808;
+}
+.btn:hover{background:var(--light-gold);color:#080808}
+@keyframes rise{
+    from{opacity:0;transform:translateY(20px)}
+    to{opacity:1;transform:translateY(0)}
+}
+@media(max-width:600px){
+    .page{margin:25px auto;padding:0 12px}
+    .detail-card{padding:20px 14px}
+    .grid{grid-template-columns:1fr}
+    .actions{flex-direction:column}
+}
+html{scrollbar-width:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
+
+@media print{
+    body{background:#fff!important;color:#000!important}
+    body *{visibility:hidden!important}
+    #printBooking,#printBooking *{visibility:visible!important}
+    #printBooking{
+        position:absolute;
+        left:0;
+        top:0;
+        width:100%;
+        padding:20px;
+        background:#fff!important;
+        color:#000!important;
+        border:0!important;
+        box-shadow:none!important;
+    }
+    #printBooking .print-heading h1,
+    #printBooking .section-title,
+    #printBooking .item span{
+        color:#000!important;
+    }
+    #printBooking .item,
+    #printBooking .request{
+        background:#fff!important;
+        color:#000!important;
+        border:1px solid #999!important;
+    }
+    #printBooking .item strong,
+    #printBooking .request,
+    #printBooking .print-heading p{
+        color:#000!important;
+    }
+    .no-print{display:none!important}
+}
+</style>
+
+<main class="page">
+
+    <section class="detail-card" id="printBooking">
+
+        <div class="print-heading">
+            <h1>👑 Royal Hotel</h1>
+            <p>Event Booking Details</p>
+
+            <div class="booking-id">
+                <%= booking.bookingId %>
+            </div>
+        </div>
+
+        <h2 class="section-title">🎉 Event Information</h2>
+
+        <div class="grid">
+
+            <div class="item">
+                <span>Event Name</span>
+                <strong><%= booking.eventName %></strong>
+            </div>
+
+            <div class="item">
+                <span>Event ID</span>
+                <strong><%= booking.eventId || 'N/A' %></strong>
+            </div>
+
+            <div class="item">
+                <span>Event Date</span>
+                <strong><%= formatDate(booking.eventDate) %></strong>
+            </div>
+
+            <div class="item">
+                <span>Hall Name</span>
+                <strong><%= booking.hallName || 'Royal Hotel' %></strong>
+            </div>
+
+            <div class="item">
+                <span>Start Time</span>
+                <strong><%= booking.startTime || 'TBA' %></strong>
+            </div>
+
+            <div class="item">
+                <span>End Time</span>
+                <strong><%= booking.endTime || 'TBA' %></strong>
+            </div>
+
+        </div>
+
+        <h2 class="section-title">👤 Guest Information</h2>
+
+        <div class="grid">
+
+            <div class="item">
+                <span>Guest Name</span>
+                <strong><%= booking.guestName %></strong>
+            </div>
+
+            <div class="item">
+                <span>Phone Number</span>
+                <strong><%= booking.guestPhone %></strong>
+            </div>
+
+            <div class="item">
+                <span>Email Address</span>
+                <strong><%= booking.guestEmail || 'Not provided' %></strong>
+            </div>
+
+            <div class="item">
+                <span>Number of Guests</span>
+                <strong><%= booking.numberOfGuests %></strong>
+            </div>
+
+            <div class="item">
+                <span>Total Amount</span>
+                <strong>Rs. <%= Number(booking.totalAmount || 0).toLocaleString('en-PK') %></strong>
+            </div>
+
+            <div class="item">
+                <span>Booking Status</span>
+                <strong><%= booking.bookingStatus %></strong>
+            </div>
+
+            <div class="item">
+                <span>Booking Created</span>
+                <strong><%= formatDate(booking.createdAt) %></strong>
+            </div>
+
+        </div>
+
+        <h2 class="section-title">📝 Special Request</h2>
+
+        <div class="request">
+            <%= booking.specialRequest || 'No special request.' %>
+        </div>
+
+        <div style="margin-top:20px">
+            <span class="status">
+                <%= booking.bookingStatus %>
+            </span>
+        </div>
+
+    </section>
+
+    <div class="actions no-print">
+        <a href="/user/events" class="btn back">← Back to Bookings</a>
+
+        <button type="button" class="btn print" onclick="window.print()">
+            🖨️ Print Booking
+        </button>
+    </div>
+
+</main>

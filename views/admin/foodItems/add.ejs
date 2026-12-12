@@ -1,0 +1,335 @@
+<%- include('../../partials/sidebar') %>
+
+<style>
+:root {
+    --black:#080808;
+    --brown:#21130F;
+    --brown-light:#382218;
+    --gold:#D6A84B;
+    --light-gold:#F4D58A;
+    --text:#E8DED0;
+    --muted:#B99C7C;
+    --border:rgba(214,168,75,.3);
+}
+
+.food-page {
+    margin-left:280px;
+    min-height:100vh;
+    padding:35px;
+    background:var(--brown);
+    color:var(--text);
+    animation:pageEnter .8s ease both;
+}
+
+@keyframes pageEnter {
+    from {opacity:0;transform:translateY(25px)}
+    to {opacity:1;transform:translateY(0)}
+}
+
+.food-heading {
+    color:var(--light-gold);
+    font-size:30px;
+    margin:0 0 8px;
+}
+
+.food-subtitle {
+    color:var(--muted);
+    margin-bottom:28px;
+}
+
+
+html,
+body {
+    min-height: 100%;
+    background: #080808 !important;
+    color: #E8DED0;
+}
+
+body {
+    margin: 0;
+    overflow-x: hidden;
+}
+
+
+.food-title-row {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:15px;
+    flex-wrap:wrap;
+    margin-bottom:25px;
+    animation:slideDown .7s ease both;
+}
+
+.food-title-emoji {
+    font-size:40px;
+    display:inline-block;
+    animation:foodFloat 3s ease-in-out infinite;
+}
+
+@keyframes slideDown {
+    from {opacity:0;transform:translateY(-18px)}
+    to {opacity:1;transform:translateY(0)}
+}
+
+@keyframes foodFloat {
+    0%,100% {transform:translateY(0) rotate(-5deg)}
+    50% {transform:translateY(-10px) rotate(5deg)}
+}
+
+.food-form-card {
+    max-width:850px;
+    background:var(--black);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:28px;
+    box-shadow:0 15px 35px rgba(0,0,0,.25);
+    animation:cardEnter .8s ease .15s both;
+    transition:.35s;
+}
+
+.food-form-card:hover {
+    border-color:rgba(214,168,75,.55);
+    box-shadow:0 18px 40px rgba(0,0,0,.3);
+}
+
+@keyframes cardEnter {
+    from {opacity:0;transform:translateY(25px) scale(.98)}
+    to {opacity:1;transform:translateY(0) scale(1)}
+}
+
+.form-top {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding-bottom:18px;
+    margin-bottom:22px;
+    border-bottom:1px solid var(--border);
+}
+
+.form-top span {
+    font-size:28px;
+    animation:foodFloat 3s ease-in-out infinite;
+}
+
+.form-top h2 {
+    color:var(--light-gold);
+    font-size:18px;
+    margin:0;
+}
+
+.food-form {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:20px;
+}
+
+.form-group {
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    animation:fieldEnter .6s ease both;
+}
+
+.form-group:nth-child(2){animation-delay:.05s}
+.form-group:nth-child(3){animation-delay:.1s}
+.form-group:nth-child(4){animation-delay:.15s}
+.form-group:nth-child(5){animation-delay:.2s}
+.form-group:nth-child(6){animation-delay:.25s}
+.form-group:nth-child(7){animation-delay:.3s}
+
+@keyframes fieldEnter {
+    from {opacity:0;transform:translateY(12px)}
+    to {opacity:1;transform:translateY(0)}
+}
+
+.form-group.full {grid-column:1/-1}
+
+.form-group label {
+    color:var(--light-gold);
+    font-size:13px;
+    font-weight:bold;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width:100%;
+    padding:13px;
+    border:1px solid var(--border);
+    border-radius:8px;
+    background:var(--brown);
+    color:var(--text);
+    outline:none;
+    transition:.3s ease;
+}
+
+.form-group input:hover,
+.form-group select:hover,
+.form-group textarea:hover {
+    border-color:var(--gold);
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color:var(--gold);
+    box-shadow:0 0 0 3px rgba(214,168,75,.13);
+    transform:translateY(-2px);
+}
+
+.form-group textarea {
+    min-height:110px;
+    resize:vertical;
+}
+
+.form-group select option {
+    background:var(--black);
+    color:var(--text);
+}
+
+.food-actions {
+    grid-column:1/-1;
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-top:10px;
+}
+
+.food-btn {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    border:1px solid var(--gold);
+    border-radius:8px;
+    padding:12px 22px;
+    font-weight:bold;
+    cursor:pointer;
+    text-decoration:none;
+    transition:.3s ease;
+}
+
+.food-btn.primary {
+    background:var(--gold);
+    color:var(--black);
+}
+
+.food-btn.secondary {
+    background:transparent;
+    color:var(--light-gold);
+}
+
+.food-btn:hover {
+    transform:translateY(-4px);
+    box-shadow:0 8px 20px rgba(214,168,75,.2);
+}
+
+.food-btn:active {transform:scale(.96)}
+
+.food-error {
+    background:#4a1717;
+    color:#ffdede;
+    padding:12px;
+    border-radius:8px;
+    margin-bottom:18px;
+    animation:slideDown .5s ease both;
+}
+
+@media(max-width:900px) {
+    .food-page {margin-left:250px;padding:25px}
+}
+
+@media(max-width:650px) {
+    .food-page {margin-left:0;padding:80px 16px 25px}
+    .food-form {grid-template-columns:1fr}
+    .food-form-card {padding:18px}
+    .food-heading {font-size:24px}
+    .form-group.full {grid-column:auto}
+    .food-actions {grid-column:auto}
+}
+
+@media(prefers-reduced-motion:reduce) {
+    .food-page,.food-title-row,.food-form-card,.form-group,.food-title-emoji,.form-top span {
+        animation:none!important;
+    }
+    * {transition:none!important}
+}
+</style>
+
+<main class="food-page">
+
+    <div class="food-title-row">
+        <div>
+            <h1 class="food-heading">🍔 Add Food Item</h1>
+            <p class="food-subtitle">Add a delicious new item to the Royal Hotel food menu.</p>
+        </div>
+        <span class="food-title-emoji">🍕</span>
+    </div>
+
+    <section class="food-form-card">
+
+        <div class="form-top">
+            <span>👨‍🍳</span>
+            <h2>Food Item Information</h2>
+        </div>
+
+        <% if (error) { %>
+            <div class="food-error">⚠️ <%= error %></div>
+        <% } %>
+
+        <form action="/admin/food-items/add" method="POST" class="food-form">
+
+            <div class="form-group">
+                <label>🍔 Food Item Name *</label>
+                <input type="text" name="itemName" placeholder="Enter food item name" required>
+            </div>
+
+            <div class="form-group">
+                <label>📂 Food Category *</label>
+                <select name="category" required>
+                    <option value="">Select Category</option>
+                    <% categories.forEach(category => { %>
+                        <option value="<%= category._id %>"><%= category.categoryName %></option>
+                    <% }) %>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>💰 Price *</label>
+                <input type="number" name="price" min="0" step="0.01" placeholder="Enter price" required>
+            </div>
+
+            <div class="form-group">
+                <label>⏱️ Preparation Time (Minutes)</label>
+                <input type="number" name="preparationTime" min="0" value="15">
+            </div>
+
+            <div class="form-group">
+                <label>📌 Status</label>
+                <select name="status">
+                    <option value="Available">Available</option>
+                    <option value="Unavailable">Unavailable</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>🖼️ Image URL</label>
+                <input type="url" name="imageUrl" placeholder="https://example.com/food.jpg">
+            </div>
+
+            <div class="form-group full">
+                <label>📝 Description</label>
+                <textarea name="description" placeholder="Enter food item description"></textarea>
+            </div>
+
+            <div class="food-actions">
+                <button type="submit" class="food-btn primary">💾 Save Food Item</button>
+                <a href="/admin/food-items" class="food-btn secondary">↩ Cancel</a>
+            </div>
+
+        </form>
+    </section>
+</main>
+
+<%- include('../../partials/footer') %>

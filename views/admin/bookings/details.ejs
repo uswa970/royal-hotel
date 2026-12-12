@@ -1,0 +1,474 @@
+
+<%- include('../../partials/header', { pageTitle: 'Booking Details | Royal Hotel' }) %>
+
+<%- include('../../partials/sidebar') %>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    html {
+        scrollbar-width: none;
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar,
+    *::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+    }
+
+    .details-page {
+        margin-left: 280px;
+        min-height: 100vh;
+        padding: 30px;
+        background: #f5f5f5;
+        color: #222;
+        overflow-x: hidden;
+        animation: pageReveal 0.8s ease both;
+    }
+
+    .details-card {
+        width: 100%;
+        max-width: 1000px;
+        margin: auto;
+        padding: 28px;
+        border-radius: 14px;
+        background: #fff;
+        border: 1px solid #e2d5bd;
+        box-shadow: 0 10px 35px rgba(0, 0, 0, 0.08);
+        animation: cardReveal 0.9s ease both;
+        transition: transform 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .details-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.13);
+    }
+
+    .details-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+        padding-bottom: 18px;
+        border-bottom: 2px solid #D6A84B;
+    }
+
+    .details-heading h2 {
+        margin: 0 0 9px;
+        color: #21150f;
+        font-size: 27px;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+    }
+
+    .details-heading p {
+        margin: 0;
+        color: #777;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+    }
+
+    .details-heading p strong {
+        color: #9a6c20;
+    }
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .detail-item {
+        min-width: 0;
+        padding: 17px;
+        border-radius: 10px;
+        background: #f7f4ef;
+        border: 1px solid #eee4d3;
+        transition: all 0.35s ease;
+        animation: itemReveal 0.7s ease both;
+    }
+
+    .detail-item:hover {
+        transform: translateY(-4px);
+        background: #fffaf0;
+        border-color: #D6A84B;
+        box-shadow: 0 8px 22px rgba(120, 80, 20, 0.10);
+    }
+
+    .detail-item label {
+        display: block;
+        color: #92713b;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        margin-bottom: 8px;
+    }
+
+    .detail-item strong {
+        display: block;
+        color: #25201a;
+        font-size: 15px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+        line-height: 1.6;
+    }
+
+    .gold-btn {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 7px;
+        min-height: 42px;
+        padding: 10px 17px;
+        background: linear-gradient(135deg, #e5bd64, #c18b2c);
+        color: #17110a;
+        text-decoration: none;
+        border: 1px solid #bd8c37;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all 0.35s ease;
+        box-shadow: 0 4px 12px rgba(150, 105, 30, 0.15);
+    }
+
+    .gold-btn:hover {
+        transform: translateY(-3px);
+        background: linear-gradient(135deg, #f1d48d, #d6a84b);
+        box-shadow: 0 8px 20px rgba(150, 105, 30, 0.25);
+    }
+
+    .delete-btn {
+        background: linear-gradient(135deg, #e94b59, #bd2636);
+        border-color: #bd2636;
+        color: #fff;
+    }
+
+    .delete-btn:hover {
+        background: linear-gradient(135deg, #f15d69, #a91e2c);
+        color: #fff;
+    }
+
+    .details-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-top: 28px;
+        padding-top: 20px;
+        border-top: 1px solid #eadfcf;
+    }
+
+    .details-actions form {
+        margin: 0;
+    }
+
+    @keyframes pageReveal {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes cardReveal {
+        from {
+            opacity: 0;
+            transform: scale(0.97);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    @keyframes itemReveal {
+        from {
+            opacity: 0;
+            transform: translateY(15px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Large tablets */
+    @media (max-width: 1100px) {
+        .details-page {
+            padding: 24px;
+        }
+
+        .details-card {
+            padding: 23px;
+        }
+    }
+
+    /* Tablets and smaller screens */
+    @media (max-width: 900px) {
+        .details-page {
+            margin-left: 0;
+            width: 100%;
+            padding: 22px;
+        }
+    }
+
+    /* Mobile devices */
+    @media (max-width: 600px) {
+        .details-page {
+            padding: 14px;
+        }
+
+        .details-card {
+            padding: 18px 14px;
+            border-radius: 10px;
+        }
+
+        .details-heading {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 13px;
+            margin-bottom: 20px;
+        }
+
+        .details-heading h2 {
+            font-size: 22px;
+        }
+
+        .details-heading p {
+            font-size: 12px;
+        }
+
+        .details-heading .gold-btn {
+            width: 100%;
+        }
+
+        .details-grid {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .detail-item {
+            padding: 14px;
+        }
+
+        .detail-item strong {
+            font-size: 14px;
+        }
+
+        .details-actions {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 10px;
+        }
+
+        .details-actions form,
+        .details-actions .gold-btn {
+            width: 100%;
+        }
+    }
+
+    /* Very small mobile screens */
+    @media (max-width: 360px) {
+        .details-page {
+            padding: 10px;
+        }
+
+        .details-card {
+            padding: 14px 11px;
+        }
+
+        .details-heading h2 {
+            font-size: 20px;
+        }
+
+        .gold-btn {
+            font-size: 12px;
+            padding: 10px 12px;
+        }
+    }
+
+    /* Print styling */
+    @media print {
+        .details-page {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            min-height: auto !important;
+            background: white !important;
+            color: black !important;
+        }
+
+        .details-card {
+            max-width: 100% !important;
+            padding: 15px !important;
+            background: white !important;
+            color: black !important;
+            border: 1px solid #ccc !important;
+            box-shadow: none !important;
+            transform: none !important;
+        }
+
+        .detail-item {
+            background: white !important;
+            color: black !important;
+            border: 1px solid #ccc !important;
+            box-shadow: none !important;
+            transform: none !important;
+            break-inside: avoid;
+        }
+
+        .detail-item strong,
+        .details-heading h2,
+        .details-heading p,
+        .details-heading p strong {
+            color: black !important;
+        }
+
+        .detail-item label {
+            color: #555 !important;
+        }
+
+        .no-print,
+        .admin-sidebar,
+        header,
+        footer {
+            display: none !important;
+        }
+
+        .details-grid {
+            grid-template-columns: repeat(2, 1fr) !important;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .details-page,
+        .details-card,
+        .detail-item {
+            animation: none !important;
+            transition: none !important;
+        }
+    }
+</style>
+
+<div class="details-page">
+
+    <div class="details-card">
+
+        <div class="details-heading">
+            <div>
+                <h2>Booking Details</h2>
+                <p>Booking ID: <strong><%= booking.bookingId %></strong></p>
+            </div>
+
+            <button class="gold-btn no-print" onclick="window.print()">
+                Print Details
+            </button>
+        </div>
+
+        <div class="details-grid">
+
+            <div class="detail-item">
+                <label>Customer Name</label>
+                <strong><%= booking.guestName %></strong>
+            </div>
+
+            <div class="detail-item">
+                <label>Email Address</label>
+                <strong><%= booking.guestEmail || "Not Provided" %></strong>
+            </div>
+
+            <div class="detail-item">
+                <label>Phone Number</label>
+                <strong><%= booking.guestPhone %></strong>
+            </div>
+
+            <div class="detail-item">
+                <label>Room Number</label>
+                <strong><%= booking.roomNumber %></strong>
+            </div>
+
+            <div class="detail-item">
+                <label>Room Type</label>
+                <strong><%= booking.roomType %></strong>
+            </div>
+
+            <div class="detail-item">
+                <label>Check In</label>
+                <strong><%= new Date(booking.checkIn).toLocaleDateString() %></strong>
+            </div>
+
+            <div class="detail-item">
+                <label>Check Out</label>
+                <strong><%= new Date(booking.checkOut).toLocaleDateString() %></strong>
+            </div>
+
+            <div class="detail-item">
+                <label>Adults</label>
+                <strong><%= booking.adults %></strong>
+            </div>
+
+            <div class="detail-item">
+                <label>Children</label>
+                <strong><%= booking.children %></strong>
+            </div>
+
+            <div class="detail-item">
+                <label>Total Amount</label>
+                <strong>Rs. <%= Number(booking.totalAmount).toLocaleString() %></strong>
+            </div>
+
+            <div class="detail-item">
+                <label>Payment Status</label>
+                <strong><%= booking.paymentStatus %></strong>
+            </div>
+
+            <div class="detail-item">
+                <label>Booking Status</label>
+                <strong><%= booking.bookingStatus %></strong>
+            </div>
+
+            <div class="detail-item" style="grid-column:1/-1;">
+                <label>Special Request</label>
+                <strong><%= booking.specialRequest || "No special request" %></strong>
+            </div>
+
+            <div class="detail-item">
+                <label>Booking Created</label>
+                <strong><%= new Date(booking.createdAt).toLocaleString() %></strong>
+            </div>
+
+        </div>
+
+        <div class="details-actions no-print">
+
+            <a href="/admin/bookings" class="gold-btn">
+                Back to Bookings
+            </a>
+
+            <form
+                action="/admin/bookings/delete/<%= booking._id %>"
+                method="POST"
+                onsubmit="return confirm('Kya aap is booking ko delete karna chahte hain?')"
+            >
+                <button type="submit" class="gold-btn delete-btn">
+                    Delete Booking
+                </button>
+            </form>
+
+        </div>
+
+    </div>
+</div>
+
+<%- include('../../partials/footer') %>

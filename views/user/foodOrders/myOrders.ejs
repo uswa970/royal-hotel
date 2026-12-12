@@ -1,0 +1,49 @@
+
+<%- include('../partials/navbar') %>
+<style>
+:root{--gold:#D6A84B;--light:#F4D58A;--text:#E8DED0;--muted:#B99C7C}
+body{background:#080808;color:var(--text);font-family:Arial,sans-serif}
+.fo-page{max-width:1050px;margin:auto;padding:40px 20px;min-height:80vh}
+h1{text-align:center;color:var(--gold);margin-bottom:28px}
+.fo-panel,.fo-row{background:linear-gradient(145deg,#21130f,#100b08);border:1px solid #76562b;border-radius:13px;padding:20px;margin-bottom:15px}
+.fo-row{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.fo-muted{color:var(--muted)}
+.fo-btn{display:inline-block;padding:10px 15px;background:linear-gradient(120deg,var(--gold),var(--light));color:#160e08;border-radius:8px;text-decoration:none;font-weight:bold;border:0;cursor:pointer}
+input{padding:12px;background:#100b08;border:1px solid #76562b;border-radius:8px;color:white;width:100%;margin:10px 0}
+.fo-alert{padding:12px;border:1px solid var(--gold);border-radius:8px;color:var(--light)}
+</style>
+<main class="fo-page">
+<h1>📋 My Food Orders</h1>
+<% if (error) { %><div class="fo-alert"><%= error %></div><% } %>
+
+<% if (needsPhone) { %>
+    <div class="fo-panel">
+        <h3>Find Your Orders</h3>
+        <p class="fo-muted">Enter the phone number used when placing your order.</p>
+        <form method="POST" action="/user/food-orders/my-order">
+            <input type="tel" name="phone" required placeholder="Enter your phone number">
+            <button class="fo-btn" type="submit">Find My Orders</button>
+        </form>
+    </div>
+<% } else { %>
+    <% if (orders.length) { %>
+        <% orders.forEach(order => { %>
+            <div class="fo-row">
+                <div>
+                    <strong style="color:var(--light)"><%= order.orderNumber %></strong>
+                    <p class="fo-muted"><%= new Date(order.createdAt).toLocaleString() %></p>
+                    <p>Status: <%= order.status %></p>
+                    <p>Total: Rs. <%= order.totalAmount.toLocaleString() %></p>
+                </div>
+                <a class="fo-btn" href="/user/food-orders/detail/<%= order._id %>">View Details</a>
+            </div>
+        <% }) %>
+    <% } else { %>
+        <div class="fo-panel">
+            <p>No orders found for this phone number.</p>
+            <a class="fo-btn" href="/user/food-orders">Order Food</a>
+        </div>
+    <% } %>
+<% } %>
+</main>
+<script>setTimeout(()=>document.querySelectorAll('.fo-alert').forEach(a=>a.remove()),3000);</script>

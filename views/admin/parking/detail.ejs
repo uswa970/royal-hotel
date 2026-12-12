@@ -1,0 +1,577 @@
+<%- include('../../partials/sidebar') %>
+
+<style>
+:root {
+    --bg: #080808;
+    --card: #1b120d;
+    --text: #ffffff;
+    --muted: #b9a99b;
+    --brown: #100b08;
+    --gold: #d6a84b;
+    --light-gold: #f4d58a;
+    --border: rgba(214,168,75,.25);
+    --shadow: 0 8px 25px rgba(0,0,0,.45);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+    display: none;
+}
+
+body {
+    margin: 0;
+    background:
+        radial-gradient(circle at 80% 10%, rgba(214,168,75,.09), transparent 28%),
+        var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.parking-detail-page {
+    width: calc(100% - 280px);
+    min-height: 100vh;
+    margin-left: 280px;
+    padding: 32px;
+    animation: reveal .7s ease both;
+}
+
+@keyframes reveal {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+        filter: blur(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+    }
+}
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.page-heading h1 {
+    margin: 0;
+    color: var(--light-gold);
+    font-size: clamp(23px, 3vw, 31px);
+    font-weight: 800;
+}
+
+.page-heading p {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 39px;
+    padding: 10px 15px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    cursor: pointer;
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 750;
+    transition: .25s ease;
+}
+
+.btn:hover {
+    transform: translateY(-3px);
+}
+
+.btn-back {
+    border-color: var(--border);
+    background: #100b08;
+    color: var(--light-gold);
+}
+
+.btn-gold {
+    background: linear-gradient(135deg, var(--light-gold), var(--gold));
+    color: #160e08;
+}
+
+.btn-delete {
+    border-color: rgba(239,90,90,.3);
+    background: rgba(180,40,40,.13);
+    color: #ff9999;
+}
+
+.detail-card {
+    margin-bottom: 22px;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: linear-gradient(145deg, rgba(35,23,15,.97), rgba(16,11,8,.98));
+    box-shadow: var(--shadow);
+}
+
+.card-title {
+    margin: 0 0 20px;
+    color: var(--light-gold);
+    font-size: 18px;
+    font-weight: 750;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.detail-item {
+    min-height: 75px;
+    padding: 14px;
+    border: 1px solid rgba(214,168,75,.16);
+    border-radius: 10px;
+    background: rgba(16,11,8,.75);
+}
+
+.detail-item.full {
+    grid-column: 1 / -1;
+}
+
+.detail-label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+.detail-value {
+    display: block;
+    color: var(--light-gold);
+    font-size: 14px;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.status {
+    display: inline-flex;
+    padding: 6px 11px;
+    border: 1px solid transparent;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.status.Pending {
+    color: #f4d58a;
+    background: rgba(214,168,75,.12);
+    border-color: rgba(214,168,75,.25);
+}
+
+.status.Approved {
+    color: #9de0ad;
+    background: rgba(50,150,80,.13);
+    border-color: rgba(50,150,80,.3);
+}
+
+.status.Rejected {
+    color: #ffaaaa;
+    background: rgba(190,55,55,.13);
+    border-color: rgba(190,55,55,.3);
+}
+
+.status.Completed {
+    color: #a9caff;
+    background: rgba(70,120,210,.13);
+    border-color: rgba(70,120,210,.3);
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group label {
+    color: var(--light-gold);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    min-height: 43px;
+    padding: 11px 13px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    outline: none;
+    background: var(--brown);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(214,168,75,.12);
+}
+
+.form-group select option {
+    background: var(--brown);
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.alert {
+    margin-bottom: 20px;
+    padding: 13px 16px;
+    border: 1px solid;
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+.alert-success {
+    border-color: rgba(70,170,100,.35);
+    background: rgba(40,130,70,.13);
+    color: #a5e6b5;
+}
+
+.alert-error {
+    border-color: rgba(220,80,80,.35);
+    background: rgba(150,35,35,.13);
+    color: #ffaaaa;
+}
+
+.main-footer {
+    margin-top: 30px;
+    padding: 18px 10px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    text-align: center;
+    font-size: 11px;
+}
+
+.main-footer strong {
+    color: var(--light-gold);
+}
+
+@media (max-width: 1100px) {
+    .parking-detail-page {
+        width: calc(100% - 250px);
+        margin-left: 250px;
+        padding: 25px;
+    }
+}
+
+@media (max-width: 750px) {
+    .parking-detail-page {
+        width: 100%;
+        margin-left: 0;
+        padding: 75px 17px 25px;
+    }
+
+    .detail-card {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 480px) {
+    .parking-detail-page {
+        padding-right: 12px;
+        padding-left: 12px;
+    }
+
+    .detail-grid,
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .detail-item.full {
+        grid-column: auto;
+    }
+
+    .detail-card {
+        padding: 14px;
+    }
+
+    .form-actions .btn {
+        flex: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+@media print {
+    body {
+        background: #fff !important;
+        color: #000 !important;
+    }
+
+    .parking-detail-page {
+        width: 100%;
+        margin: 0;
+        padding: 0;
+    }
+
+    .no-print,
+    .main-footer {
+        display: none !important;
+    }
+
+    .detail-card,
+    .detail-item {
+        background: #fff !important;
+        box-shadow: none;
+    }
+
+    .detail-label,
+    .detail-value,
+    .card-title {
+        color: #000 !important;
+    }
+}
+</style>
+
+<main class="parking-detail-page">
+
+    <div class="page-heading">
+        <div>
+            <h1>🅿️ Parking Order Details</h1>
+            <p>View complete customer parking booking information.</p>
+        </div>
+
+        <a href="/admin/parking" class="btn btn-back no-print">
+            ← Back to Parking Orders
+        </a>
+    </div>
+
+    <% if (success) { %>
+        <div class="alert alert-success">✅ <%= success %></div>
+    <% } %>
+
+    <% if (error) { %>
+        <div class="alert alert-error">⚠️ <%= error %></div>
+    <% } %>
+
+    <section class="detail-card">
+
+        <h2 class="card-title">👤 Customer Information</h2>
+
+        <div class="detail-grid">
+
+            <div class="detail-item">
+                <span class="detail-label">Customer Name</span>
+                <span class="detail-value"><%= parkingOrder.customerName %></span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Phone Number</span>
+                <span class="detail-value"><%= parkingOrder.phone %></span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Email Address</span>
+                <span class="detail-value"><%= parkingOrder.email || "Not Provided" %></span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Order Created</span>
+                <span class="detail-value">
+                    <%= new Date(parkingOrder.createdAt).toLocaleString() %>
+                </span>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="detail-card">
+
+        <h2 class="card-title">🚘 Vehicle & Parking Information</h2>
+
+        <div class="detail-grid">
+
+            <div class="detail-item">
+                <span class="detail-label">Vehicle Type</span>
+                <span class="detail-value"><%= parkingOrder.vehicleType %></span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Vehicle Number</span>
+                <span class="detail-value"><%= parkingOrder.vehicleNumber %></span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Parking Date</span>
+                <span class="detail-value">
+                    <%= new Date(parkingOrder.parkingDate).toLocaleDateString() %>
+                </span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Parking Duration</span>
+                <span class="detail-value"><%= parkingOrder.duration %> Hours</span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Arrival Time</span>
+                <span class="detail-value"><%= parkingOrder.arrivalTime %></span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Departure Time</span>
+                <span class="detail-value"><%= parkingOrder.departureTime %></span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Current Status</span>
+                <span class="detail-value">
+                    <span class="status <%= parkingOrder.status %>">
+                        <%= parkingOrder.status %>
+                    </span>
+                </span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Parking Fee</span>
+                <span class="detail-value">
+                    Rs. <%= Number(parkingOrder.parkingFee || 0).toLocaleString() %>
+                </span>
+            </div>
+
+            <div class="detail-item full">
+                <span class="detail-label">Additional Instructions</span>
+                <span class="detail-value">
+                    <%= parkingOrder.instructions || "No additional instructions." %>
+                </span>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="detail-card no-print">
+
+        <h2 class="card-title">⚙️ Manage Parking Order</h2>
+
+        <form
+            action="/admin/parking/edit/<%= parkingOrder._id %>"
+            method="POST"
+        >
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="status">📌 Update Order Status</label>
+
+                    <select name="status" id="status" required>
+                        <option value="Pending" <%= parkingOrder.status === "Pending" ? "selected" : "" %>>
+                            Pending
+                        </option>
+
+                        <option value="Approved" <%= parkingOrder.status === "Approved" ? "selected" : "" %>>
+                            Approved
+                        </option>
+
+                        <option value="Rejected" <%= parkingOrder.status === "Rejected" ? "selected" : "" %>>
+                            Rejected
+                        </option>
+
+                        <option value="Completed" <%= parkingOrder.status === "Completed" ? "selected" : "" %>>
+                            Completed
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="parkingFee">💰 Parking Fee (Rs.)</label>
+
+                    <input
+                        type="number"
+                        name="parkingFee"
+                        id="parkingFee"
+                        min="0"
+                        step="0.01"
+                        value="<%= parkingOrder.parkingFee || 0 %>"
+                        required
+                    >
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+
+                <button type="submit" class="btn btn-gold">
+                    💾 Update Parking Order
+                </button>
+
+                <button type="button" class="btn btn-back" onclick="window.print()">
+                    🖨️ Print Details
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <footer class="main-footer">
+        © <%= new Date().getFullYear() %>
+        <strong>Royal Hotel</strong>. All Rights Reserved.
+    </footer>
+
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    document.querySelectorAll(".alert").forEach(function (alert) {
+        setTimeout(function () {
+            alert.style.transition = "opacity .4s ease";
+            alert.style.opacity = "0";
+
+            setTimeout(function () {
+                alert.remove();
+            }, 450);
+        }, 3000);
+    });
+
+});
+</script>
+
+<%- include('../../partials/footer') %>

@@ -1,0 +1,201 @@
+
+<%- include('../../partials/sidebar') %>
+
+<style>
+:root {
+    --black: #080808;
+    --brown: #21130F;
+    --brown-light: #382218;
+    --gold: #D6A84B;
+    --light-gold: #F4D58A;
+    --text: #E8DED0;
+    --muted: #B99C7C;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    background: var(--black) !important;
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+
+.orders-main {
+    margin-left: 280px;
+    padding: 35px;
+    min-height: 100vh;
+    animation: showPage .7s ease;
+}
+
+@keyframes showPage {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.orders-title { color: var(--light-gold); font-size: 27px; }
+.orders-subtitle { color: var(--muted); }
+
+.orders-panel {
+    margin-top: 25px;
+    padding: 22px;
+    background: var(--brown);
+    border: 1px solid rgba(214,168,75,.25);
+    border-radius: 15px;
+    overflow-x: auto;
+}
+
+.orders-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+}
+
+.orders-table th,
+.orders-table td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid rgba(214,168,75,.15);
+    font-size: 13px;
+}
+
+.orders-table th { color: var(--gold); }
+.orders-table td { color: var(--text); }
+
+.status-form {
+    display: flex;
+    gap: 7px;
+    min-width: 190px;
+}
+
+.status-form select {
+    background: var(--black);
+    color: var(--light-gold);
+    border: 1px solid var(--gold);
+    border-radius: 6px;
+    padding: 8px;
+    min-width: 115px;
+}
+
+.status-form button {
+    background: var(--gold);
+    color: var(--black);
+    border: 0;
+    border-radius: 6px;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.alert {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin: 18px 0;
+    transition: .5s;
+}
+
+.alert.success { background: #18351e; color: #a9e6b2; }
+.alert.error { background: #481d19; color: #ffc0b6; }
+
+.alert.hide-message {
+    opacity: 0;
+    transform: translateY(-10px);
+}
+
+@media(max-width: 1000px) {
+    .orders-main { margin-left: 250px; padding: 25px; }
+}
+
+@media(max-width: 650px) {
+    .orders-main { margin-left: 0; padding: 80px 15px 25px; }
+    .orders-panel { padding: 12px; }
+}
+</style>
+
+<main class="orders-main">
+    <h1 class="orders-title">🍳 Kitchen Orders</h1>
+    <p class="orders-subtitle">Manage food preparation and order status</p>
+
+    <% if (success) { %>
+        <div class="alert success">✅ <%= success %></div>
+    <% } %>
+
+    <% if (error) { %>
+        <div class="alert error">⚠️ <%= error %></div>
+    <% } %>
+
+    <section class="orders-panel">
+        <table class="orders-table">
+            <thead>
+                <tr>
+                    <th>Order Number</th>
+                    <th>Customer</th>
+                    <th>Phone</th>
+                    <th>Order Type</th>
+                    <th>Room</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Status Update</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <% if (orders.length) { %>
+                    <% orders.forEach(order => { %>
+                        <tr>
+                            <td><%= order.orderNumber || 'N/A' %></td>
+                            <td><%= order.customerName || 'N/A' %></td>
+                            <td><%= order.phone || 'N/A' %></td>
+                            <td><%= order.orderType || 'N/A' %></td>
+                            <td><%= order.roomNumber || 'N/A' %></td>
+                            <td>
+                                <% if (Array.isArray(order.items)) { %>
+                                    <% order.items.forEach(item => { %>
+                                        <div>
+                                            <%= item.itemName || item.name || 'Food Item' %>
+                                            × <%= item.quantity || 1 %>
+                                        </div>
+                                    <% }) %>
+                                <% } else { %>
+                                    N/A
+                                <% } %>
+                            </td>
+                            <td>Rs. <%= order.totalAmount || 0 %></td>
+                            <td>
+                                <form class="status-form"
+                                      method="POST"
+                                      action="/admin/kitchen/orders/<%= order._id %>/status">
+
+                                    <select name="status" required>
+                                        <% ['Pending','Confirmed','Preparing','Ready','Delivered','Cancelled'].forEach(status => { %>
+                                            <option value="<%= status %>"
+                                                <%= order.status === status ? 'selected' : '' %>>
+                                                <%= status %>
+                                            </option>
+                                        <% }) %>
+                                    </select>
+
+                                    <button type="submit">Save</button>
+                                </form>
+                            </td>
+                        </tr>
+                    <% }) %>
+                <% } else { %>
+                    <tr>
+                        <td colspan="8">No food orders available.</td>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+    </section>
+</main>
+
+<script>
+document.querySelectorAll(".alert").forEach(alert => {
+    setTimeout(() => {
+        alert.classList.add("hide-message");
+        setTimeout(() => alert.remove(), 500);
+    }, 3000);
+});
+</script>
+
+<%- include('../../partials/footer') %>

@@ -1,0 +1,155 @@
+
+<%- include('../../partials/sidebar') %>
+
+<style>
+:root{--black:#080808;--brown:#21130F;--brown2:#382218;--gold:#D6A84B;--lightgold:#F4D58A;--text:#E8DED0;--muted:#B99C7C;--border:rgba(214,168,75,.25)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--black)!important;color:var(--text);font-family:Segoe UI,Arial,sans-serif}
+body{overflow-x:hidden}body::-webkit-scrollbar{width:0}
+.hk-page{margin-left:280px;padding:30px;min-height:100vh;animation:appear .7s ease}
+@keyframes appear{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:none}}
+.heading{display:flex;align-items:center;gap:14px;margin-bottom:25px;flex-wrap:wrap}
+.heading-icon{width:53px;height:53px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(135deg,var(--gold),var(--brown2));font-size:26px;animation:glow 3s infinite}
+@keyframes glow{50%{box-shadow:0 0 25px #d6a84b80;transform:rotate(5deg)}}
+.heading h1{margin:0 0 5px;color:var(--lightgold);font-size:26px}
+.heading p{margin:0;color:var(--muted);font-size:12px}
+.card{max-width:950px;background:linear-gradient(145deg,#21130f,#100c0a);border:1px solid var(--border);border-radius:18px;overflow:hidden;box-shadow:0 15px 35px #0008;animation:cardIn .8s .1s both}
+@keyframes cardIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.card-head{padding:21px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.card-head h2{margin:0;color:var(--lightgold);font-size:17px}
+.body{padding:25px}
+.details-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.detail{padding:17px;border:1px solid var(--border);border-radius:12px;background:#08080880;transition:.3s;animation:tileIn .55s both}
+.detail:nth-child(2){animation-delay:.06s}.detail:nth-child(3){animation-delay:.12s}.detail:nth-child(4){animation-delay:.18s}.detail:nth-child(5){animation-delay:.24s}.detail:nth-child(6){animation-delay:.30s}
+@keyframes tileIn{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
+.detail:hover{transform:translateY(-4px);border-color:var(--gold);background:#21130f}
+.detail.full{grid-column:1/-1}
+.detail label{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1px;margin-bottom:9px}
+.detail strong{display:block;color:var(--lightgold);font-size:14px;overflow-wrap:anywhere}
+.detail p{margin:0;color:var(--text);font-size:13px;line-height:1.7;white-space:pre-wrap}
+.pill{display:inline-block;padding:7px 12px;border-radius:20px;font-size:11px;font-weight:700;border:1px solid}
+.status-Pending{color:#f4d58a;background:#493816;border-color:#98732c}
+.status-In-Progress{color:#9bcaff;background:#152f4c;border-color:#386b9c}
+.status-Completed{color:#9de5a9;background:#173b22;border-color:#397b48}
+.status-On-Hold{color:#d9b2ff;background:#38204b;border-color:#79529a}
+.priority-Low{color:#9de5d0}.priority-Medium{color:#f4d58a}.priority-High{color:#ffbd82}.priority-Urgent{color:#ff9999}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:23px}
+.btn{padding:11px 16px;border-radius:9px;text-decoration:none;font-size:12px;font-weight:700;transition:.3s;display:inline-flex;align-items:center;gap:7px}
+.gold{background:linear-gradient(135deg,var(--gold),var(--lightgold));color:#17100a}
+.gold:hover{transform:translateY(-3px);box-shadow:0 8px 18px #d6a84b40}
+.dark{background:#382218;border:1px solid var(--border);color:var(--lightgold)}
+.dark:hover{transform:translateY(-3px)}
+@media(max-width:768px){.hk-page{margin-left:0;padding:85px 14px 25px}.heading h1{font-size:22px}.body{padding:16px}}
+@media(max-width:500px){.details-grid{grid-template-columns:1fr}.detail.full{grid-column:auto}.actions .btn{flex:1;justify-content:center}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<div class="hk-page">
+
+    <div class="heading">
+        <div class="heading-icon">🔍</div>
+        <div>
+            <h1>Housekeeping Details</h1>
+            <p>Complete information about this housekeeping task.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-head">
+            <h2>🧹 Task Information</h2>
+            <span class="pill status-<%= String(task.status).replace(/\s/g, '-') %>">
+                <%= task.status %>
+            </span>
+        </div>
+
+        <div class="body">
+            <div class="details-grid">
+
+                <div class="detail">
+                    <label>🏨 Room Number</label>
+                    <strong>
+                        <%= task.roomId ? (task.roomId.roomNumber || 'Room') : 'Room not available' %>
+                    </strong>
+                </div>
+
+                <div class="detail">
+                    <label>🏢 Floor</label>
+                    <strong>
+                        <%= task.roomId && task.roomId.floor ? task.roomId.floor : 'Not specified' %>
+                    </strong>
+                </div>
+
+                <div class="detail">
+                    <label>👨‍🔧 Assigned Employee</label>
+                    <strong>
+                        <%= task.employeeId ? (task.employeeId.employeeId || task.employeeId.designation || 'Employee') : 'Employee not available' %>
+                    </strong>
+                </div>
+
+                <div class="detail">
+                    <label>💼 Employee Designation</label>
+                    <strong>
+                        <%= task.employeeId && task.employeeId.designation ? task.employeeId.designation : 'Not specified' %>
+                    </strong>
+                </div>
+
+                <div class="detail">
+                    <label>🧽 Task Type</label>
+                    <strong>🧹 <%= task.taskType %></strong>
+                </div>
+
+                <div class="detail">
+                    <label>🚦 Priority</label>
+                    <strong class="priority-<%= task.priority %>"><%= task.priority %></strong>
+                </div>
+
+                <div class="detail">
+                    <label>📅 Scheduled Date</label>
+                    <strong>
+                        <%= task.scheduledDate ? new Date(task.scheduledDate).toLocaleDateString('en-PK', {dateStyle:'long'}) : 'Not specified' %>
+                    </strong>
+                </div>
+
+                <div class="detail">
+                    <label>✅ Completed At</label>
+                    <strong>
+                        <%= task.completedAt ? new Date(task.completedAt).toLocaleString('en-PK', {dateStyle:'medium',timeStyle:'short'}) : 'Not completed yet' %>
+                    </strong>
+                </div>
+
+                <div class="detail full">
+                    <label>📋 Task Description</label>
+                    <p><%= task.task %></p>
+                </div>
+
+                <div class="detail full">
+                    <label>🗒 Additional Notes</label>
+                    <p><%= task.notes || 'No additional notes available.' %></p>
+                </div>
+
+                <div class="detail">
+                    <label>🕒 Created At</label>
+                    <strong>
+                        <%= task.createdAt ? new Date(task.createdAt).toLocaleString('en-PK', {dateStyle:'medium',timeStyle:'short'}) : 'N/A' %>
+                    </strong>
+                </div>
+
+                <div class="detail">
+                    <label>🔄 Last Updated</label>
+                    <strong>
+                        <%= task.updatedAt ? new Date(task.updatedAt).toLocaleString('en-PK', {dateStyle:'medium',timeStyle:'short'}) : 'N/A' %>
+                    </strong>
+                </div>
+
+            </div>
+
+            <div class="actions">
+                <a href="/admin/housekeeping/<%= task._id %>/edit" class="btn gold">✏️ Edit Task</a>
+                <a href="/admin/housekeeping" class="btn dark">↩ Back to Housekeeping</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<%- include('../../partials/footer') %>

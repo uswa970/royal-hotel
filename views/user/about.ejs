@@ -1,0 +1,362 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= typeof title !== 'undefined' ? title : 'About | Royal Hotel' %></title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --black:#080808;
+            --brown:#21130F;
+            --brown-light:#382218;
+            --gold:#D6A84B;
+            --light-gold:#F4D58A;
+            --text:#E8DED0;
+            --muted:#B99C7C;
+            --border:rgba(214,168,75,.25);
+            --shadow:0 12px 35px rgba(33,19,15,.65);
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        html { scroll-behavior:smooth; scrollbar-width:none; }
+        html::-webkit-scrollbar,
+        body::-webkit-scrollbar { display:none; }
+
+        body {
+            background:var(--black);
+            color:var(--text);
+            font-family:'Poppins',sans-serif;
+            overflow-x:hidden;
+        }
+
+        a { text-decoration:none; color:inherit; }
+        .container { width:min(1150px,92%); margin:auto; }
+
+        .page-hero {
+            min-height:340px;
+            display:flex;
+            align-items:center;
+            text-align:center;
+            background:
+                radial-gradient(circle at 50% 40%,rgba(214,168,75,.16),transparent 45%),
+                linear-gradient(120deg,var(--black),var(--brown));
+            border-bottom:1px solid var(--border);
+        }
+
+        .page-hero-content { width:100%; animation:rise .8s ease both; }
+
+        .eyebrow {
+            color:var(--gold);
+            font-size:11px;
+            letter-spacing:3px;
+            font-weight:600;
+        }
+
+        .page-hero h1 {
+            font:700 clamp(38px,6vw,62px) 'Playfair Display',serif;
+            color:#fff;
+            margin:15px 0;
+        }
+
+        .page-hero h1 span { color:var(--gold); }
+
+        .page-hero p {
+            color:var(--muted);
+            font-size:13px;
+            line-height:1.9;
+        }
+
+        .section { padding:75px 0; }
+
+        .about-grid {
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:40px;
+            align-items:center;
+        }
+
+        .about-art {
+            min-height:370px;
+            border:1px solid var(--border);
+            border-radius:15px;
+            background:
+                radial-gradient(circle,rgba(214,168,75,.18),transparent 50%),
+                linear-gradient(145deg,var(--brown-light),#100b08);
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            box-shadow:var(--shadow);
+            position:relative;
+            overflow:hidden;
+        }
+
+        .about-art span {
+            font-size:120px;
+            color:var(--light-gold);
+            text-shadow:0 0 35px rgba(214,168,75,.3);
+            animation:float 4s ease-in-out infinite;
+        }
+
+        .about-art::after {
+            content:"ROYAL HOTEL";
+            position:absolute;
+            bottom:25px;
+            color:var(--gold);
+            letter-spacing:5px;
+            font:600 16px 'Playfair Display',serif;
+        }
+
+        .about-content h2 {
+            color:#fff;
+            font:700 36px 'Playfair Display',serif;
+            margin:13px 0 20px;
+        }
+
+        .about-content h2 span { color:var(--gold); }
+
+        .about-content p {
+            color:var(--muted);
+            font-size:13px;
+            line-height:2;
+            margin-bottom:17px;
+        }
+
+        .section-title {
+            text-align:center;
+            margin-bottom:40px;
+        }
+
+        .section-title small {
+            color:var(--gold);
+            letter-spacing:3px;
+            font-size:11px;
+        }
+
+        .section-title h2 {
+            color:#fff;
+            font:700 clamp(28px,4vw,40px) 'Playfair Display',serif;
+            margin-top:12px;
+        }
+
+        .values-section {
+            background:linear-gradient(180deg,#100b08,var(--black));
+        }
+
+        .values-grid {
+            display:grid;
+            grid-template-columns:repeat(3,1fr);
+            gap:22px;
+        }
+
+        .value-card {
+            padding:30px 24px;
+            background:linear-gradient(145deg,var(--brown),#100b08);
+            border:1px solid var(--border);
+            border-radius:13px;
+            box-shadow:var(--shadow);
+            transition:.35s ease;
+        }
+
+        .value-card:hover {
+            transform:translateY(-8px);
+            border-color:var(--gold);
+            box-shadow:0 15px 35px rgba(214,168,75,.2);
+        }
+
+        .value-icon { font-size:32px; margin-bottom:18px; }
+
+        .value-card h3 {
+            color:var(--light-gold);
+            font:600 21px 'Playfair Display',serif;
+            margin-bottom:12px;
+        }
+
+        .value-card p {
+            color:var(--muted);
+            font-size:12px;
+            line-height:1.9;
+        }
+
+        .about-cta {
+            text-align:center;
+            padding:55px 20px;
+            border:1px solid var(--border);
+            border-radius:15px;
+            background:linear-gradient(120deg,var(--brown),#100b08);
+        }
+
+        .about-cta h2 {
+            color:var(--light-gold);
+            font:700 32px 'Playfair Display',serif;
+            margin-bottom:15px;
+        }
+
+        .about-cta p {
+            color:var(--muted);
+            font-size:13px;
+            margin-bottom:23px;
+        }
+
+        .gold-btn {
+            display:inline-block;
+            padding:13px 23px;
+            border-radius:7px;
+            background:var(--gold);
+            color:var(--black);
+            font-size:12px;
+            font-weight:700;
+            transition:.3s;
+        }
+
+        .gold-btn:hover {
+            background:var(--light-gold);
+            transform:translateY(-4px);
+            box-shadow:0 8px 22px rgba(214,168,75,.25);
+        }
+
+        .reveal {
+            opacity:0;
+            transform:translateY(25px);
+            transition:.7s ease;
+        }
+
+        .reveal.visible { opacity:1; transform:translateY(0); }
+
+        @keyframes rise {
+            from { opacity:0; transform:translateY(25px); }
+            to { opacity:1; transform:translateY(0); }
+        }
+
+        @keyframes float {
+            0%,100% { transform:translateY(0); }
+            50% { transform:translateY(-13px); }
+        }
+
+        @media(max-width:800px) {
+            .about-grid { grid-template-columns:1fr; }
+            .values-grid { grid-template-columns:repeat(2,1fr); }
+            .about-art { min-height:280px; }
+        }
+
+        @media(max-width:520px) {
+            .values-grid { grid-template-columns:1fr; }
+            .about-content h2 { font-size:29px; }
+            .section { padding:55px 0; }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            *,*::before,*::after {
+                animation-duration:.01ms!important;
+                transition-duration:.01ms!important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SHARED NAVBAR -->
+    <%- include('./partials/navbar') %>
+
+    <section class="page-hero">
+        <div class="container page-hero-content">
+            <span class="eyebrow">GET TO KNOW US</span>
+            <h1>About <span>Royal Hotel</span></h1>
+            <p>Discover our hospitality, our values and our commitment to your comfort.</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container about-grid">
+
+            <div class="about-art reveal">
+                <span>♛</span>
+            </div>
+
+            <div class="about-content reveal">
+                <span class="eyebrow">OUR STORY</span>
+                <h2>Welcome to <span>Royal Hotel</span></h2>
+
+                <p>
+                    Royal Hotel is dedicated to providing a welcoming,
+                    comfortable and memorable hospitality experience.
+                    We believe every guest deserves care and attention.
+                </p>
+
+                <p>
+                    From elegant accommodation to dining and special
+                    occasions, our goal is to make every visit enjoyable.
+                    Our team works to provide friendly service and a
+                    relaxing atmosphere.
+                </p>
+
+                <a href="/user/rooms" class="gold-btn">Explore Our Rooms →</a>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="section values-section">
+        <div class="container">
+
+            <div class="section-title reveal">
+                <small>WHAT MAKES US SPECIAL</small>
+                <h2>Our Values</h2>
+            </div>
+
+            <div class="values-grid">
+
+                <div class="value-card reveal">
+                    <div class="value-icon">👑</div>
+                    <h3>Luxury & Comfort</h3>
+                    <p>We aim to create a comfortable environment with elegant surroundings.</p>
+                </div>
+
+                <div class="value-card reveal">
+                    <div class="value-icon">🤝</div>
+                    <h3>Guest Care</h3>
+                    <p>Every guest matters. We value respectful and welcoming service.</p>
+                </div>
+
+                <div class="value-card reveal">
+                    <div class="value-icon">✨</div>
+                    <h3>Memorable Experiences</h3>
+                    <p>We want every stay and every visit to become a pleasant memory.</p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="about-cta reveal">
+                <h2>Experience Royal Hospitality</h2>
+                <p>We look forward to welcoming you to Royal Hotel.</p>
+                <a href="/user/contact" class="gold-btn">Contact Us →</a>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        const aboutObserver = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    aboutObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12 });
+
+        document.querySelectorAll('.reveal').forEach(el => {
+            aboutObserver.observe(el);
+        });
+    </script>
+
+</body>
+</html>

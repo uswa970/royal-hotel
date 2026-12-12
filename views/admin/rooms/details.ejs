@@ -1,0 +1,110 @@
+
+<%- include('../../partials/sidebar') %>
+
+<style>
+:root{--black:#080808;--brown:#21130F;--brown2:#382218;--gold:#D6A84B;--lightgold:#F4D58A;--text:#E8DED0;--muted:#B99C7C;--border:rgba(214,168,75,.25)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--black)!important;color:var(--text);font-family:Segoe UI,Arial,sans-serif}
+body{overflow-x:hidden}
+body::-webkit-scrollbar{width:0}
+.rooms-page{margin-left:280px;padding:30px;min-height:100vh;animation:enter .7s ease}
+@keyframes enter{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:none}}
+.heading{margin-bottom:23px}
+.heading h1{color:var(--lightgold);font-size:28px;margin:0 0 7px}
+.heading p{color:var(--muted);font-size:13px;margin:0}
+.detail-card{max-width:1000px;background:linear-gradient(145deg,#21130F,#100c0a);border:1px solid var(--border);border-radius:18px;overflow:hidden;animation:cardIn .8s both;box-shadow:0 12px 35px #0008}
+@keyframes cardIn{from{opacity:0;transform:translateY(25px) scale(.98)}to{opacity:1;transform:none}}
+.room-image{width:100%;height:300px;object-fit:cover;background:#21130f;display:block;transition:transform .6s}
+.detail-card:hover .room-image{transform:scale(1.015)}
+.no-image{height:220px;display:grid;place-items:center;font-size:70px;background:linear-gradient(135deg,#382218,#080808);animation:float 3s infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.detail-body{padding:25px}
+.room-title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:18px}
+.room-title h2{margin:0;color:var(--lightgold);font-size:24px}
+.status{padding:7px 13px;border-radius:20px;font-size:11px;font-weight:800}
+.Available{background:#16452a;color:#9ae5b3}
+.Occupied{background:#4a2020;color:#ffaaaa}
+.Reserved{background:#443719;color:#f4d58a}
+.Maintenance{background:#3b2850;color:#d7b5ff}
+.details-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:22px}
+.info{background:#080808;border:1px solid var(--border);padding:16px;border-radius:11px;transition:.35s;animation:infoIn .6s both}
+@keyframes infoIn{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
+.info:hover{transform:translateY(-5px);border-color:var(--gold);box-shadow:0 7px 18px #d6a84b18}
+.info small{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}
+.info strong{color:var(--lightgold);font-size:14px;overflow-wrap:anywhere}
+.description{margin-top:20px;padding:18px;border:1px solid var(--border);border-radius:11px;background:#080808}
+.description h3{font-size:13px;color:var(--lightgold);margin:0 0 12px}
+.description p{font-size:13px;line-height:1.8;color:var(--muted);margin:0;white-space:pre-wrap}
+.amenities{display:flex;flex-wrap:wrap;gap:9px}
+.amenity{padding:8px 12px;border-radius:20px;background:#382218;border:1px solid var(--border);color:var(--lightgold);font-size:11px;transition:.3s}
+.amenity:hover{transform:translateY(-3px);background:#51321f}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:11px 17px;border-radius:8px;text-decoration:none;font-size:12px;font-weight:800;transition:.3s}
+.gold{background:linear-gradient(135deg,var(--gold),var(--lightgold));color:#170f09}
+.back{background:#382218;border:1px solid var(--border);color:var(--lightgold)}
+.btn:hover{transform:translateY(-3px);box-shadow:0 7px 18px #d6a84b30}
+@media(max-width:768px){.rooms-page{margin-left:0;padding:85px 14px 25px}.room-image{height:210px}.detail-body{padding:17px}.details-grid{grid-template-columns:1fr}.room-title h2{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+
+<main class="rooms-page">
+
+    <div class="heading">
+        <h1>🔍 Room Details</h1>
+        <p>🏨 Complete information about this Royal Hotel room.</p>
+    </div>
+
+    <section class="detail-card">
+
+        <% if (room.imageUrl) { %>
+            <img class="room-image" src="<%= room.imageUrl %>" alt="Room <%= room.roomNumber %>">
+        <% } else { %>
+            <div class="no-image">🛏️</div>
+        <% } %>
+
+        <div class="detail-body">
+
+            <div class="room-title">
+                <h2>🛏️ Room <%= room.roomNumber %> — <%= room.roomType %></h2>
+                <span class="status <%= room.status %>"><%= room.status %></span>
+            </div>
+
+            <div class="details-grid">
+                <div class="info"><small>🏷️ Room Number</small><strong><%= room.roomNumber %></strong></div>
+                <div class="info"><small>🏨 Room Category</small><strong><%= room.roomType %></strong></div>
+                <div class="info"><small>🏢 Floor</small><strong><%= room.floor %></strong></div>
+                <div class="info"><small>💰 Price Per Night</small><strong>Rs. <%= Number(room.pricePerNight).toLocaleString('en-PK') %></strong></div>
+                <div class="info"><small>👥 Guest Capacity</small><strong><%= room.capacity %> Guests</strong></div>
+                <div class="info"><small>🛌 Bed Type</small><strong><%= room.bedType %></strong></div>
+                <div class="info"><small>📌 Current Status</small><strong><%= room.status %></strong></div>
+                <div class="info"><small>📅 Created Date</small><strong><%= room.createdAt ? new Date(room.createdAt).toLocaleDateString('en-PK') : 'N/A' %></strong></div>
+            </div>
+
+            <div class="description">
+                <h3>📝 Room Description</h3>
+                <p><%= room.description || "No description added for this room." %></p>
+            </div>
+
+            <div class="description">
+                <h3>✨ Room Amenities</h3>
+                <div class="amenities">
+                    <% if (room.amenities && room.amenities.length) { %>
+                        <% room.amenities.forEach(item => { %>
+                            <span class="amenity">✓ <%= item %></span>
+                        <% }) %>
+                    <% } else { %>
+                        <span class="amenity">No amenities added</span>
+                    <% } %>
+                </div>
+            </div>
+
+            <div class="actions">
+                <a href="/admin/rooms/<%= room._id %>/edit" class="btn gold">✏️ Edit Room</a>
+                <a href="/admin/rooms" class="btn back">↩ Back to Rooms</a>
+            </div>
+
+        </div>
+    </section>
+</main>
+
+<%- include('../../partials/footer') %>

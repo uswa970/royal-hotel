@@ -1,0 +1,65 @@
+
+<%- include('../partials/navbar') %>
+<style>
+:root{--gold:#D6A84B;--light:#F4D58A;--text:#E8DED0;--muted:#B99C7C}
+*{box-sizing:border-box}body{background:#080808;color:var(--text);font-family:Arial,sans-serif}
+.fo-page{max-width:850px;margin:auto;padding:40px 20px;min-height:80vh}
+.fo-panel{background:linear-gradient(145deg,#21130f,#100b08);border:1px solid #76562b;border-radius:17px;padding:28px;box-shadow:0 15px 35px #0008}
+h1{color:var(--gold);text-align:center;margin:0 0 25px}
+label{display:block;color:var(--light);margin:15px 0 7px}
+input,select,textarea{width:100%;padding:13px;border:1px solid #76562b;border-radius:8px;background:#100b08;color:#fff;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+.fo-btn{display:inline-block;margin-top:20px;padding:13px 20px;border:0;border-radius:8px;background:linear-gradient(120deg,var(--gold),var(--light));color:#160e08;font-weight:bold;cursor:pointer}
+.fo-alert{padding:12px;border:1px solid var(--gold);border-radius:8px;color:var(--light)}
+.fo-summary{background:#100b08;padding:15px;border-radius:9px;color:var(--muted);margin:15px 0}
+.fo-total{color:var(--gold);font-size:21px;font-weight:bold}
+</style>
+<main class="fo-page">
+<div class="fo-panel">
+<h1>✨ Secure Your Food Order</h1>
+<% if (error) { %><div class="fo-alert"><%= error %></div><% } %>
+<div class="fo-summary">
+    <% cart.forEach(item => { %>
+        <p><%= item.itemName %> × <%= item.quantity %> — Rs. <%= (item.price * item.quantity).toLocaleString() %></p>
+    <% }) %>
+    <p class="fo-total">Total: Rs. <%= total.toLocaleString() %></p>
+</div>
+<form method="POST" action="/user/food-orders/checkout">
+    <label>Customer Name *</label>
+    <input type="text" name="customerName" required maxlength="100" placeholder="Enter your full name">
+
+    <label>Phone Number *</label>
+    <input type="tel" name="phone" required maxlength="25" placeholder="03XXXXXXXXX">
+
+    <label>Order Type *</label>
+    <select name="orderType" id="orderType" required>
+        <option value="Room Delivery">Room Delivery</option>
+        <option value="Takeaway">Takeaway</option>
+        <option value="Restaurant Dining">Restaurant Dining</option>
+    </select>
+
+    <div id="roomField">
+        <label>Room Number *</label>
+        <input type="text" name="roomNumber" id="roomNumber" maxlength="20" placeholder="Enter your room number">
+    </div>
+
+    <label>Special Instructions</label>
+    <textarea name="instructions" rows="3" maxlength="500" placeholder="Any special request?"></textarea>
+
+    <p class="fo-summary">Payment method: Cash. Payment status will remain Pending until updated by staff.</p>
+    <button class="fo-btn" type="submit">Place Order — Rs. <%= total.toLocaleString() %></button>
+</form>
+</div>
+</main>
+<script>
+const typeSelect=document.getElementById('orderType');
+const roomField=document.getElementById('roomField');
+const roomInput=document.getElementById('roomNumber');
+function toggleRoom(){
+ const required=typeSelect.value==='Room Delivery';
+ roomField.style.display=required?'block':'none';
+ roomInput.required=required;
+}
+typeSelect.addEventListener('change',toggleRoom);toggleRoom();
+setTimeout(()=>document.querySelectorAll('.fo-alert').forEach(a=>a.remove()),3000);
+</script>

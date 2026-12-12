@@ -1,0 +1,42 @@
+
+{
+  "settings": {
+    "title": "إعدادات الفندق",
+    "subtitle": "إدارة تفضيلات الفندق",
+    "hotelInformation": "معلومات الفندق",
+    "hotelName": "اسم الفندق",
+    "hotelEmail": "البريد الإلكتروني للفندق",
+    "hotelPhone": "رقم هاتف الفندق",
+    "hotelAddress": "عنوان الفندق",
+    "regionalSettings": "الإعدادات الإقليمية",
+    "currency": "العملة",
+    "language": "لغة الموقع",
+    "timezone": "المنطقة الزمنية",
+    "save": "حفظ الإعدادات",
+    "success": "تم حفظ الإعدادات بنجاح!",
+    "english": "الإنجليزية",
+    "urdu": "الأردية",
+    "arabic": "العربية",
+    "selectCurrency": "اختر العملة",
+    "selectLanguage": "اختر اللغة",
+    "selectTimezone": "اختر المنطقة الزمنية"
+  },
+  "common": {
+    "dashboard": "لوحة التحكم",
+    "rooms": "الغرف",
+    "bookings": "الحجوزات",
+    "customers": "العملاء",
+    "employees": "الموظفون",
+    "departments": "الأقسام",
+    "attendance": "الحضور",
+    "food": "قاعة الطعام",
+    "facilities": "المرافق",
+    "events": "الفعاليات",
+    "payments": "المدفوعات",
+    "expenses": "المصروفات",
+    "reports": "التقارير",
+    "profile": "الملف الشخصي",
+    "settings": "الإعدادات",
+    "logout": "تسجيل الخروج"
+  }
+}

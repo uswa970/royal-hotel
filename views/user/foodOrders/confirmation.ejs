@@ -1,0 +1,30 @@
+
+<%- include('../partials/navbar') %>
+<style>
+:root{--gold:#D6A84B;--light:#F4D58A;--text:#E8DED0;--muted:#B99C7C}
+body{background:#080808;color:var(--text);font-family:Arial,sans-serif}
+.fo-page{max-width:760px;margin:55px auto;padding:20px}
+.fo-panel{background:linear-gradient(145deg,#21130f,#100b08);border:1px solid #76562b;border-radius:18px;padding:35px;text-align:center;box-shadow:0 15px 40px #0009}
+.fo-check{font-size:55px;color:var(--gold)}h1{color:var(--gold)}
+.fo-number{color:var(--light);font-size:21px;font-weight:bold}
+.fo-info{text-align:left;background:#100b08;padding:18px;border-radius:10px;margin:20px 0;line-height:1.9}
+.fo-muted{color:var(--muted)}
+.fo-btn{display:inline-block;padding:12px 18px;background:linear-gradient(120deg,var(--gold),var(--light));color:#160e08;border-radius:8px;text-decoration:none;font-weight:bold;margin:5px}
+</style>
+<main class="fo-page">
+<div class="fo-panel">
+    <div class="fo-check">✓</div>
+    <h1>Order Placed Successfully!</h1>
+    <p class="fo-muted">Thank you for choosing Royal Hotel.</p>
+    <p class="fo-number"><%= order.orderNumber %></p>
+    <div class="fo-info">
+        <p><strong>Customer:</strong> <%= order.customerName %></p>
+        <p><strong>Order Type:</strong> <%= order.orderType %></p>
+        <% if (order.roomNumber) { %><p><strong>Room:</strong> <%= order.roomNumber %></p><% } %>
+        <p><strong>Status:</strong> <%= order.status %></p>
+        <p><strong>Total:</strong> Rs. <%= order.totalAmount.toLocaleString() %></p>
+    </div>
+    <a class="fo-btn" href="/user/food-orders/detail/<%= order._id %>">View Order Details</a>
+    <a class="fo-btn" href="/user/food-orders/my-order">My Orders</a>
+</div>
+</main>

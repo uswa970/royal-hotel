@@ -1,0 +1,676 @@
+
+<%- include('../../partials/sidebar') %>
+
+<%
+    const roomCategory = category || {};
+
+    const customerBookings = Array.isArray(roomCategory.customerBookings)
+        ? roomCategory.customerBookings
+        : [];
+
+    const roomList = Array.isArray(roomCategory.rooms)
+        ? roomCategory.rooms
+        : [];
+
+    const formatAmount = (amount) =>
+        Number(amount || 0).toLocaleString('en-PK');
+
+    const formatDate = (date) =>
+        date ? new Date(date).toLocaleDateString('en-PK') : '-';
+%>
+
+<style>
+:root {
+    --bg: #080808;
+    --brown: #21130f;
+    --text: #fff;
+    --muted: #b9a99b;
+    --gold: #d6a84b;
+    --light-gold: #f4d58a;
+    --border: rgba(214,168,75,.25);
+}
+
+* {
+    box-sizing: border-box;
+    scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+    display: none;
+}
+
+body {
+    margin: 0;
+    background: var(--bg) !important;
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+
+.rc-content {
+    width: calc(100% - 280px);
+    margin-left: 280px;
+    padding: 28px;
+    min-height: 100vh;
+    animation: reveal .7s ease;
+}
+
+@keyframes reveal {
+    from {
+        opacity: 0;
+        transform: translateY(22px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.rc-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+}
+
+.rc-heading h1 {
+    font-size: 25px;
+    color: var(--light-gold);
+    margin: 0;
+}
+
+.rc-heading p {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.rc-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 11px 15px;
+    border: 1px solid var(--gold);
+    border-radius: 7px;
+    background: linear-gradient(135deg,var(--gold),var(--light-gold));
+    color: #080808;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.rc-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px #d6a84b35;
+}
+
+.rc-back {
+    background: #21130f;
+    color: var(--light-gold);
+}
+
+.rc-stats {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 13px;
+    margin-bottom: 20px;
+}
+
+.rc-stat,
+.rc-panel {
+    background: linear-gradient(145deg,#21130f,#100b08);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 18px;
+    box-shadow: 0 9px 25px #0005;
+    transition: .3s;
+}
+
+.rc-stat:hover,
+.rc-panel:hover {
+    border-color: var(--gold);
+    transform: translateY(-3px);
+}
+
+.rc-stat p {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.rc-stat h2 {
+    font-size: 21px;
+    color: var(--light-gold);
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.rc-panel {
+    margin-bottom: 20px;
+}
+
+.rc-panel h2 {
+    font-size: 17px;
+    color: var(--light-gold);
+    margin: 0 0 17px;
+}
+
+.rc-info {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 12px;
+}
+
+.rc-info-item {
+    padding: 15px;
+    background: #100b08;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    transition: .3s;
+}
+
+.rc-info-item:hover {
+    border-color: var(--gold);
+}
+
+.rc-info-item label {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-bottom: 8px;
+}
+
+.rc-info-item strong {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+    color: var(--text);
+}
+
+.rc-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 8px;
+}
+
+.rc-table {
+    width: 100%;
+    min-width: 750px;
+    border-collapse: collapse;
+}
+
+.rc-table th {
+    background: #100b08;
+    color: var(--light-gold);
+    text-align: left;
+    padding: 13px;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.rc-table td {
+    padding: 13px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text);
+    white-space: nowrap;
+}
+
+.rc-table tr {
+    transition: .25s;
+}
+
+.rc-table tr:hover td {
+    background: #302015;
+}
+
+.rc-empty {
+    text-align: center;
+    padding: 28px !important;
+    color: var(--muted) !important;
+}
+
+.rc-status {
+    color: var(--light-gold);
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.rc-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+}
+
+.rc-status.available {
+    color: #83d69a;
+}
+
+.rc-status.occupied {
+    color: #f4a261;
+}
+
+.rc-status.reserved {
+    color: #8fc8ff;
+}
+
+.rc-status.maintenance {
+    color: #ff8585;
+}
+
+@media(max-width:1100px) {
+    .rc-content {
+        width: calc(100% - 250px);
+        margin-left: 250px;
+    }
+
+    .rc-stats {
+        grid-template-columns: repeat(2,1fr);
+    }
+}
+
+@media(max-width:900px) {
+    .rc-content {
+        width: 100%;
+        margin-left: 0;
+    }
+}
+
+@media(max-width:550px) {
+    .rc-content {
+        padding: 15px;
+    }
+
+    .rc-heading h1 {
+        font-size: 21px;
+    }
+
+    .rc-info {
+        grid-template-columns: 1fr;
+    }
+
+    .rc-stats {
+        gap: 9px;
+    }
+
+    .rc-stat {
+        padding: 13px;
+    }
+
+    .rc-stat h2 {
+        font-size: 18px;
+    }
+
+    .rc-actions > * {
+        flex: 1;
+    }
+}
+
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 12mm;
+    }
+
+    body {
+        background: white !important;
+        color: black !important;
+    }
+
+    .admin-sidebar,
+    .sidebar,
+    header,
+    footer,
+    .rc-no-print,
+    .rc-actions {
+        display: none !important;
+    }
+
+    .rc-content {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: white !important;
+        color: black !important;
+        animation: none !important;
+    }
+
+    .rc-heading h1,
+    .rc-heading p,
+    .rc-panel h2,
+    .rc-stat h2,
+    .rc-stat p,
+    .rc-info-item label,
+    .rc-info-item strong,
+    .rc-table td,
+    .rc-table th,
+    .rc-status {
+        color: black !important;
+    }
+
+    .rc-panel,
+    .rc-stat,
+    .rc-info-item {
+        background: white !important;
+        color: black !important;
+        box-shadow: none !important;
+        border: 1px solid #ccc !important;
+        break-inside: avoid;
+    }
+
+    .rc-table {
+        min-width: 100% !important;
+    }
+
+    .rc-table th,
+    .rc-table td {
+        background: white !important;
+        color: black !important;
+        border: 1px solid #ccc !important;
+        white-space: normal !important;
+    }
+
+    .rc-table-wrap {
+        overflow: visible !important;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+</style>
+
+<main class="rc-content">
+
+    <!-- PAGE HEADING -->
+
+    <div class="rc-heading">
+        <div>
+            <h1>🛏️ <%= roomCategory.categoryName || 'Room' %> Room Details</h1>
+            <p>Customer bookings and complete room information.</p>
+        </div>
+
+        <div class="rc-no-print">
+            <a href="/admin/room-categories" class="rc-btn rc-back">
+                ← Back
+            </a>
+        </div>
+    </div>
+
+    <!-- STATISTICS -->
+
+    <section class="rc-stats">
+
+        <div class="rc-stat">
+            <p>🛏️ Total Rooms</p>
+            <h2><%= roomCategory.totalRooms || 0 %></h2>
+        </div>
+
+        <div class="rc-stat">
+            <p>👥 Customers</p>
+            <h2><%= roomCategory.customerCount || 0 %></h2>
+        </div>
+
+        <div class="rc-stat">
+            <p>📋 Bookings</p>
+            <h2><%= roomCategory.bookingCount || 0 %></h2>
+        </div>
+
+        <div class="rc-stat">
+            <p>💰 Total Revenue</p>
+            <h2>Rs. <%= formatAmount(roomCategory.totalRevenue) %></h2>
+        </div>
+
+    </section>
+
+    <!-- CATEGORY INFORMATION -->
+
+    <section class="rc-panel">
+
+        <h2>📋 Category Information</h2>
+
+        <div class="rc-info">
+
+            <div class="rc-info-item">
+                <label>Category Name</label>
+                <strong><%= roomCategory.categoryName || '-' %></strong>
+            </div>
+
+            <div class="rc-info-item">
+                <label>Maximum Price Per Night</label>
+                <strong>
+                    Rs. <%= formatAmount(roomCategory.maxPrice || roomCategory.price) %>
+                </strong>
+            </div>
+
+            <div class="rc-info-item">
+                <label>Minimum Price Per Night</label>
+                <strong>
+                    Rs. <%= formatAmount(roomCategory.minPrice || roomCategory.price) %>
+                </strong>
+            </div>
+
+            <div class="rc-info-item">
+                <label>Available Rooms</label>
+                <strong><%= roomCategory.availableRooms || 0 %></strong>
+            </div>
+
+            <div class="rc-info-item">
+                <label>Occupied Rooms</label>
+                <strong><%= roomCategory.occupiedRooms || 0 %></strong>
+            </div>
+
+            <div class="rc-info-item">
+                <label>Reserved Rooms</label>
+                <strong><%= roomCategory.reservedRooms || 0 %></strong>
+            </div>
+
+            <div class="rc-info-item">
+                <label>Maintenance Rooms</label>
+                <strong><%= roomCategory.maintenanceRooms || 0 %></strong>
+            </div>
+
+            <div class="rc-info-item">
+                <label>Total Booking Revenue</label>
+                <strong>
+                    Rs. <%= formatAmount(roomCategory.totalRevenue) %>
+                </strong>
+            </div>
+
+            <div class="rc-info-item">
+                <label>Paid Revenue</label>
+                <strong>
+                    Rs. <%= formatAmount(roomCategory.paidRevenue) %>
+                </strong>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ROOMS TABLE -->
+
+    <section class="rc-panel">
+
+        <h2>🛏️ Rooms in This Category</h2>
+
+        <div class="rc-table-wrap">
+
+            <table class="rc-table">
+
+                <thead>
+                    <tr>
+                        <th>Room Number</th>
+                        <th>Room Type</th>
+                        <th>Floor</th>
+                        <th>Price Per Night</th>
+                        <th>Capacity</th>
+                        <th>Bed Type</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <% if (roomList.length) { %>
+
+                        <% roomList.forEach(room => { %>
+
+                            <tr>
+
+                                <td><%= room.roomNumber || '-' %></td>
+
+                                <td><%= room.roomType || '-' %></td>
+
+                                <td><%= room.floor ?? '-' %></td>
+
+                                <td>
+                                    Rs. <%= formatAmount(room.pricePerNight) %>
+                                </td>
+
+                                <td><%= room.capacity || '-' %></td>
+
+                                <td><%= room.bedType || '-' %></td>
+
+                                <td>
+                                    <span class="rc-status <%= String(room.status || '').toLowerCase() %>">
+                                        <%= room.status || '-' %>
+                                    </span>
+                                </td>
+
+                            </tr>
+
+                        <% }) %>
+
+                    <% } else { %>
+
+                        <tr>
+                            <td colspan="7" class="rc-empty">
+                                No rooms found in this category.
+                            </td>
+                        </tr>
+
+                    <% } %>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- CUSTOMER BOOKING DETAILS -->
+
+    <section class="rc-panel">
+
+        <h2>👥 Customer Booking Details</h2>
+
+        <div class="rc-table-wrap">
+
+            <table class="rc-table">
+
+                <thead>
+                    <tr>
+                        <th>Customer Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Booking ID</th>
+                        <th>Room Number</th>
+                        <th>Check In</th>
+                        <th>Check Out</th>
+                        <th>Amount</th>
+                        <th>Booking Status</th>
+                        <th>Payment</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <% if (customerBookings.length) { %>
+
+                        <% customerBookings.forEach(booking => { %>
+
+                            <tr>
+
+                                <td><%= booking.customerName || 'Guest' %></td>
+
+                                <td><%= booking.customerEmail || '-' %></td>
+
+                                <td><%= booking.customerPhone || '-' %></td>
+
+                                <td><%= booking.bookingId || '-' %></td>
+
+                                <td><%= booking.roomNumber || '-' %></td>
+
+                                <td><%= formatDate(booking.checkIn) %></td>
+
+                                <td><%= formatDate(booking.checkOut) %></td>
+
+                                <td>
+                                    Rs. <%= formatAmount(booking.totalAmount) %>
+                                </td>
+
+                                <td>
+                                    <span class="rc-status">
+                                        <%= booking.bookingStatus || 'Pending' %>
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="rc-status">
+                                        <%= booking.paymentStatus || 'Unpaid' %>
+                                    </span>
+                                </td>
+
+                            </tr>
+
+                        <% }) %>
+
+                    <% } else { %>
+
+                        <tr>
+                            <td colspan="10" class="rc-empty">
+                                No customer bookings found in this category.
+                            </td>
+                        </tr>
+
+                    <% } %>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- ACTION BUTTONS: DETAIL PAGE ONLY -->
+
+    <div class="rc-actions rc-no-print">
+
+        <button
+            type="button"
+            onclick="window.print()"
+            class="rc-btn">
+            🖨️ Print Details
+        </button>
+
+        <a
+            href="/admin/room-categories"
+            class="rc-btn rc-back">
+            ← Back to Categories
+        </a>
+
+    </div>
+
+</main>
+
+<%- include('../../partials/footer') %>

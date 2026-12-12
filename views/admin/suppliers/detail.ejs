@@ -1,0 +1,156 @@
+
+<%- include('../../partials/sidebar') %>
+
+<%
+const money = value => Number(value || 0).toLocaleString("en-PK");
+const dateText = value => {
+    if (!value) return "-";
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? "-" : d.toLocaleDateString("en-PK");
+};
+%>
+
+<style>
+:root{--bg:#080808;--card:#1b120d;--muted:#b9a99b;--gold:#d6a84b;--light-gold:#f4d58a;--border:rgba(214,168,75,.25)}
+*{box-sizing:border-box;scrollbar-width:none}*::-webkit-scrollbar{display:none}
+body{margin:0;background:var(--bg)!important;color:white;font-family:Arial,sans-serif}
+.content{width:calc(100% - 280px);margin-left:280px;padding:28px;min-height:100vh;animation:enter .7s ease}
+@keyframes enter{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:16px;margin-bottom:22px}
+.heading h1{color:var(--light-gold);font-size:25px;margin:0}
+.panel{background:linear-gradient(145deg,#21130f,#100b08);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px}
+.panel h2{font-size:17px;color:var(--light-gold);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.info label{display:block;color:var(--muted);font-size:11px;margin-bottom:6px}
+.info strong{font-size:14px;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;min-width:700px}
+.print-btn {
+    padding: 11px 20px;
+    border: 1px solid #d6a84b;
+    border-radius: 9px;
+    background: #d6a84b;
+    color: #080808;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .3s ease;
+}
+
+.print-btn:hover {
+    background: #f4d58a;
+    transform: translateY(-2px);
+}
+
+@media print {
+    body {
+        background: #fff !important;
+        color: #000 !important;
+    }
+
+    .admin-sidebar,
+    .sidebar,
+    .print-btn,
+    .no-print,
+    button,
+    footer {
+        display: none !important;
+    }
+
+    .detail-container,
+    .detail-card,
+    .details-section {
+        width: 100% !important;
+        max-width: 100% !important;
+        background: #fff !important;
+        color: #000 !important;
+        box-shadow: none !important;
+        border: 1px solid #ccc !important;
+    }
+
+    * {
+        color: #000 !important;
+        text-shadow: none !important;
+        animation: none !important;
+    }
+
+    body,
+    html {
+        overflow: visible !important;
+    }
+}
+.table-wrap{overflow-x:auto}
+th{background:#100b08;color:var(--light-gold);font-size:11px;text-align:left;padding:13px}
+td{padding:13px;border-bottom:1px solid var(--border);font-size:12px}
+.total{font-size:19px;color:var(--light-gold);font-weight:bold}
+.status{display:inline-block;padding:6px 11px;border:1px solid var(--border);border-radius:20px;color:var(--light-gold);font-size:11px}
+.btn{display:inline-block;padding:10px 15px;border-radius:7px;text-decoration:none;font-size:12px;font-weight:bold}
+.edit{background:linear-gradient(135deg,#d6a84b,#f4d58a);color:#080808}
+.back{border:1px solid var(--border);color:var(--light-gold);background:#21130f}
+@media(max-width:1100px){.content{width:calc(100% - 250px);margin-left:250px}}
+@media(max-width:900px){.content{width:100%;margin-left:0}}
+@media(max-width:600px){.content{padding:15px}.grid{grid-template-columns:1fr 1fr}.heading h1{font-size:21px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<main class="content">
+    <div class="heading">
+        <h1>📦 Supplier Delivery Details</h1>
+        <div>
+            <button type="button" class="print-btn" onclick="window.print()">
+    🖨️ Print Details
+</button>
+            <a href="/admin/suppliers/edit/<%= supplier._id %>" class="btn edit">✏️ Edit</a>
+            <a href="/admin/suppliers" class="btn back">← Back</a>
+        </div>
+    </div>
+
+    <section class="panel">
+        <h2>🚚 Supplier Information</h2>
+        <div class="grid">
+            <div class="info"><label>Supplier Name</label><strong><%= supplier.supplierName %></strong></div>
+            <div class="info"><label>Company</label><strong><%= supplier.companyName || "-" %></strong></div>
+            <div class="info"><label>Phone</label><strong><%= supplier.phone %></strong></div>
+            <div class="info"><label>Address</label><strong><%= supplier.address || "-" %></strong></div>
+            <div class="info"><label>Delivery Date</label><strong><%= dateText(supplier.deliveryDate) %></strong></div>
+            <div class="info"><label>Payment Status</label><strong><span class="status"><%= supplier.paymentStatus %></span></strong></div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>🥬 Received Items</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Item Name</th><th>Category</th><th>Quantity</th>
+                        <th>Unit</th><th>Unit Price</th><th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% (supplier.items || []).forEach(item => { %>
+                        <tr>
+                            <td><%= item.itemName %></td>
+                            <td><%= item.category %></td>
+                            <td><%= item.quantity %></td>
+                            <td><%= item.unit %></td>
+                            <td>Rs. <%= money(item.unitPrice) %></td>
+                            <td>Rs. <%= money(item.totalPrice) %></td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>💳 Payment Summary</h2>
+        <div class="grid">
+            <div class="info"><label>Grand Total</label><strong class="total">Rs. <%= money(supplier.grandTotal) %></strong></div>
+            <div class="info"><label>Paid Amount</label><strong>Rs. <%= money(supplier.paidAmount) %></strong></div>
+            <div class="info"><label>Remaining Amount</label><strong>Rs. <%= money(Math.max(0, supplier.grandTotal - supplier.paidAmount)) %></strong></div>
+            <div class="info"><label>Payment Method</label><strong><%= supplier.paymentMethod %></strong></div>
+            <div class="info"><label>Notes</label><strong><%= supplier.notes || "-" %></strong></div>
+        </div>
+    </section>
+</main>
+
+<%- include('../../partials/footer') %>

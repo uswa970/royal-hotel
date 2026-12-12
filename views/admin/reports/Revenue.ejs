@@ -1,0 +1,67 @@
+
+<%- include('../../partials/sidebar') %>
+
+<style>
+:root{--bg:#080808;--card:#1b120d;--gold:#d6a84b;--text:#fff;--muted:#b9a99b;--border:rgba(214,168,75,.25)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+.page{margin-left:280px;padding:30px;min-height:100vh}
+h1{color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin:25px 0}
+.card{background:linear-gradient(145deg,#21150f,#100b08);border:1px solid var(--border);border-radius:13px;padding:24px}
+.card h3{color:var(--muted);font-size:15px}
+.back-btn { margin-left: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 20px;
+    margin-bottom: 22px;
+    background: linear-gradient(135deg, #d6a84b, #a87927);
+    color: #080808;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 13px;
+    border-radius: 8px;
+    border: 1px solid rgba(214,168,75,.4);
+    transition: all .3s ease;
+}
+
+.back-btn:hover {
+    transform: translateX(-5px);
+    box-shadow: 0 5px 18px rgba(214,168,75,.25);
+}
+.card p{color:var(--gold);font-size:25px;font-weight:bold}
+button{background:var(--gold);border:0;padding:10px 18px;border-radius:7px;cursor:pointer;font-weight:bold}
+@media(max-width:900px){.page{margin-left:250px}}
+@media(max-width:700px){.page{margin-left:0;padding:80px 14px 20px}}
+@media print{.page{margin:0}button{display:none}}
+</style>
+
+<main class="page">
+    <h1>💰 Revenue Report</h1>
+    <p style="color:var(--muted)">Booking and food order revenue overview</p>
+
+    <section class="grid">
+        <div class="card">
+            <h3>🛏️ Booking Revenue</h3>
+            <p>Rs. <%= Number(bookingRevenue || 0).toLocaleString() %></p>
+        </div>
+
+        <div class="card">
+            <h3>🍽️ Food Revenue</h3>
+            <p>Rs. <%= Number(foodRevenue || 0).toLocaleString() %></p>
+        </div>
+
+        <div class="card">
+            <h3>💰 Total Revenue</h3>
+            <p>Rs. <%= Number(totalRevenue || 0).toLocaleString() %></p>
+        </div>
+    </section>
+
+    <button onclick="window.print()">🖨️ Print Revenue Report</button>
+
+    
+<a href="/admin/reports" class="back-btn">
+    ← Back to Reports
+</a>
+</main>

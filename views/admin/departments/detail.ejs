@@ -1,0 +1,362 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Department Details | Royal Hotel</title>
+</head>
+<body>
+
+<%- include('../../partials/sidebar') %>
+
+<style>
+    :root {
+        --dept-bg: #080808;
+        --dept-card: #21130F;
+        --dept-item: #170F0C;
+        --dept-text: #F4EBDD;
+        --dept-heading: #F4D58A;
+        --dept-muted: #B7A797;
+        --dept-border: rgba(214,168,75,.25);
+        --dept-gold: #D6A84B;
+    }
+
+    * {
+        box-sizing: border-box;
+        scrollbar-width: none;
+    }
+
+    *::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+    }
+
+    html, body {
+        margin: 0;
+        min-height: 100%;
+        background: var(--dept-bg);
+        color: var(--dept-text);
+        font-family: Arial, sans-serif;
+    }
+
+    .department-details-page {
+        margin-left: 280px;
+        padding: 30px;
+        min-height: 100vh;
+        animation: luxuryPageEnter .9s cubic-bezier(.2,.8,.2,1) both;
+    }
+
+    @keyframes luxuryPageEnter {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .details-card {
+        max-width: 900px;
+        margin: 15px auto;
+        padding: 30px;
+        border: 1px solid var(--dept-border);
+        border-radius: 16px;
+        background: linear-gradient(145deg, #21130F, #120C09);
+        box-shadow: 0 15px 45px rgba(0,0,0,.4);
+        animation: luxuryCardEnter 1s .15s ease both;
+        transition: .4s ease;
+    }
+
+    @keyframes luxuryCardEnter {
+        from { opacity: 0; transform: translateY(35px) scale(.97); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .details-card:hover {
+        border-color: rgba(214,168,75,.55);
+        box-shadow: 0 18px 50px rgba(214,168,75,.09);
+    }
+
+    .details-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 18px;
+        margin-bottom: 28px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--dept-gold);
+    }
+
+    .details-heading h2 {
+        margin: 0 0 9px;
+        color: var(--dept-heading);
+        font-size: 27px;
+    }
+
+    .details-heading p {
+        margin: 0;
+        color: var(--dept-muted);
+    }
+
+    .details-heading strong {
+        color: var(--dept-heading);
+    }
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 17px;
+    }
+
+    .detail-item {
+        padding: 19px;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        background: var(--dept-item);
+        color: var(--dept-text);
+        overflow-wrap: anywhere;
+        animation: detailItemEnter .7s ease both;
+        transition: all .35s ease;
+    }
+
+    .detail-item:nth-child(1) { animation-delay: .15s; }
+    .detail-item:nth-child(2) { animation-delay: .22s; }
+    .detail-item:nth-child(3) { animation-delay: .29s; }
+    .detail-item:nth-child(4) { animation-delay: .36s; }
+    .detail-item:nth-child(5) { animation-delay: .43s; }
+    .detail-item:nth-child(6) { animation-delay: .50s; }
+    .detail-item:nth-child(7) { animation-delay: .57s; }
+
+    @keyframes detailItemEnter {
+        from { opacity: 0; transform: translateY(18px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .detail-item:hover {
+        transform: translateY(-5px);
+        border-color: var(--dept-gold);
+        box-shadow: 0 8px 22px rgba(214,168,75,.10);
+    }
+
+    .detail-item.full {
+        grid-column: 1 / -1;
+    }
+
+    .detail-item label {
+        display: block;
+        color: var(--dept-muted);
+        font-size: 13px;
+        margin-bottom: 9px;
+    }
+
+    .detail-item strong {
+        color: var(--dept-text);
+        font-size: 15px;
+        line-height: 1.6;
+    }
+
+    .gold-btn {
+        display: inline-block;
+        padding: 11px 18px;
+        border: 1px solid var(--dept-gold);
+        border-radius: 7px;
+        background: var(--dept-gold);
+        color: #080808;
+        text-decoration: none;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all .3s ease;
+    }
+
+    .gold-btn:hover {
+        background: var(--dept-heading);
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(214,168,75,.25);
+    }
+
+    .gold-btn:active {
+        transform: scale(.96);
+    }
+
+    .delete-btn {
+        background: #C83242;
+        border-color: #C83242;
+        color: white;
+    }
+
+    .delete-btn:hover {
+        background: #E04454;
+        border-color: #E04454;
+        color: white;
+    }
+
+    .details-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 28px;
+    }
+
+    @media(max-width: 750px) {
+        .department-details-page {
+            margin-left: 0;
+            padding: 20px;
+        }
+    }
+
+    @media(max-width: 600px) {
+        .department-details-page {
+            padding: 14px;
+        }
+
+        .details-card {
+            padding: 20px 16px;
+            margin: 5px auto;
+        }
+
+        .details-heading {
+            align-items: flex-start;
+        }
+
+        .details-heading h2 {
+            font-size: 22px;
+        }
+
+        .details-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .detail-item.full {
+            grid-column: auto;
+        }
+
+        .details-actions {
+            flex-direction: column;
+        }
+
+        .details-actions > *,
+        .details-actions form,
+        .details-actions form button {
+            width: 100%;
+        }
+
+        .details-actions .gold-btn {
+            text-align: center;
+        }
+    }
+
+    @media print {
+        .department-details-page {
+            margin: 0;
+            padding: 0;
+            background: white !important;
+            color: black !important;
+        }
+
+        .admin-sidebar,
+        header,
+        footer,
+        .no-print {
+            display: none !important;
+        }
+
+        .details-card,
+        .detail-item {
+            background: white !important;
+            color: black !important;
+            border: 1px solid #ccc !important;
+            box-shadow: none !important;
+        }
+
+        .detail-item strong,
+        .details-heading h2,
+        .details-heading p {
+            color: black !important;
+        }
+    }
+
+    @media(prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: .01ms !important;
+            transition-duration: .01ms !important;
+        }
+    }
+</style>
+
+<div class="department-details-page">
+    <div class="details-card">
+
+        <div class="details-heading">
+            <div>
+                <h2>Department Details</h2>
+                <p>
+                    Department Code:
+                    <strong><%= department.departmentCode %></strong>
+                </p>
+            </div>
+
+            <button class="gold-btn no-print" onclick="window.print()">
+                Print Details
+            </button>
+        </div>
+
+        <div class="details-grid">
+            <div class="detail-item">
+                <label>Department Name</label>
+                <strong><%= department.departmentName %></strong>
+            </div>
+
+            <div class="detail-item">
+                <label>Department Code</label>
+                <strong><%= department.departmentCode %></strong>
+            </div>
+
+            <div class="detail-item">
+                <label>Department Manager</label>
+                <strong><%= department.managerName || "Not Assigned" %></strong>
+            </div>
+
+            <div class="detail-item">
+                <label>Status</label>
+                <strong><%= department.status %></strong>
+            </div>
+
+            <div class="detail-item full">
+                <label>Description</label>
+                <strong><%= department.description || "No description available" %></strong>
+            </div>
+
+            <div class="detail-item">
+                <label>Created At</label>
+                <strong><%= new Date(department.createdAt).toLocaleString() %></strong>
+            </div>
+
+            <div class="detail-item">
+                <label>Last Updated</label>
+                <strong><%= new Date(department.updatedAt).toLocaleString() %></strong>
+            </div>
+        </div>
+
+        <div class="details-actions no-print">
+            <a href="/admin/departments" class="gold-btn">Back</a>
+
+            <a href="/admin/departments/edit/<%= department._id %>" class="gold-btn">
+                Edit Department
+            </a>
+
+            <form
+                action="/admin/departments/delete/<%= department._id %>"
+                method="POST"
+                onsubmit="return confirm('Kya aap is department ko delete karna chahte hain?')">
+
+                <button type="submit" class="gold-btn delete-btn">
+                    Delete Department
+                </button>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+<%- include('../../partials/footer') %>
+</body>
+</html>

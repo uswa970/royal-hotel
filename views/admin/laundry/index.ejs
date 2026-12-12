@@ -1,0 +1,830 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> | Royal Hotel</title>
+
+    <style>
+        :root {
+            --bg: #080808;
+            --card: #1b120d;
+            --text: #ffffff;
+            --muted: #b9a99b;
+            --brown: #100b08;
+            --gold: #d6a84b;
+            --light-gold: #f4d58a;
+            --border: rgba(214, 168, 75, .25);
+            --table-head: #100b08;
+            --input-bg: #100b08;
+            --shadow: 0 8px 25px rgba(0, 0, 0, .45);
+            --sidebar-width: 280px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            min-height: 100%;
+            width: 100%;
+            background: #080808 !important;
+            color: #ffffff !important;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            overflow-x: hidden;
+            scrollbar-width: none;
+        }
+
+        html::-webkit-scrollbar,
+        body::-webkit-scrollbar,
+        *::-webkit-scrollbar {
+            display: none;
+            width: 0;
+            height: 0;
+        }
+
+        /* Laundry Main Page */
+        .laundry-container {
+            width: calc(100% - var(--sidebar-width));
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            padding: 30px;
+            position: relative;
+            background:
+                radial-gradient(ellipse at 85% 5%, rgba(214,168,75,.13), transparent 35%),
+                radial-gradient(ellipse at 5% 90%, rgba(115,75,40,.08), transparent 35%),
+                #080808 !important;
+            color: #ffffff !important;
+            overflow-x: hidden;
+            animation: employeePageReveal 1s ease both;
+        }
+
+        @keyframes employeePageReveal {
+            from {
+                opacity: 0;
+                filter: blur(12px);
+                transform: scale(.97);
+            }
+            to {
+                opacity: 1;
+                filter: blur(0);
+                transform: scale(1);
+            }
+        }
+
+        /* Page Heading */
+        .heading {
+            color: transparent;
+            font-size: 29px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            background: linear-gradient(110deg, #ffffff, var(--gold), #ffffff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            animation: employeeGoldText 5s linear infinite;
+        }
+
+        @keyframes employeeGoldText {
+            to {
+                background-position: 200% center;
+            }
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 28px;
+            line-height: 1.6;
+            animation: employeeHeadingReveal .9s .2s ease both;
+        }
+
+        @keyframes employeeHeadingReveal {
+            from {
+                opacity: 0;
+                transform: translateX(-40px);
+                filter: blur(5px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+                filter: blur(0);
+            }
+        }
+
+        /* Summary Cards */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 28px;
+            perspective: 1200px;
+        }
+
+        .summary-card {
+            background: linear-gradient(145deg, #211711, #080808) !important;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 23px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            animation: employeeCardReveal .9s cubic-bezier(.2,.8,.2,1) both;
+            transition: transform .4s ease, box-shadow .4s ease, border-color .4s ease;
+        }
+
+        .summary-card:nth-child(1) {
+            animation-delay: .25s;
+        }
+
+        .summary-card:nth-child(2) {
+            animation-delay: .4s;
+        }
+
+        .summary-card:nth-child(3) {
+            animation-delay: .55s;
+        }
+
+        .summary-card:nth-child(4) {
+            animation-delay: .7s;
+        }
+
+        @keyframes employeeCardReveal {
+            from {
+                opacity: 0;
+                transform: perspective(800px) rotateX(30deg) translateY(55px) scale(.88);
+                filter: blur(7px);
+            }
+            to {
+                opacity: 1;
+                transform: perspective(800px) rotateX(0) translateY(0) scale(1);
+                filter: blur(0);
+            }
+        }
+
+        .summary-card::before {
+            content: "";
+            position: absolute;
+            right: -20px;
+            top: -25px;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, rgba(214,168,75,.3), transparent 70%);
+            border-radius: 50%;
+            transition: transform .6s ease;
+            pointer-events: none;
+        }
+
+        .summary-card::after {
+            content: "";
+            position: absolute;
+            left: -100%;
+            top: 0;
+            width: 70%;
+            height: 100%;
+            transform: skewX(-25deg);
+            background: linear-gradient(90deg, transparent, rgba(214,168,75,.13), transparent);
+            transition: left .8s ease;
+            pointer-events: none;
+        }
+
+        .summary-card:hover::after {
+            left: 150%;
+        }
+
+        .summary-card:hover::before {
+            transform: scale(1.7);
+        }
+
+        .summary-card:hover {
+            transform: translateY(-10px) scale(1.035);
+            border-color: var(--gold);
+            box-shadow: 0 18px 35px rgba(214,168,75,.2);
+        }
+
+        .summary-card span {
+            display: block;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 13px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .summary-card strong {
+            display: block;
+            color: var(--gold);
+            font-size: 23px;
+            overflow-wrap: anywhere;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 3px 15px rgba(214,168,75,.2);
+            transition: transform .4s ease;
+        }
+
+        .summary-card:hover strong {
+            transform: translateZ(20px) scale(1.08);
+        }
+
+        /* Main Panel */
+        .panel {
+            background: linear-gradient(145deg, #1a100d, #0d0b0a) !important;
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            padding: 24px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+            animation: employeeContainerReveal 1s .7s ease both;
+        }
+
+        @keyframes employeeContainerReveal {
+            from {
+                opacity: 0;
+                transform: translateY(40px) scale(.97);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .panel h2 {
+            color: #ffffff;
+            font-size: 21px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* Messages */
+        .message {
+            padding: 13px 16px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            transition: opacity .5s ease, transform .5s ease;
+            animation: employeeRowReveal .6s ease both;
+        }
+
+        .success {
+            background: rgba(36,150,83,.18);
+            color: #6bd69a;
+            border: 1px solid rgba(36,150,83,.4);
+        }
+
+        .error {
+            background: rgba(195,74,74,.18);
+            color: #ff8585;
+            border: 1px solid rgba(195,74,74,.4);
+        }
+
+        .message.hide {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+
+        /* Table */
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 9px;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .table-wrapper::-webkit-scrollbar {
+            display: none;
+        }
+
+        table {
+            width: 100%;
+            min-width: 950px;
+            border-collapse: collapse;
+            background: #1b120d;
+        }
+
+        th {
+            background: #100b08 !important;
+            color: #f4d58a;
+            text-align: left;
+            padding: 15px 12px;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--border);
+            color: #ffffff;
+            font-size: 13px;
+            vertical-align: middle;
+            background: #1b120d;
+            overflow-wrap: anywhere;
+            transition: background .3s ease;
+        }
+
+        tbody tr {
+            animation: employeeRowReveal .6s ease both;
+            transition: transform .3s ease, box-shadow .3s ease;
+        }
+
+        tbody tr:nth-child(1) { animation-delay: .9s; }
+        tbody tr:nth-child(2) { animation-delay: 1s; }
+        tbody tr:nth-child(3) { animation-delay: 1.1s; }
+        tbody tr:nth-child(4) { animation-delay: 1.2s; }
+        tbody tr:nth-child(5) { animation-delay: 1.3s; }
+        tbody tr:nth-child(n+6) { animation-delay: 1.4s; }
+
+        @keyframes employeeRowReveal {
+            from {
+                opacity: 0;
+                transform: translateX(-25px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        tbody tr:hover {
+            transform: scale(1.005);
+            box-shadow: inset 4px 0 var(--gold);
+        }
+
+        tbody tr:hover td {
+            background: #302015 !important;
+        }
+
+        /* Amounts */
+        .amount {
+            color: var(--light-gold);
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .paid {
+            color: #6bd69a;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .balance {
+            color: #ffcb83;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        /* Payment Status */
+        .status {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+            transition: transform .3s ease;
+        }
+
+        .status:hover {
+            transform: scale(1.08);
+        }
+
+        .status-paid {
+            background: rgba(36,150,83,.18);
+            color: #6bd69a;
+        }
+
+        .status-partial {
+            background: rgba(214,168,75,.18);
+            color: #f4d58a;
+        }
+
+        .status-unpaid {
+            background: rgba(195,74,74,.18);
+            color: #ff8585;
+        }
+
+        .status-old {
+            background: rgba(150,150,150,.15);
+            color: #ddd;
+        }
+
+        /* Action Buttons */
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            display: inline-block;
+            border: none;
+            padding: 8px 11px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: transform .3s ease, box-shadow .3s ease, filter .3s ease;
+        }
+
+        .print-btn {
+            background: var(--gold);
+            color: #17100a;
+        }
+
+        .delete-btn {
+            background: #a52a2a;
+            color: white;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+            filter: brightness(1.15);
+            box-shadow: 0 7px 18px rgba(214,168,75,.2);
+        }
+
+        /* Empty Message */
+        .empty {
+            text-align: center;
+            padding: 35px 15px;
+            border: 1px dashed rgba(214,168,75,.4);
+            border-radius: 12px;
+            color: var(--muted);
+            background: rgba(8,8,8,.35);
+            animation: employeeCardReveal .9s ease both;
+        }
+
+        .empty h3 {
+            color: var(--light-gold);
+            margin-bottom: 10px;
+            font-size: 19px;
+            animation: emptyFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes emptyFloat {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-7px);
+            }
+        }
+
+        /* Note */
+        .note {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 16px;
+            line-height: 1.6;
+        }
+
+        /* Footer */
+        .main-footer {
+            background: #080808 !important;
+            border-top: 1px solid rgba(214,168,75,.3) !important;
+        }
+
+        .footer-content h3 {
+            color: #ffffff !important;
+        }
+
+        .footer-content h3 span {
+            color: var(--gold) !important;
+        }
+
+        .footer-content p {
+            color: var(--muted) !important;
+        }
+
+        .footer-content .copyright {
+            color: var(--gold) !important;
+        }
+
+        /* Tablet */
+        @media (min-width: 769px) and (max-width: 1100px) {
+            :root {
+                --sidebar-width: 250px;
+            }
+
+            .laundry-container {
+                padding: 30px 18px;
+            }
+
+            .summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .laundry-container {
+                width: 100%;
+                margin-left: 0;
+                padding: 85px 15px 30px;
+            }
+
+            .heading {
+                font-size: 24px;
+            }
+
+            .summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 14px;
+            }
+
+            .summary-card {
+                padding: 20px;
+            }
+
+            .summary-card strong {
+                font-size: 19px;
+            }
+
+            .panel {
+                padding: 16px;
+            }
+
+            .panel h2 {
+                font-size: 18px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .laundry-container {
+                padding: 80px 10px 25px;
+            }
+
+            .heading {
+                font-size: 21px;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-card {
+                padding: 17px;
+            }
+
+            .panel {
+                padding: 12px;
+            }
+        }
+
+        /* Accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            .laundry-container *,
+            .laundry-container *::before,
+            .laundry-container *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
+
+        /* Print */
+        @media print {
+            .no-print,
+            .admin-sidebar,
+            header,
+            footer {
+                display: none !important;
+            }
+
+            .laundry-container {
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: white !important;
+                color: black !important;
+                animation: none !important;
+            }
+
+            .panel,
+            .summary-card {
+                box-shadow: none !important;
+                background: white !important;
+                border: 1px solid #ddd !important;
+                break-inside: avoid;
+                animation: none !important;
+            }
+
+            .summary-card strong,
+            .summary-card span,
+            .panel h2,
+            th,
+            td {
+                color: black !important;
+            }
+
+            table,
+            th,
+            td {
+                background: white !important;
+                border-color: #ccc !important;
+            }
+
+            .table-wrapper {
+                overflow: visible !important;
+            }
+
+            table {
+                min-width: 100% !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <%- include('../../partials/sidebar') %>
+
+    <main class="laundry-container">
+
+        <h1 class="heading">🧺 Laundry Management & Billing</h1>
+
+        <p class="subtitle">
+            Manage customer laundry records, payments and printable bills
+        </p>
+
+        <% if (success) { %>
+            <div class="message success">✅ <%= success %></div>
+        <% } %>
+
+        <% if (error) { %>
+            <div class="message error">⚠️ <%= error %></div>
+        <% } %>
+
+        <section class="summary-grid">
+
+            <div class="summary-card">
+                <span>🧺 Total Laundry Orders</span>
+                <strong><%= totalOrders %></strong>
+            </div>
+
+            <div class="summary-card">
+                <span>🧾 Total Bills</span>
+                <strong>Rs. <%= Number(totalBills || 0).toLocaleString('en-PK') %></strong>
+            </div>
+
+            <div class="summary-card">
+                <span>💰 Payments Received</span>
+                <strong>Rs. <%= Number(totalPayments || 0).toLocaleString('en-PK') %></strong>
+            </div>
+
+            <div class="summary-card">
+                <span>⏳ Remaining Balance</span>
+                <strong>Rs. <%= Number(totalBalance || 0).toLocaleString('en-PK') %></strong>
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>📋 Customer Laundry Records</h2>
+
+            <% if (laundryRecords && laundryRecords.length > 0) { %>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Customer</th>
+                                <th>Room</th>
+                                <th>Clothes Details</th>
+                                <th>Quantity</th>
+                                <th>Total Bill</th>
+                                <th>Paid</th>
+                                <th>Balance</th>
+                                <th>Payment</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <% laundryRecords.forEach((item, index) => {
+                                const bill = Number(item.totalBill) || 0;
+                                const paid = Number(item.paidAmount) || 0;
+                                const qty = Number(item.quantity) || 0;
+                                const balance = Math.max(0, bill - paid);
+
+                                const paymentStatus =
+                                    bill === 0 ? "Old Record" :
+                                    balance === 0 ? "Paid" :
+                                    paid > 0 ? "Partial" : "Unpaid";
+
+                                const statusClass =
+                                    paymentStatus === "Paid" ? "status-paid" :
+                                    paymentStatus === "Partial" ? "status-partial" :
+                                    paymentStatus === "Unpaid" ? "status-unpaid" :
+                                    "status-old";
+                            %>
+
+                                <tr>
+                                    <td><%= index + 1 %></td>
+                                    <td><%= item.customerName || "N/A" %></td>
+                                    <td><%= item.roomNumber || "N/A" %></td>
+                                    <td><%= item.clothesDetails || item.items || "N/A" %></td>
+                                    <td><%= qty || "N/A" %></td>
+
+                                    <td class="amount">
+                                        Rs. <%= bill.toLocaleString('en-PK') %>
+                                    </td>
+
+                                    <td class="paid">
+                                        Rs. <%= paid.toLocaleString('en-PK') %>
+                                    </td>
+
+                                    <td class="balance">
+                                        Rs. <%= balance.toLocaleString('en-PK') %>
+                                    </td>
+
+                                    <td>
+                                        <span class="status <%= statusClass %>">
+                                            <%= paymentStatus %>
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <div class="actions">
+
+                                            <% if (bill > 0) { %>
+                                                <a
+                                                    class="action-btn print-btn"
+                                                    href="/admin/laundry/<%= item._id %>/bill"
+                                                    target="_blank"
+                                                >
+                                                    🖨️ Bill
+                                                </a>
+                                            <% } %>
+
+                                            <form
+                                                action="/admin/laundry/<%= item._id %>/delete"
+                                                method="POST"
+                                                onsubmit="return confirm('Are you sure you want to delete this record?')"
+                                            >
+                                                <button
+                                                    type="submit"
+                                                    class="action-btn delete-btn"
+                                                >
+                                                    🗑️
+                                                </button>
+                                            </form>
+
+                                        </div>
+                                    </td>
+                                </tr>
+
+                            <% }) %>
+
+                        </tbody>
+                    </table>
+                </div>
+
+            <% } else { %>
+
+                <div class="empty">
+                    <h3>🧺 No Laundry Records Yet</h3>
+                    <p>Customer laundry entries will appear here after submission.</p>
+                </div>
+
+            <% } %>
+
+            <p class="note">
+                💡 Total bill, received payments and remaining balances are calculated from saved records.
+            </p>
+
+        </section>
+
+    </main>
+
+    <script>
+        document.querySelectorAll(".message").forEach(message => {
+            setTimeout(() => {
+                message.classList.add("hide");
+
+                setTimeout(() => message.remove(), 500);
+            }, 3000);
+        });
+    </script>
+
+    <%- include('../../partials/footer') %>
+
+</body>
+</html>

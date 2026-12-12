@@ -1,0 +1,1288 @@
+
+<%- include('../../partials/sidebar') %>
+
+<%
+    const formatDate = (value) => {
+        if (!value) return '';
+        return new Date(value).toISOString().slice(0, 10);
+    };
+%>
+
+<style>
+    :root {
+        --sidebar-width: 280px;
+        --gold: #D6A84B;
+        --light-gold: #F4D58A;
+        --bg: #080706;
+        --card: #111111;
+        --text: #E8DED0;
+        --muted: #B99C7C;
+        --border: rgba(214,168,75,.3);
+        --input-bg: #080808;
+        --shadow: 0 8px 25px rgba(0,0,0,.35);
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    html,
+    body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        overflow-x: hidden !important;
+        background: var(--bg);
+    }
+
+    /* HIDE ALL SCROLLBARS */
+
+    html,
+    body,
+    * {
+        scrollbar-width: none !important;
+        -ms-overflow-style: none !important;
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar,
+    *::-webkit-scrollbar {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
+    }
+
+    /* MAIN PAGE */
+
+    .attendance-main {
+        margin-left: var(--sidebar-width);
+        width: calc(100% - var(--sidebar-width));
+        min-height: 100vh;
+        padding: 30px;
+        background:
+            radial-gradient(ellipse at 85% 5%, rgba(214,168,75,.13), transparent 35%),
+            radial-gradient(ellipse at 5% 90%, rgba(115,75,40,.08), transparent 35%),
+            var(--bg);
+        color: var(--text);
+        transition: background .4s ease, color .4s ease;
+        overflow-x: hidden;
+        animation: luxuryPageReveal 1s ease both;
+    }
+
+    @keyframes luxuryPageReveal {
+        from {
+            opacity: 0;
+            filter: blur(12px);
+            transform: scale(.97);
+        }
+        to {
+            opacity: 1;
+            filter: blur(0);
+            transform: scale(1);
+        }
+    }
+
+    /* HEADER */
+
+    .attendance-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border);
+        position: relative;
+        animation: luxuryHeading .9s .2s ease both;
+    }
+
+    .attendance-header::after {
+        content: "";
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        width: 170px;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+        animation: goldLine 3s ease-in-out infinite;
+    }
+
+    @keyframes luxuryHeading {
+        from {
+            opacity: 0;
+            transform: translateX(-45px);
+            filter: blur(5px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+            filter: blur(0);
+        }
+    }
+
+    @keyframes goldLine {
+        0%, 100% {
+            transform: translateX(0);
+            opacity: .5;
+        }
+        50% {
+            transform: translateX(90px);
+            opacity: 1;
+        }
+    }
+
+    .attendance-header h1 {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 30px;
+        margin: 0 0 7px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        background: linear-gradient(
+            110deg,
+            var(--text),
+            var(--gold),
+            var(--light-gold),
+            var(--text)
+        );
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: goldText 5s linear infinite;
+    }
+
+    @keyframes goldText {
+        to {
+            background-position: 200% center;
+        }
+    }
+
+    .attendance-header p {
+        color: var(--muted);
+        font-size: 13px;
+        margin: 0;
+    }
+
+    /* BUTTONS */
+
+    .primary-btn,
+    .edit-btn,
+    .delete-btn,
+    .filter-form button,
+    .clear-btn {
+        position: relative;
+        overflow: hidden;
+        border-radius: 7px;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 800;
+        transition: all .35s ease;
+    }
+
+    .primary-btn::before,
+    .edit-btn::before,
+    .delete-btn::before,
+    .filter-form button::before,
+    .clear-btn::before {
+        content: "";
+        position: absolute;
+        top: -50%;
+        left: -110%;
+        width: 55%;
+        height: 200%;
+        transform: rotate(25deg);
+        background: linear-gradient(
+            90deg,
+            transparent,
+            rgba(255,255,255,.4),
+            transparent
+        );
+        transition: left .7s ease;
+    }
+
+    .primary-btn:hover::before,
+    .edit-btn:hover::before,
+    .delete-btn:hover::before,
+    .filter-form button:hover::before,
+    .clear-btn:hover::before {
+        left: 150%;
+    }
+
+    .primary-btn:hover,
+    .edit-btn:hover,
+    .delete-btn:hover,
+    .filter-form button:hover,
+    .clear-btn:hover {
+        transform: translateY(-4px) scale(1.03);
+        box-shadow: 0 8px 20px rgba(214,168,75,.25);
+    }
+
+    .primary-btn:active,
+    .edit-btn:active,
+    .delete-btn:active {
+        transform: scale(.96);
+    }
+
+    /* STATISTICS CARDS */
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 18px;
+        margin-bottom: 28px;
+        perspective: 1200px;
+    }
+
+    .stat-card {
+        background: linear-gradient(145deg, var(--card), var(--bg));
+        border: 1px solid var(--border);
+        padding: 22px;
+        border-radius: 13px;
+        min-height: 125px;
+        box-shadow: var(--shadow);
+        position: relative;
+        overflow: hidden;
+        transform-style: preserve-3d;
+        animation: luxuryCardReveal .9s cubic-bezier(.2,.8,.2,1) both;
+        transition:
+            transform .4s ease,
+            box-shadow .4s ease,
+            border-color .4s ease;
+    }
+
+    .stat-card:nth-child(1) { animation-delay: .25s; }
+    .stat-card:nth-child(2) { animation-delay: .4s; }
+    .stat-card:nth-child(3) { animation-delay: .55s; }
+    .stat-card:nth-child(4) { animation-delay: .7s; }
+    .stat-card:nth-child(5) { animation-delay: .85s; }
+
+    @keyframes luxuryCardReveal {
+        from {
+            opacity: 0;
+            transform: perspective(800px) rotateX(35deg) translateY(65px) scale(.85);
+            filter: blur(8px);
+        }
+        to {
+            opacity: 1;
+            transform: perspective(800px) rotateX(0) translateY(0) scale(1);
+            filter: blur(0);
+        }
+    }
+
+    .stat-card::before {
+        content: "";
+        position: absolute;
+        width: 180px;
+        height: 180px;
+        right: -85px;
+        top: -95px;
+        border-radius: 50%;
+        background: radial-gradient(
+            circle,
+            rgba(214,168,75,.28),
+            transparent 70%
+        );
+        transition: transform .6s ease;
+    }
+
+    .stat-card::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -110%;
+        width: 70%;
+        height: 100%;
+        transform: skewX(-25deg);
+        background: linear-gradient(
+            90deg,
+            transparent,
+            rgba(214,168,75,.18),
+            transparent
+        );
+        transition: left .8s ease;
+        pointer-events: none;
+    }
+
+    .stat-card:hover::after {
+        left: 150%;
+    }
+
+    .stat-card:hover::before {
+        transform: scale(1.8);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-12px) scale(1.035);
+        border-color: var(--gold);
+        box-shadow: 0 18px 35px rgba(214,168,75,.2);
+    }
+
+    .stat-card p {
+        color: var(--muted);
+        font-size: 12px;
+        margin: 0 0 12px;
+        font-weight: 700;
+        letter-spacing: .8px;
+        text-transform: uppercase;
+        position: relative;
+        z-index: 1;
+    }
+
+    .stat-card h2 {
+        color: var(--light-gold);
+        font-size: 30px;
+        font-weight: 800;
+        margin: 0;
+        position: relative;
+        z-index: 1;
+        text-shadow: 0 3px 15px rgba(214,168,75,.2);
+        transition: transform .4s ease;
+    }
+
+    .stat-card:hover h2 {
+        transform: translateZ(25px) scale(1.12);
+    }
+
+    /* ATTENDANCE CARDS */
+
+    .attendance-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        padding: 24px;
+        border-radius: 13px;
+        margin-bottom: 23px;
+        box-shadow: var(--shadow);
+        position: relative;
+        overflow: hidden;
+        animation: luxuryPanelReveal 1s .9s both;
+        transition:
+            box-shadow .4s ease,
+            border-color .4s ease,
+            background .4s ease;
+    }
+
+    @keyframes luxuryPanelReveal {
+        from {
+            opacity: 0;
+            transform: perspective(1000px) rotateX(12deg) translateY(45px);
+        }
+        to {
+            opacity: 1;
+            transform: perspective(1000px) rotateX(0) translateY(0);
+        }
+    }
+
+    .attendance-card:hover {
+        border-color: var(--gold);
+        box-shadow: 0 15px 35px rgba(214,168,75,.12);
+    }
+
+    .attendance-card h2 {
+        color: var(--light-gold);
+        font-size: 19px;
+        margin: 0 0 22px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--border);
+        font-weight: 800;
+    }
+
+    /* ADD ATTENDANCE FORM */
+
+    .attendance-form {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .form-group label {
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        min-width: 0;
+        padding: 12px 13px;
+        border-radius: 7px;
+        border: 1px solid var(--border);
+        outline: none;
+        background: var(--input-bg);
+        color: var(--text);
+        font-size: 13px;
+        transition: border .3s ease, box-shadow .3s ease, transform .3s ease;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 4px rgba(214,168,75,.15);
+        transform: scale(1.01);
+    }
+
+    .form-group.full {
+        grid-column: 1 / -1;
+    }
+
+    .form-group textarea {
+        min-height: 80px;
+        resize: vertical;
+    }
+
+    .primary-btn {
+        background: linear-gradient(135deg, #e8c16c, #d6a84b);
+        color: #080808;
+        padding: 13px 19px;
+        border: 1px solid var(--gold);
+    }
+
+    /* FILTER FORM */
+
+    .filter-form {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+
+    .filter-form input {
+        min-width: 180px;
+        flex: 1;
+        padding: 12px 13px;
+        background: var(--input-bg);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        outline: none;
+        transition: .3s ease;
+    }
+
+    .filter-form input:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 4px rgba(214,168,75,.15);
+    }
+
+    .filter-form button,
+    .clear-btn {
+        padding: 11px 17px;
+        border: 1px solid var(--gold);
+        background: linear-gradient(135deg, #211811, #080706);
+        color: var(--light-gold);
+        text-decoration: none;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    /* TABLE */
+
+    .table-wrapper {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .attendance-table {
+        width: 100%;
+        min-width: 850px;
+        border-collapse: collapse;
+    }
+
+    .attendance-table th {
+        background: var(--bg);
+        color: var(--light-gold);
+        font-size: 11px;
+        text-align: left;
+        padding: 15px 12px;
+        white-space: nowrap;
+        text-transform: uppercase;
+        letter-spacing: .7px;
+    }
+
+    .attendance-table td {
+        color: var(--text);
+        font-size: 12px;
+        padding: 15px 12px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: middle;
+        transition: background .3s ease, padding .3s ease;
+    }
+
+    .attendance-table tbody tr {
+        animation: luxuryRowReveal .65s ease both;
+        transition: transform .3s ease, box-shadow .3s ease;
+    }
+
+    .attendance-table tbody tr:nth-child(1) { animation-delay: 1s; }
+    .attendance-table tbody tr:nth-child(2) { animation-delay: 1.1s; }
+    .attendance-table tbody tr:nth-child(3) { animation-delay: 1.2s; }
+    .attendance-table tbody tr:nth-child(4) { animation-delay: 1.3s; }
+    .attendance-table tbody tr:nth-child(5) { animation-delay: 1.4s; }
+    .attendance-table tbody tr:nth-child(n+6) { animation-delay: 1.5s; }
+
+    @keyframes luxuryRowReveal {
+        from {
+            opacity: 0;
+            transform: translateX(-25px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    .attendance-table tbody tr:hover {
+        transform: scale(1.006);
+        box-shadow: inset 4px 0 var(--gold);
+    }
+
+    .attendance-table tbody tr:hover td {
+        background: rgba(214,168,75,.10);
+    }
+
+    .attendance-table tbody tr:hover td:first-child {
+        padding-left: 20px;
+    }
+
+    /* STATUS BADGES */
+
+    .status {
+        display: inline-block;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: .3px;
+        white-space: nowrap;
+        transition: transform .3s ease, box-shadow .3s ease;
+    }
+
+    .status:hover {
+        transform: scale(1.1);
+        box-shadow: 0 4px 12px rgba(214,168,75,.2);
+    }
+
+    .status-Present {
+        background: rgba(46,160,67,.18);
+        color: #65D982;
+    }
+
+    .status-Absent {
+        background: rgba(220,53,69,.18);
+        color: #FF737D;
+    }
+
+    .status-Late {
+        background: rgba(214,168,75,.18);
+        color: #F4D58A;
+    }
+
+    .status-Half-Day {
+        background: rgba(65,130,220,.18);
+        color: #80B8FF;
+    }
+
+    /* ACTION BUTTONS */
+
+    .action-buttons {
+        display: flex;
+        align-items: flex-start;
+        gap: 7px;
+        flex-wrap: wrap;
+    }
+
+    .edit-btn {
+        background: linear-gradient(135deg, #e8c16c, #d6a84b);
+        color: #080808;
+        padding: 9px 13px;
+        border: 1px solid var(--gold);
+    }
+
+    .delete-btn {
+        background: linear-gradient(135deg, #b83b3b, #8d1e1e);
+        color: #FFFFFF;
+        padding: 9px 13px;
+        border: 1px solid #a83232;
+    }
+
+    /* EDIT PANEL */
+
+    .edit-panel {
+        margin-top: 5px;
+        min-width: 260px;
+        max-width: 100%;
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--card);
+        transition: border-color .3s ease, box-shadow .3s ease;
+    }
+
+    .edit-panel[open] {
+        border-color: var(--gold);
+        box-shadow: 0 8px 20px rgba(214,168,75,.12);
+    }
+
+    .edit-panel summary {
+        color: var(--light-gold);
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 12px;
+        transition: color .3s ease;
+    }
+
+    .edit-panel summary:hover {
+        color: var(--gold);
+    }
+
+    .edit-panel form {
+        display: grid;
+        gap: 10px;
+        margin-top: 15px;
+    }
+
+    .edit-panel input,
+    .edit-panel select,
+    .edit-panel textarea {
+        width: 100%;
+        min-width: 0;
+        padding: 10px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--input-bg);
+        color: var(--text);
+        font-size: 12px;
+        outline: none;
+        transition: .3s ease;
+    }
+
+    .edit-panel input:focus,
+    .edit-panel select:focus,
+    .edit-panel textarea:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 3px rgba(214,168,75,.13);
+    }
+
+    .edit-panel textarea {
+        min-height: 65px;
+        resize: vertical;
+    }
+
+    /* EMPTY MESSAGE */
+
+    .empty-message {
+        text-align: center;
+        padding: 40px 20px !important;
+        color: var(--muted) !important;
+        font-size: 14px !important;
+    }
+
+    /* RESPONSIVE - SMALL DESKTOP */
+
+    @media(max-width: 1200px) {
+        .stats-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .attendance-form {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    /* RESPONSIVE - TABLET */
+
+    @media(max-width: 1000px) {
+        .attendance-main {
+            margin-left: 0;
+            width: 100%;
+            padding: 22px;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    @media(max-width: 750px) {
+        .attendance-main {
+            padding: 18px;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 13px;
+        }
+
+        .attendance-form {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .attendance-card {
+            padding: 19px;
+        }
+
+        .attendance-header h1 {
+            font-size: 26px;
+        }
+
+        .filter-form input {
+            min-width: 150px;
+        }
+    }
+
+    /* RESPONSIVE - MOBILE */
+
+    @media(max-width: 550px) {
+        .attendance-main {
+            padding: 14px;
+        }
+
+        .attendance-header {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 22px;
+        }
+
+        .attendance-header h1 {
+            font-size: 23px;
+            line-height: 1.3;
+        }
+
+        .attendance-header p {
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .stat-card {
+            padding: 15px;
+            min-height: 105px;
+        }
+
+        .stat-card p {
+            font-size: 10px;
+            line-height: 1.5;
+        }
+
+        .stat-card h2 {
+            font-size: 24px;
+        }
+
+        .attendance-form {
+            grid-template-columns: 1fr;
+            gap: 13px;
+        }
+
+        .form-group.full {
+            grid-column: auto;
+        }
+
+        .attendance-card {
+            padding: 15px;
+            margin-bottom: 17px;
+        }
+
+        .attendance-card h2 {
+            font-size: 17px;
+            margin-bottom: 17px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 12px;
+            font-size: 13px;
+        }
+
+        .primary-btn {
+            width: 100%;
+        }
+
+        .filter-form {
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .filter-form input,
+        .filter-form button,
+        .filter-form .clear-btn {
+            width: 100%;
+            min-width: 100%;
+        }
+
+        .table-wrapper {
+            margin: 0;
+            width: 100%;
+        }
+
+        .attendance-table {
+            min-width: 850px;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .action-buttons form,
+        .action-buttons button {
+            width: 100%;
+        }
+
+        .edit-panel {
+            min-width: 220px;
+        }
+
+        .empty-message {
+            padding: 30px 12px !important;
+        }
+    }
+
+    /* VERY SMALL MOBILE */
+
+    @media(max-width: 360px) {
+        .attendance-main {
+            padding: 10px;
+        }
+
+        .attendance-header h1 {
+            font-size: 21px;
+        }
+
+        .stats-grid {
+            gap: 8px;
+        }
+
+        .stat-card {
+            padding: 12px;
+        }
+
+        .stat-card h2 {
+            font-size: 21px;
+        }
+
+        .attendance-card {
+            padding: 12px;
+        }
+    }
+
+    /* ACCESSIBILITY */
+
+    @media(prefers-reduced-motion: reduce) {
+        .attendance-main *,
+        .attendance-main *::before,
+        .attendance-main *::after {
+            animation-duration: .01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: .01ms !important;
+        }
+    }
+
+    /* PRINT */
+
+    @media print {
+        .attendance-main {
+            margin: 0 !important;
+            width: 100% !important;
+            padding: 0 !important;
+            background: white !important;
+            color: black !important;
+            animation: none !important;
+        }
+
+        .admin-sidebar,
+        .attendance-form,
+        .filter-form,
+        .action-buttons,
+        header,
+        footer {
+            display: none !important;
+        }
+
+        .attendance-card,
+        .stat-card {
+            background: white !important;
+            color: black !important;
+            border: 1px solid #ccc !important;
+            box-shadow: none !important;
+            animation: none !important;
+        }
+
+        .stat-card::before,
+        .stat-card::after {
+            display: none !important;
+        }
+
+        .attendance-table th,
+        .attendance-table td {
+            color: black !important;
+            background: white !important;
+            border-color: #ccc !important;
+        }
+
+        .table-wrapper {
+            overflow: visible !important;
+        }
+
+        .attendance-table {
+            min-width: 100% !important;
+        }
+    }
+</style>
+
+<main class="attendance-main">
+
+    <!-- PAGE HEADER -->
+
+    <div class="attendance-header">
+        <div>
+            <h1>Attendance Management</h1>
+            <p>Manage and monitor your hotel employees' attendance</p>
+        </div>
+    </div>
+
+    <!-- STATISTICS -->
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <p>Total Records</p>
+            <h2><%= totalRecords %></h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Present</p>
+            <h2><%= presentCount %></h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Absent</p>
+            <h2><%= absentCount %></h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Late</p>
+            <h2><%= lateCount %></h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Half Day</p>
+            <h2><%= halfDayCount %></h2>
+        </div>
+
+    </div>
+
+    <!-- ADD ATTENDANCE -->
+
+    <section class="attendance-card">
+
+        <h2>＋ Add Employee Attendance</h2>
+
+        <form action="/admin/attendance/add" method="POST" class="attendance-form">
+
+            <div class="form-group">
+                <label>Employee Name *</label>
+                <input type="text" name="employeeName" placeholder="Enter employee name" required>
+            </div>
+
+            <div class="form-group">
+                <label>Employee ID *</label>
+                <input type="text" name="employeeId" placeholder="Enter employee ID" required>
+            </div>
+
+            <div class="form-group">
+                <label>Attendance Date *</label>
+                <input type="date" name="date" required>
+            </div>
+
+            <div class="form-group">
+                <label>Check In</label>
+                <input type="time" name="checkIn">
+            </div>
+
+            <div class="form-group">
+                <label>Check Out</label>
+                <input type="time" name="checkOut">
+            </div>
+
+            <div class="form-group">
+                <label>Status *</label>
+                <select name="status" required>
+                    <option value="Present">Present</option>
+                    <option value="Absent">Absent</option>
+                    <option value="Late">Late</option>
+                    <option value="Half Day">Half Day</option>
+                </select>
+            </div>
+
+            <div class="form-group full">
+                <label>Notes</label>
+                <textarea name="notes" placeholder="Enter additional notes"></textarea>
+            </div>
+
+            <div class="form-group full">
+                <button type="submit" class="primary-btn">
+                    💾 Save Attendance
+                </button>
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- ATTENDANCE RECORDS -->
+
+    <section class="attendance-card">
+
+        <h2>Attendance Records</h2>
+
+        <form action="/admin/attendance" method="GET" class="filter-form">
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search employee name or ID..."
+                value="<%= search || '' %>"
+            >
+
+            <input
+                type="date"
+                name="date"
+                value="<%= selectedDate || '' %>"
+            >
+
+            <button type="submit">🔍 Search</button>
+
+            <a href="/admin/attendance" class="clear-btn">↻ Clear</a>
+
+        </form>
+
+        <div class="table-wrapper">
+
+            <table class="attendance-table">
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Employee</th>
+                        <th>Employee ID</th>
+                        <th>Date</th>
+                        <th>Check In</th>
+                        <th>Check Out</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <% if (attendance && attendance.length > 0) { %>
+
+                        <% attendance.forEach((item, index) => { %>
+
+                            <tr>
+
+                                <td><%= index + 1 %></td>
+
+                                <td>
+                                    <strong><%= item.employeeName %></strong>
+                                </td>
+
+                                <td><%= item.employeeId %></td>
+
+                                <td><%= formatDate(item.date) %></td>
+
+                                <td><%= item.checkIn || '-' %></td>
+
+                                <td><%= item.checkOut || '-' %></td>
+
+                                <td>
+                                    <span class="status status-<%= item.status.replace(' ', '-') %>">
+                                        <%= item.status %>
+                                    </span>
+                                </td>
+
+                                <td>
+
+                                    <div class="action-buttons">
+
+                                        <!-- EDIT ATTENDANCE -->
+
+                                        <details class="edit-panel">
+
+                                            <summary>✏ Edit</summary>
+
+                                            <form
+                                                action="/admin/attendance/update/<%= item._id %>"
+                                                method="POST"
+                                            >
+
+                                                <input
+                                                    type="text"
+                                                    name="employeeName"
+                                                    value="<%= item.employeeName %>"
+                                                    placeholder="Employee name"
+                                                    required
+                                                >
+
+                                                <input
+                                                    type="text"
+                                                    name="employeeId"
+                                                    value="<%= item.employeeId %>"
+                                                    placeholder="Employee ID"
+                                                    required
+                                                >
+
+                                                <input
+                                                    type="date"
+                                                    name="date"
+                                                    value="<%= formatDate(item.date) %>"
+                                                    required
+                                                >
+
+                                                <input
+                                                    type="time"
+                                                    name="checkIn"
+                                                    value="<%= item.checkIn || '' %>"
+                                                >
+
+                                                <input
+                                                    type="time"
+                                                    name="checkOut"
+                                                    value="<%= item.checkOut || '' %>"
+                                                >
+
+                                                <select name="status" required>
+
+                                                    <option value="Present" <%= item.status === 'Present' ? 'selected' : '' %>>
+                                                        Present
+                                                    </option>
+
+                                                    <option value="Absent" <%= item.status === 'Absent' ? 'selected' : '' %>>
+                                                        Absent
+                                                    </option>
+
+                                                    <option value="Late" <%= item.status === 'Late' ? 'selected' : '' %>>
+                                                        Late
+                                                    </option>
+
+                                                    <option value="Half Day" <%= item.status === 'Half Day' ? 'selected' : '' %>>
+                                                        Half Day
+                                                    </option>
+
+                                                </select>
+
+                                                <textarea name="notes" placeholder="Notes"><%= item.notes || '' %></textarea>
+
+                                                <button type="submit" class="edit-btn">
+                                                    💾 Update
+                                                </button>
+
+                                            </form>
+
+                                        </details>
+
+                                        <!-- DELETE ATTENDANCE -->
+
+                                        <form
+                                            action="/admin/attendance/delete/<%= item._id %>"
+                                            method="POST"
+                                            onsubmit="return confirm('Are you sure you want to delete this attendance record?')"
+                                        >
+
+                                            <button type="submit" class="delete-btn">
+                                                🗑 Delete
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        <% }) %>
+
+                    <% } else { %>
+
+                        <tr>
+                            <td colspan="8" class="empty-message">
+
+                                <div style="font-size:38px; margin-bottom:10px;">
+                                    📋
+                                </div>
+
+                                <strong>No Attendance Records Found</strong>
+
+                                <p>Attendance records will appear here.</p>
+
+                            </td>
+                        </tr>
+
+                    <% } %>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+    /* LUXURY 3D CARD MOVEMENT */
+
+    document.querySelectorAll('.stat-card').forEach(card => {
+
+        card.addEventListener('mousemove', function (event) {
+
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                return;
+            }
+
+            const rect = card.getBoundingClientRect();
+
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+
+            const rotateX = ((y - centerY) / centerY) * -5;
+            const rotateY = ((x - centerX) / centerX) * 5;
+
+            card.style.transform =
+                `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-8px)`;
+
+        });
+
+        card.addEventListener('mouseleave', function () {
+            card.style.transform = '';
+        });
+
+    });
+</script>
+
+<%- include('../../partials/footer') %>

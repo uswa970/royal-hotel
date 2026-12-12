@@ -1,0 +1,143 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><%= title %></title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root{--black:#080808;--brown:#21130F;--gold:#D6A84B;--light:#F4D58A;--text:#E8DED0;--muted:#B99C7C;--border:rgba(214,168,75,.25)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--black);color:var(--text);font-family:Poppins,sans-serif}
+body::-webkit-scrollbar{display:none}
+.page{width:min(760px,92%);margin:45px auto;padding:30px;background:linear-gradient(145deg,var(--brown),#100b08);border:1px solid var(--border);border-radius:15px;box-shadow:0 15px 40px #000}
+h1{text-align:center;color:var(--light);font:700 30px 'Playfair Display',serif;margin-bottom:25px}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.item{padding:14px;background:#080808;border:1px solid var(--border);border-radius:8px}
+.item small{display:block;color:var(--muted);font-size:11px;margin-bottom:6px}
+.item strong{font-size:13px;overflow-wrap:anywhere}
+.full{grid-column:1/-1}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:25px}
+.btn{flex:1;text-align:center;text-decoration:none;padding:12px;background:var(--gold);color:#080808;border:1px solid var(--gold);border-radius:7px;font-size:12px;font-weight:700;cursor:pointer}
+.btn:hover{background:var(--light)}
+.outline{background:transparent;color:var(--light)}
+.message{padding:12px;margin-bottom:15px;border-radius:7px;font-size:12px}
+.success{color:#a9e5b0;background:#15331b}
+.error{color:#ffb2a9;background:#421b17}
+@media(max-width:550px){.page{padding:20px 15px}.details{grid-template-columns:1fr}.full{grid-column:1}.actions{flex-direction:column}}
+@media print{body *{visibility:hidden!important}.print-area,.print-area *{visibility:visible!important}.print-area{position:absolute;left:0;top:0;width:100%;background:white!important;color:black!important;padding:20px}.print-area .item{background:white!important;border:1px solid #aaa}.print-area .item small,.print-area .item strong,.print-area h1{color:black!important}@page{margin:15mm}}
+</style>
+</head>
+
+<body>
+<%- include('../partials/navbar') %>
+
+<main class="page">
+
+    <% if (success) { %>
+        <div class="message success auto-message"><%= success %></div>
+    <% } %>
+
+    <% if (error) { %>
+        <div class="message error auto-message"><%= error %></div>
+    <% } %>
+
+    <div class="print-area">
+
+        <h1>🅿️ Parking Record Details</h1>
+
+        <section class="details">
+
+            <div class="item">
+                <small>Parking ID</small>
+                <strong><%= parkingOrder.parkingId || "N/A" %></strong>
+            </div>
+
+            <div class="item">
+                <small>Guest Name</small>
+                <strong><%= parkingOrder.customerName %></strong>
+            </div>
+
+            <div class="item">
+                <small>Mobile Number</small>
+                <strong><%= parkingOrder.phone %></strong>
+            </div>
+
+            <div class="item">
+                <small>Email</small>
+                <strong><%= parkingOrder.email || "N/A" %></strong>
+            </div>
+
+            <div class="item">
+                <small>Vehicle Type</small>
+                <strong><%= parkingOrder.vehicleType %></strong>
+            </div>
+
+            <div class="item">
+                <small>Vehicle Number</small>
+                <strong><%= parkingOrder.vehicleNumber %></strong>
+            </div>
+
+            <div class="item">
+                <small>Parking Date</small>
+                <strong><%= new Date(parkingOrder.parkingDate).toLocaleDateString("en-GB") %></strong>
+            </div>
+
+            <div class="item">
+                <small>Arrival Time</small>
+                <strong><%= parkingOrder.arrivalTime %></strong>
+            </div>
+
+            <div class="item">
+                <small>Departure Time</small>
+                <strong><%= parkingOrder.departureTime || "Not exited yet" %></strong>
+            </div>
+
+            <div class="item">
+                <small>Status</small>
+                <strong><%= parkingOrder.status %></strong>
+            </div>
+
+            <div class="item">
+                <small>Parking Fee</small>
+                <strong>Rs. <%= Number(parkingOrder.parkingFee || 0).toLocaleString() %></strong>
+            </div>
+
+            <div class="item full">
+                <small>Special Instructions</small>
+                <strong><%= parkingOrder.instructions || "No instructions" %></strong>
+            </div>
+
+        </section>
+    </div>
+
+    <div class="actions">
+        <a href="/user/parking" class="btn outline">← Back to Parking</a>
+
+        <% if (parkingOrder.status === "Parked") { %>
+            <a href="/user/parking/edit/<%= parkingOrder._id %>" class="btn">
+                ✏️ Edit Record
+            </a>
+        <% } %>
+
+        <button type="button" class="btn" onclick="window.print()">
+            🖨️ Print Details
+        </button>
+    </div>
+
+</main>
+
+<script>
+document.querySelectorAll(".auto-message").forEach(message => {
+    setTimeout(() => {
+        message.style.transition = "opacity .4s ease";
+        message.style.opacity = "0";
+        setTimeout(() => message.remove(), 450);
+    }, 3000);
+});
+</script>
+
+</body>
+</html>

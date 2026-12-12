@@ -1,0 +1,188 @@
+
+<%- include('../partials/navbar') %>
+
+<%
+    const successMessage = typeof success !== 'undefined' ? success : null;
+    const errorMessage = typeof error !== 'undefined' ? error : null;
+%>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #21130F;
+    margin: 0;
+}
+
+.booking-home {
+    min-height: 85vh;
+    padding: 100px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #E8DED0;
+    background:
+        radial-gradient(circle at top, rgba(214,168,75,.15), transparent 40%),
+        linear-gradient(135deg, #080808, #21130F);
+}
+
+.booking-content {
+    width: 100%;
+    max-width: 750px;
+    animation: bookingEnter .9s ease both;
+}
+
+.booking-icon {
+    font-size: 65px;
+    margin-bottom: 20px;
+    animation: iconFloat 3s ease-in-out infinite;
+}
+
+.booking-content h1 {
+    color: #D6A84B;
+    font-size: clamp(32px, 6vw, 55px);
+    margin-bottom: 20px;
+}
+
+.booking-content p {
+    color: #B99C7C;
+    font-size: 17px;
+    line-height: 1.8;
+    margin-bottom: 35px;
+}
+
+.booking-button {
+    display: inline-block;
+    padding: 15px 32px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #D6A84B, #F4D58A);
+    color: #080808;
+    font-weight: 800;
+    text-decoration: none;
+    transition: .3s;
+}
+
+.booking-button:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(214,168,75,.3);
+}
+
+.auto-message {
+    max-width: 650px;
+    margin: 20px auto;
+    padding: 15px 20px;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    transition: opacity .4s ease, transform .4s ease;
+}
+
+.success-message {
+    background: rgba(40, 130, 70, .15);
+    border: 1px solid #4caf70;
+    color: #9be0ae;
+}
+
+.error-message {
+    background: rgba(180, 50, 50, .15);
+    border: 1px solid #d65c5c;
+    color: #ffaaaa;
+}
+
+@keyframes bookingEnter {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes iconFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+@media(max-width:600px) {
+    .booking-home {
+        padding: 70px 18px;
+    }
+
+    .booking-content p {
+        font-size: 15px;
+    }
+
+    .booking-button {
+        padding: 13px 22px;
+        font-size: 14px;
+    }
+}
+</style>
+
+<section class="booking-home">
+
+    <div class="booking-content">
+
+        <% if (successMessage) { %>
+            <div class="auto-message success-message">
+                ✅ <%= successMessage %>
+            </div>
+        <% } %>
+
+        <% if (errorMessage) { %>
+            <div class="auto-message error-message">
+                ⚠️ <%= errorMessage %>
+            </div>
+        <% } %>
+
+        <div class="booking-icon">🏨</div>
+
+        <h1>Book Your Stay</h1>
+
+        <p>
+            Experience luxury, comfort and unforgettable hospitality
+            at Royal Hotel. Select your favourite room and complete
+            your reservation in just a few steps.
+        </p>
+
+        <a href="/user/rooms" class="booking-button">
+            Explore Rooms & Book Now →
+        </a>
+
+    </div>
+
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const messages = document.querySelectorAll(".auto-message");
+
+    messages.forEach(message => {
+
+        setTimeout(() => {
+
+            message.style.opacity = "0";
+            message.style.transform = "translateY(-10px)";
+            message.style.pointerEvents = "none";
+
+            setTimeout(() => {
+                message.remove();
+            }, 450);
+
+        }, 3000);
+
+    });
+
+});
+</script>

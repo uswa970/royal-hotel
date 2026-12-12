@@ -1,0 +1,540 @@
+
+<%- include('../../partials/sidebar') %>
+
+<%
+    const categoryList = Array.isArray(categories) ? categories : [];
+
+    const formatAmount = amount =>
+        Number(amount || 0).toLocaleString('en-PK');
+%>
+
+<style>
+:root {
+    --bg: #080808;
+    --card: #1b120d;
+    --brown: #21130f;
+    --text: #fff;
+    --muted: #b9a99b;
+    --gold: #d6a84b;
+    --light-gold: #f4d58a;
+    --border: rgba(214,168,75,.25);
+}
+
+* {
+    box-sizing: border-box;
+    scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+    display: none;
+}
+
+body {
+    margin: 0;
+    background: var(--bg) !important;
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+
+.rc-content {
+    width: calc(100% - 280px);
+    margin-left: 280px;
+    min-height: 100vh;
+    padding: 28px;
+    animation: reveal .7s ease;
+}
+
+@keyframes reveal {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.rc-heading {
+    margin-bottom: 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+}
+
+.rc-heading h1 {
+    color: var(--light-gold);
+    font-size: 27px;
+    margin: 0;
+}
+
+.rc-heading p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.rc-stats {
+    display: grid;
+    grid-template-columns: repeat(5,minmax(0,1fr));
+    gap: 14px;
+    margin-bottom: 23px;
+}
+
+.rc-stat,
+.rc-panel {
+    background: linear-gradient(145deg,#21130f,#100b08);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 19px;
+    box-shadow: 0 9px 25px #0005;
+    transition: .3s;
+}
+
+.rc-stat:hover,
+.rc-panel:hover {
+    border-color: var(--gold);
+    transform: translateY(-4px);
+}
+
+.rc-stat span {
+    font-size: 22px;
+}
+
+.rc-stat p {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 10px 0;
+}
+
+.rc-stat h2 {
+    font-size: 22px;
+    color: var(--light-gold);
+    margin: 0;
+}
+
+.rc-toolbar {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.rc-search {
+    display: flex;
+    gap: 8px;
+    flex: 1;
+    max-width: 480px;
+}
+
+.rc-search input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px;
+    background: #100b08;
+    color: white;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    outline: none;
+}
+
+.rc-search input:focus {
+    border-color: var(--gold);
+}
+
+.rc-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 15px;
+    border: 1px solid var(--gold);
+    border-radius: 7px;
+    background: linear-gradient(135deg,var(--gold),var(--light-gold));
+    color: #080808;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 12px;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.rc-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px #d6a84b35;
+}
+
+.rc-panel h2 {
+    font-size: 18px;
+    color: var(--light-gold);
+    margin: 0 0 18px;
+}
+
+.rc-table-wrap {
+    overflow-x: auto;
+}
+
+.rc-table {
+    width: 100%;
+    min-width: 1350px;
+    border-collapse: collapse;
+}
+
+.rc-table th {
+    padding: 14px 11px;
+    background: #100b08;
+    color: var(--light-gold);
+    font-size: 11px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.rc-table td {
+    padding: 14px 11px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.rc-table tbody tr {
+    transition: .25s;
+}
+
+.rc-table tbody tr:hover td {
+    background: #302015;
+}
+
+.rc-price {
+    color: var(--light-gold);
+    font-weight: bold;
+}
+
+.rc-high-price {
+    color: #83d69a;
+    font-weight: bold;
+}
+
+.rc-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    background: #d6a84b20;
+    color: var(--light-gold);
+    border: 1px solid var(--border);
+}
+
+.rc-details {
+    color: var(--light-gold);
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.rc-details:hover {
+    color: white;
+}
+
+.rc-delete {
+    padding: 8px 12px;
+    border: 1px solid #b83b3b;
+    border-radius: 6px;
+    background: #5b1717;
+    color: white;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.rc-delete:hover {
+    background: #a51f1f;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px #a51f1f55;
+}
+
+.rc-empty {
+    text-align: center;
+    padding: 45px 20px !important;
+    color: var(--muted);
+    white-space: normal !important;
+}
+
+.rc-empty-icon {
+    display: block;
+    font-size: 35px;
+    margin-bottom: 12px;
+}
+
+.rc-empty strong {
+    display: block;
+    color: var(--light-gold);
+    font-size: 15px;
+    margin-bottom: 8px;
+}
+
+.rc-empty small {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+@media(max-width:1250px) {
+    .rc-stats {
+        grid-template-columns: repeat(3,1fr);
+    }
+}
+
+@media(max-width:1100px) {
+    .rc-content {
+        width: calc(100% - 250px);
+        margin-left: 250px;
+    }
+}
+
+@media(max-width:900px) {
+    .rc-content {
+        width: 100%;
+        margin-left: 0;
+    }
+}
+
+@media(max-width:600px) {
+    .rc-content {
+        padding: 15px;
+    }
+
+    .rc-heading h1 {
+        font-size: 22px;
+    }
+
+    .rc-stats {
+        grid-template-columns: repeat(2,1fr);
+        gap: 9px;
+    }
+
+    .rc-stat {
+        padding: 13px;
+    }
+
+    .rc-stat h2 {
+        font-size: 19px;
+    }
+
+    .rc-search {
+        max-width: 100%;
+        flex-direction: column;
+    }
+
+    .rc-search .rc-btn {
+        width: 100%;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+</style>
+
+<main class="rc-content">
+
+    <div class="rc-heading">
+        <h1>🛏️ Room Categories</h1>
+        <p>
+            Automatically showing room categories added through the User Room Management system.
+        </p>
+    </div>
+
+    <!-- STATISTICS -->
+
+    <section class="rc-stats">
+
+        <div class="rc-stat">
+            <span>🛏️</span>
+            <p>Total Rooms</p>
+            <h2><%= totalRooms || 0 %></h2>
+        </div>
+
+        <div class="rc-stat">
+            <span>🏷️</span>
+            <p>Total Categories</p>
+            <h2><%= totalCategories || 0 %></h2>
+        </div>
+
+        <div class="rc-stat">
+            <span>👥</span>
+            <p>Total Customers</p>
+            <h2><%= totalCustomers || 0 %></h2>
+        </div>
+
+        <div class="rc-stat">
+            <span>📋</span>
+            <p>Total Bookings</p>
+            <h2><%= totalBookings || 0 %></h2>
+        </div>
+
+        <div class="rc-stat">
+            <span>💰</span>
+            <p>Booking Revenue</p>
+            <h2>Rs. <%= formatAmount(totalRevenue) %></h2>
+        </div>
+
+    </section>
+
+    <!-- SEARCH -->
+
+    <% if (categoryList.length > 0) { %>
+
+        <div class="rc-toolbar rc-no-print">
+
+            <form
+                action="/admin/room-categories"
+                method="GET"
+                class="rc-search">
+
+                <input
+                    type="text"
+                    name="search"
+                    value="<%= search || '' %>"
+                    placeholder="🔍 Search room category...">
+
+                <button class="rc-btn" type="submit">
+                    Search
+                </button>
+
+            </form>
+
+        </div>
+
+    <% } %>
+
+    <!-- CATEGORY TABLE -->
+
+    <section class="rc-panel">
+
+        <h2>📋 Room Categories & Customer Bookings</h2>
+
+        <div class="rc-table-wrap">
+
+            <table class="rc-table">
+
+                <thead>
+                    <tr>
+                        <th>Room Category</th>
+                        <th>Total Rooms</th>
+                        <th>Available</th>
+                        <th>Occupied</th>
+                        <th>Reserved</th>
+                        <th>Maintenance</th>
+                        <th>Low Price / Night</th>
+                        <th>High Price / Night</th>
+                        <th>Customers</th>
+                        <th>Bookings</th>
+                        <th>Revenue</th>
+                        <th class="rc-no-print">Details</th>
+                        <th class="rc-no-print">Delete</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <% if (categoryList.length > 0) { %>
+
+                        <% categoryList.forEach(item => { %>
+
+                            <tr>
+
+                                <td>
+                                    <strong>
+                                        🛏️ <%= item.categoryName %>
+                                    </strong>
+                                </td>
+
+                                <td><%= item.totalRooms || 0 %></td>
+
+                                <td>
+                                    <span class="rc-status">
+                                        <%= item.availableRooms || 0 %>
+                                    </span>
+                                </td>
+
+                                <td><%= item.occupiedRooms || 0 %></td>
+
+                                <td><%= item.reservedRooms || 0 %></td>
+
+                                <td><%= item.maintenanceRooms || 0 %></td>
+
+                                <td class="rc-price">
+                                    Rs. <%= formatAmount(item.minPrice) %>
+                                </td>
+
+                                <td class="rc-high-price">
+                                    Rs. <%= formatAmount(item.maxPrice) %>
+                                </td>
+
+                                <td>👥 <%= item.customerCount || 0 %></td>
+
+                                <td><%= item.bookingCount || 0 %></td>
+
+                                <td class="rc-price">
+                                    Rs. <%= formatAmount(item.revenue) %>
+                                </td>
+
+                                <td class="rc-no-print">
+                                    <a
+                                        class="rc-details"
+                                        href="/admin/room-categories/details/<%= encodeURIComponent(item.categoryName) %>">
+                                        👁️ View Details
+                                    </a>
+                                </td>
+
+                                <td class="rc-no-print">
+
+                                    <form
+                                        action="/admin/room-categories/delete/<%= encodeURIComponent(item.categoryName) %>"
+                                        method="POST"
+                                        onsubmit="return confirm('Are you sure you want to delete this category and all its rooms?');">
+
+                                        <button
+                                            type="submit"
+                                            class="rc-delete">
+                                            🗑️ Delete
+                                        </button>
+
+                                    </form>
+
+                                </td>
+
+                            </tr>
+
+                        <% }) %>
+
+                    <% } else { %>
+
+                        <tr>
+                            <td colspan="13" class="rc-empty">
+
+                                <span class="rc-empty-icon">🛏️</span>
+
+                                <strong>No Room Categories Available</strong>
+
+                                <small>
+                                    Abhi tak koi room add nahi hua.
+                                    Jab User Room Management mein room add karega,
+                                    uski category yahan automatically show hogi.
+                                </small>
+
+                            </td>
+                        </tr>
+
+                    <% } %>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+<%- include('../../partials/footer') %>

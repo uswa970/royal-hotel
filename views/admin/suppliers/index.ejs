@@ -1,0 +1,141 @@
+
+<%- include('../../partials/sidebar') %>
+
+<%
+const list = Array.isArray(suppliers) ? suppliers : [];
+const money = value => Number(value || 0).toLocaleString("en-PK");
+const dateText = value => {
+    if (!value) return "-";
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? "-" : d.toLocaleDateString("en-PK");
+};
+%>
+
+<style>
+:root{--bg:#080808;--card:#1b120d;--brown:#100b08;--text:#fff;--muted:#b9a99b;--gold:#d6a84b;--light-gold:#f4d58a;--border:rgba(214,168,75,.25)}
+*{box-sizing:border-box;scrollbar-width:none}
+*::-webkit-scrollbar{display:none}
+body{margin:0;background:var(--bg)!important;color:var(--text);font-family:Arial,sans-serif}
+.supplier-content{width:calc(100% - 280px);margin-left:280px;padding:28px;min-height:100vh;animation:enter .7s ease}
+@keyframes enter{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:18px;margin-bottom:22px}
+.heading h1{color:var(--light-gold);font-size:26px;margin:0 0 7px}
+.heading p{color:var(--muted);font-size:13px;margin:0}
+.btn{display:inline-block;padding:11px 16px;border-radius:7px;text-decoration:none;font-size:12px;font-weight:bold;cursor:pointer;transition:.3s}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--light-gold));color:#080808;border:0}
+.btn:hover{transform:translateY(-3px);box-shadow:0 6px 16px #0007}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.stat,.panel{background:linear-gradient(145deg,#21130f,#100b08);border:1px solid var(--border);border-radius:12px;padding:18px;box-shadow:0 8px 24px #0005;transition:.3s}
+.stat:hover,.panel:hover{border-color:var(--gold);transform:translateY(-3px)}
+.stat p{color:var(--muted);font-size:12px;margin:8px 0}
+.stat h2{color:var(--light-gold);font-size:21px;margin:0}
+.alert{padding:13px;border-radius:8px;margin-bottom:15px;font-size:13px}
+.success{background:#14291a;color:#9ce5aa;border:1px solid #39864c}
+.error{background:#351515;color:#ffaaaa;border:1px solid #a83c3c}
+.panel{margin-bottom:22px}
+.panel h2{color:var(--light-gold);font-size:17px;margin:0 0 17px}
+.table-wrap{overflow-x:auto}
+table{width:100%;min-width:1000px;border-collapse:collapse}
+th{background:#100b08;color:var(--light-gold);text-align:left;font-size:11px;padding:13px;white-space:nowrap}
+td{padding:13px;border-bottom:1px solid var(--border);font-size:12px;white-space:nowrap}
+tbody tr:hover td{background:#302015}
+.amount{color:var(--light-gold);font-weight:bold}
+.status{display:inline-block;padding:5px 10px;border:1px solid var(--border);border-radius:20px;color:var(--light-gold);font-size:10px}
+.actions{display:flex;gap:5px}
+.action{padding:7px 10px;border-radius:6px;text-decoration:none;font-size:11px;cursor:pointer}
+.detail{background:#382818;color:var(--light-gold);border:1px solid var(--gold)}
+.edit{background:#172b36;color:#9bdcff;border:1px solid #39738b}
+.delete{background:#5b1717;color:white;border:1px solid #b83b3b}
+.empty{text-align:center;color:var(--muted);padding:35px!important}
+@media(max-width:1200px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:1100px){.supplier-content{width:calc(100% - 250px);margin-left:250px}}
+@media(max-width:900px){.supplier-content{width:100%;margin-left:0}}
+@media(max-width:600px){.supplier-content{padding:15px}.stats{grid-template-columns:1fr}.heading h1{font-size:22px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<main class="supplier-content">
+
+    <div class="heading">
+        <div>
+            <h1>🚚 Supplier Management</h1>
+            <p>Manage suppliers, incoming food items and delivery payments.</p>
+        </div>
+        <a href="/admin/suppliers/add" class="btn btn-gold">➕ Add New Delivery</a>
+    </div>
+
+    <% if (success) { %>
+        <div class="alert success">✅ <%= success %></div>
+    <% } %>
+    <% if (error) { %>
+        <div class="alert error">⚠️ <%= error %></div>
+    <% } %>
+
+    <section class="stats">
+        <div class="stat"><p>🚚 Total Deliveries</p><h2><%= totalDeliveries %></h2></div>
+        <div class="stat"><p>💰 Total Purchases</p><h2>Rs. <%= money(totalPurchases) %></h2></div>
+        <div class="stat"><p>✅ Total Paid</p><h2>Rs. <%= money(totalPaid) %></h2></div>
+        <div class="stat"><p>⏳ Outstanding</p><h2>Rs. <%= money(totalPending) %></h2></div>
+    </section>
+
+    <section class="panel">
+        <h2>📦 Supplier Delivery Records</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Supplier</th>
+                        <th>Company</th>
+                        <th>Phone</th>
+                        <th>Delivery Date</th>
+                        <th>Items</th>
+                        <th>Total</th>
+                        <th>Paid</th>
+                        <th>Payment Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (list.length) { %>
+                        <% list.forEach(s => { %>
+                            <tr>
+                                <td>👤 <%= s.supplierName %></td>
+                                <td><%= s.companyName || "-" %></td>
+                                <td><%= s.phone %></td>
+                                <td><%= dateText(s.deliveryDate) %></td>
+                                <td><%= (s.items || []).length %> items</td>
+                                <td class="amount">Rs. <%= money(s.grandTotal) %></td>
+                                <td>Rs. <%= money(s.paidAmount) %></td>
+                                <td><span class="status"><%= s.paymentStatus %></span></td>
+                                <td>
+                                    <div class="actions">
+                                        <a class="action detail" href="/admin/suppliers/detail/<%= s._id %>">Details</a>
+                                        <a class="action edit" href="/admin/suppliers/edit/<%= s._id %>">Edit</a>
+                                        <form action="/admin/suppliers/delete/<%= s._id %>" method="POST" onsubmit="return confirm('Delete this supplier delivery record?')">
+                                            <button class="action delete" type="submit">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    <% } else { %>
+                        <tr><td colspan="9" class="empty">📦 No supplier deliveries added yet. Click Add New Delivery to begin.</td></tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<script>
+document.querySelectorAll(".alert").forEach(alert => {
+    setTimeout(() => {
+        alert.style.opacity = "0";
+        alert.style.transform = "translateY(-10px)";
+        setTimeout(() => alert.remove(), 400);
+    }, 3500);
+});
+</script>
+
+<%- include('../../partials/footer') %>

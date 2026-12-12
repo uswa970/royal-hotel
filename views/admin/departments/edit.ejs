@@ -1,0 +1,364 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Department | Royal Hotel</title>
+</head>
+
+<body>
+
+<%- include('../../partials/sidebar') %>
+
+<style>
+    :root {
+        --gold: #D6A84B;
+        --light-gold: #F4D58A;
+        --black: #080808;
+        --brown: #21130F;
+        --text-color: #F4EBDD;
+        --muted-color: #B7A797;
+        --input-bg: #100B09;
+        --input-border: rgba(214,168,75,.25);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        scrollbar-width: none;
+    }
+
+    *::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+    }
+
+    body {
+        min-height: 100vh;
+        background: var(--black);
+        color: var(--text-color);
+        font-family: Arial, sans-serif;
+    }
+
+    .main-content {
+        margin-left: 280px;
+        padding: 35px;
+        min-height: 100vh;
+        animation: editPageEnter .9s cubic-bezier(.2,.8,.2,1) both;
+    }
+
+    @keyframes editPageEnter {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .top-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+    }
+
+    .page-title {
+        color: var(--light-gold);
+        font-size: 29px;
+        font-weight: 700;
+    }
+
+    .form-card {
+        max-width: 900px;
+        margin: 0 auto;
+        background: linear-gradient(145deg, #21130F, #120C09);
+        padding: 32px;
+        border-radius: 16px;
+        border: 1px solid rgba(214,168,75,.3);
+        box-shadow: 0 15px 45px rgba(0,0,0,.4);
+        animation: editCardEnter 1s .15s ease both;
+        transition: all .4s ease;
+    }
+
+    @keyframes editCardEnter {
+        from { opacity: 0; transform: translateY(35px) scale(.97); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .form-card:hover {
+        border-color: rgba(214,168,75,.6);
+        box-shadow: 0 18px 50px rgba(214,168,75,.08);
+    }
+
+    .form-heading {
+        color: var(--light-gold);
+        font-size: 24px;
+        margin-bottom: 27px;
+        padding-bottom: 17px;
+        border-bottom: 1px solid var(--input-border);
+    }
+
+    .form-group {
+        margin-bottom: 22px;
+        animation: editFieldEnter .7s ease both;
+    }
+
+    .form-group:nth-child(1) { animation-delay: .15s; }
+    .form-group:nth-child(2) { animation-delay: .22s; }
+    .form-group:nth-child(3) { animation-delay: .29s; }
+    .form-group:nth-child(4) { animation-delay: .36s; }
+    .form-group:nth-child(5) { animation-delay: .43s; }
+
+    @keyframes editFieldEnter {
+        from { opacity: 0; transform: translateY(18px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-group label {
+        display: block;
+        color: var(--light-gold);
+        font-weight: 600;
+        margin-bottom: 9px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 14px;
+        background: var(--input-bg);
+        color: var(--text-color);
+        border: 1px solid var(--input-border);
+        border-radius: 8px;
+        outline: none;
+        font-size: 14px;
+        font-family: inherit;
+        transition: all .3s ease;
+    }
+
+    .form-group input:hover,
+    .form-group select:hover,
+    .form-group textarea:hover {
+        border-color: rgba(214,168,75,.6);
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 4px rgba(214,168,75,.14);
+        transform: translateY(-2px);
+    }
+
+    .form-group textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .form-group select option {
+        background: var(--brown);
+        color: var(--text-color);
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 28px;
+    }
+
+    .btn {
+        display: inline-block;
+        padding: 13px 22px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        text-decoration: none;
+        cursor: pointer;
+        font-weight: 700;
+        transition: all .3s ease;
+    }
+
+    .btn-save {
+        background: var(--gold);
+        color: #080808;
+    }
+
+    .btn-save:hover {
+        background: var(--light-gold);
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(214,168,75,.25);
+    }
+
+    .btn-cancel {
+        background: #4A3024;
+        color: white;
+        border-color: var(--gold);
+    }
+
+    .btn-cancel:hover {
+        background: var(--gold);
+        color: #080808;
+        transform: translateY(-4px);
+    }
+
+    .btn:active {
+        transform: scale(.96);
+    }
+
+    .error-message {
+        background: rgba(220,53,69,.12);
+        border: 1px solid #dc3545;
+        color: #ff858e;
+        padding: 13px;
+        border-radius: 8px;
+        margin-bottom: 22px;
+        animation: errorShake .5s ease both;
+    }
+
+    @keyframes errorShake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        75% { transform: translateX(5px); }
+    }
+
+    @media(max-width: 750px) {
+        .main-content {
+            margin-left: 0;
+            padding: 20px;
+        }
+    }
+
+    @media(max-width: 600px) {
+        .main-content {
+            padding: 14px;
+        }
+
+        .form-card {
+            padding: 22px 17px;
+        }
+
+        .page-title {
+            font-size: 23px;
+        }
+
+        .top-bar {
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .form-heading {
+            font-size: 20px;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .form-actions > * {
+            width: 100%;
+            text-align: center;
+        }
+    }
+
+    @media(prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: .01ms !important;
+            transition-duration: .01ms !important;
+        }
+    }
+</style>
+
+<main class="main-content">
+
+    <div class="top-bar">
+        <h1 class="page-title">Edit Department</h1>
+    </div>
+
+    <div class="form-card">
+
+        <h2 class="form-heading">Update Department Information</h2>
+
+        <% if (error) { %>
+            <div class="error-message">
+                <%= error %>
+            </div>
+        <% } %>
+
+        <form action="/admin/departments/edit/<%= department._id %>" method="POST">
+
+            <div class="form-group">
+                <label for="departmentName">Department Name</label>
+                <input
+                    type="text"
+                    id="departmentName"
+                    name="departmentName"
+                    value="<%= department.departmentName || '' %>"
+                    placeholder="Enter department name"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="departmentCode">Department Code</label>
+                <input
+                    type="text"
+                    id="departmentCode"
+                    name="departmentCode"
+                    value="<%= department.departmentCode || '' %>"
+                    placeholder="Enter department code"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="managerName">Manager Name</label>
+                <input
+                    type="text"
+                    id="managerName"
+                    name="managerName"
+                    value="<%= department.managerName || '' %>"
+                    placeholder="Enter manager name"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="status">Department Status</label>
+                <select id="status" name="status" required>
+                    <option value="Active" <%= department.status === 'Active' ? 'selected' : '' %>>
+                        Active
+                    </option>
+                    <option value="Inactive" <%= department.status === 'Inactive' ? 'selected' : '' %>>
+                        Inactive
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea
+                    id="description"
+                    name="description"
+                    placeholder="Enter department description"
+                ><%= department.description || '' %></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-save">
+                    Update Department
+                </button>
+
+                <a href="/admin/departments" class="btn btn-cancel">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+    </div>
+
+</main>
+
+<%- include('../../partials/footer') %>
+</body>
+</html>

@@ -1,0 +1,653 @@
+
+<%- include('../../partials/sidebar') %>
+
+<%
+    const salaryList = Array.isArray(salaries) ? salaries : [];
+    const employeeList = Array.isArray(employees) ? employees : [];
+
+    const money = value =>
+        Number(value || 0).toLocaleString("en-PK");
+
+    const dateText = value => {
+        if (!value) return "";
+        const date = new Date(value);
+        return Number.isNaN(date.getTime())
+            ? ""
+            : date.toISOString().slice(0, 10);
+    };
+
+    const employeeName = employee => {
+        return employee?.name ||
+               employee?.employeeName ||
+               employee?.fullName ||
+               "Unnamed Employee";
+    };
+%>
+
+<style>
+:root {
+    --bg:#080808;
+    --card:#1b120d;
+    --brown:#21130f;
+    --text:#fff;
+    --muted:#b9a99b;
+    --gold:#d6a84b;
+    --light-gold:#f4d58a;
+    --border:rgba(214,168,75,.25);
+}
+
+* {
+    box-sizing:border-box;
+    scrollbar-width:none;
+}
+*::-webkit-scrollbar { display:none; }
+
+body {
+    margin:0;
+    background:var(--bg)!important;
+    color:var(--text);
+    font-family:Arial,sans-serif;
+}
+
+.salary-content {
+    width:calc(100% - 280px);
+    margin-left:280px;
+    min-height:100vh;
+    padding:28px;
+    animation:salaryEnter .7s ease;
+}
+
+@keyframes salaryEnter {
+    from { opacity:0; transform:translateY(20px); }
+    to { opacity:1; transform:translateY(0); }
+}
+
+.salary-heading {
+    margin-bottom:22px;
+    border-bottom:1px solid var(--border);
+    padding-bottom:15px;
+}
+
+.salary-heading h1 {
+    color:var(--light-gold);
+    font-size:27px;
+    margin:0 0 8px;
+}
+
+.salary-heading p {
+    color:var(--muted);
+    font-size:13px;
+    margin:0;
+}
+
+.salary-alert {
+    padding:13px 15px;
+    border-radius:8px;
+    margin-bottom:16px;
+    font-size:13px;
+    transition:opacity .4s ease,transform .4s ease;
+}
+
+.salary-alert.hide-alert {
+    opacity:0;
+    transform:translateY(-12px);
+    pointer-events:none;
+}
+
+.salary-success {
+    color:#9ce5aa;
+    background:#14291a;
+    border:1px solid #39864c;
+}
+
+.salary-error {
+    color:#ffaaaa;
+    background:#351515;
+    border:1px solid #a83c3c;
+}
+
+.salary-stats {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:15px;
+    margin-bottom:22px;
+}
+
+.salary-stat,.salary-panel {
+    background:linear-gradient(145deg,#21130f,#100b08);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:19px;
+    box-shadow:0 8px 25px #0005;
+    transition:.3s;
+}
+
+.salary-stat:hover,.salary-panel:hover {
+    border-color:var(--gold);
+    transform:translateY(-3px);
+}
+
+.salary-stat span { font-size:22px; }
+.salary-stat p { color:var(--muted); font-size:12px; margin:9px 0; }
+.salary-stat h2 { color:var(--light-gold); font-size:22px; margin:0; }
+
+.salary-panel { margin-bottom:22px; }
+
+.salary-panel h2 {
+    color:var(--light-gold);
+    font-size:18px;
+    margin:0 0 18px;
+}
+
+.salary-form {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:14px;
+}
+
+.salary-field label {
+    display:block;
+    color:var(--muted);
+    font-size:12px;
+    margin-bottom:7px;
+}
+
+.salary-field input,
+.salary-field select,
+.salary-field textarea {
+    width:100%;
+    padding:11px;
+    border:1px solid var(--border);
+    border-radius:7px;
+    outline:none;
+    background:#100b08;
+    color:white;
+    font-size:13px;
+}
+
+.salary-field input:focus,
+.salary-field select:focus,
+.salary-field textarea:focus {
+    border-color:var(--gold);
+}
+
+.salary-field select option { background:#100b08; }
+
+.salary-submit,
+.salary-cancel,
+.salary-add-employee {
+    align-self:end;
+    display:inline-flex;
+    justify-content:center;
+    align-items:center;
+    padding:12px 17px;
+    border-radius:7px;
+    font-weight:bold;
+    cursor:pointer;
+    text-decoration:none;
+    font-size:12px;
+    transition:.3s;
+}
+
+.salary-submit {
+    border:0;
+    background:linear-gradient(135deg,var(--gold),var(--light-gold));
+    color:#080808;
+}
+
+.salary-submit:hover,
+.salary-add-employee:hover {
+    transform:translateY(-3px);
+    box-shadow:0 7px 18px #d6a84b40;
+}
+
+.salary-cancel {
+    border:1px solid var(--border);
+    background:#21130f;
+    color:var(--light-gold);
+}
+
+.salary-add-employee {
+    background:#21130f;
+    border:1px solid var(--gold);
+    color:var(--light-gold);
+    margin-bottom:16px;
+}
+
+.salary-table-wrap { overflow-x:auto; }
+
+.salary-table {
+    width:100%;
+    min-width:1100px;
+    border-collapse:collapse;
+}
+
+.salary-table th {
+    padding:13px 11px;
+    text-align:left;
+    background:#100b08;
+    color:var(--light-gold);
+    font-size:11px;
+    white-space:nowrap;
+}
+
+.salary-table td {
+    padding:13px 11px;
+    border-bottom:1px solid var(--border);
+    font-size:12px;
+    white-space:nowrap;
+}
+
+.salary-table tbody tr:hover td { background:#302015; }
+
+.salary-amount {
+    color:var(--light-gold);
+    font-weight:bold;
+}
+
+.salary-status {
+    display:inline-block;
+    padding:5px 10px;
+    border:1px solid var(--border);
+    border-radius:20px;
+    color:var(--light-gold);
+    background:#d6a84b18;
+    font-size:10px;
+}
+
+.salary-edit {
+    border:1px solid var(--gold);
+    border-radius:6px;
+    background:#382818;
+    color:var(--light-gold);
+    padding:7px 11px;
+    cursor:pointer;
+    font-size:11px;
+    margin-right:5px;
+}
+
+.salary-delete {
+    border:1px solid #b83b3b;
+    border-radius:6px;
+    background:#5b1717;
+    color:white;
+    padding:7px 10px;
+    cursor:pointer;
+    font-size:11px;
+}
+
+.salary-empty {
+    padding:35px!important;
+    text-align:center;
+    color:var(--muted);
+    white-space:normal!important;
+}
+
+.salary-info {
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.7;
+    margin-bottom:14px;
+}
+
+@media(max-width:1200px) {
+    .salary-form { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
+@media(max-width:1100px) {
+    .salary-content {
+        width:calc(100% - 250px);
+        margin-left:250px;
+    }
+}
+
+@media(max-width:900px) {
+    .salary-content { width:100%; margin-left:0; }
+}
+
+@media(max-width:600px) {
+    .salary-content { padding:15px; }
+    .salary-heading h1 { font-size:22px; }
+    .salary-stats { grid-template-columns:1fr; }
+    .salary-form { grid-template-columns:1fr; }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    * { animation:none!important; transition:none!important; }
+}
+</style>
+
+<main class="salary-content">
+
+    <div class="salary-heading">
+        <h1>💰 Salary Management</h1>
+        <p>Manage employee monthly salaries and payment records.</p>
+    </div>
+
+    <% if (success) { %>
+        <div class="salary-alert salary-success">
+            ✅ <%= success %>
+        </div>
+    <% } %>
+
+    <% if (error) { %>
+        <div class="salary-alert salary-error">
+            ⚠️ <%= error %>
+        </div>
+    <% } %>
+
+    <section class="salary-stats">
+        <div class="salary-stat">
+            <span>💼</span>
+            <p>Total Salary</p>
+            <h2>Rs. <%= money(totalSalary) %></h2>
+        </div>
+
+        <div class="salary-stat">
+            <span>✅</span>
+            <p>Total Paid</p>
+            <h2>Rs. <%= money(totalPaid) %></h2>
+        </div>
+
+        <div class="salary-stat">
+            <span>⏳</span>
+            <p>Total Pending</p>
+            <h2>Rs. <%= money(totalPending) %></h2>
+        </div>
+    </section>
+
+    <section class="salary-panel" id="salaryFormPanel">
+
+        <h2 id="salaryFormTitle">➕ Add Employee Salary</h2>
+
+        <a href="/admin/employees/add" class="salary-add-employee">
+            👤 + Add New Employee
+        </a>
+
+        <% if (employeeList.length > 0) { %>
+
+            <p class="salary-info">
+                Select the employee who will receive this salary.
+                Employee ID and name are shown in the dropdown.
+            </p>
+
+            <form
+                action="/admin/salaries/add"
+                method="POST"
+                class="salary-form"
+                id="salaryForm">
+
+                <div class="salary-field">
+                    <label>Employee *</label>
+                    <select name="employeeId" id="employeeId" required>
+                        <option value="">Select Employee</option>
+
+                        <% employeeList.forEach(employee => { %>
+                            <option value="<%= employee._id %>">
+                                <%= employeeName(employee) %>
+                                <% if (employee.employeeId) { %>
+                                    — <%= employee.employeeId %>
+                                <% } %>
+                            </option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <div class="salary-field">
+                    <label>Salary Month *</label>
+                    <input type="month" name="salaryMonth" id="salaryMonth" required>
+                </div>
+
+                <div class="salary-field">
+                    <label>Monthly Salary (Rs.) *</label>
+                    <input
+                        type="number"
+                        name="salaryAmount"
+                        id="salaryAmount"
+                        min="1"
+                        step="0.01"
+                        required>
+                </div>
+
+                <div class="salary-field">
+                    <label>Paid Amount (Rs.)</label>
+                    <input
+                        type="number"
+                        name="paidAmount"
+                        id="paidAmount"
+                        min="0"
+                        step="0.01"
+                        value="0">
+                </div>
+
+                <div class="salary-field">
+                    <label>Payment Date</label>
+                    <input type="date" name="paymentDate" id="paymentDate">
+                </div>
+
+                <div class="salary-field">
+                    <label>Payment Method</label>
+                    <select name="paymentMethod" id="paymentMethod">
+                        <option value="Cash">Cash</option>
+                        <option value="Bank">Bank</option>
+                        <option value="JazzCash">JazzCash</option>
+                        <option value="EasyPaisa">EasyPaisa</option>
+                    </select>
+                </div>
+
+                <div class="salary-field">
+                    <label>Notes</label>
+                    <input
+                        type="text"
+                        name="notes"
+                        id="salaryNotes"
+                        placeholder="Optional notes">
+                </div>
+
+                <button type="submit" class="salary-submit" id="salarySubmit">
+                    💾 Save Salary
+                </button>
+
+                <button
+                    type="button"
+                    class="salary-cancel"
+                    id="cancelEdit"
+                    style="display:none"
+                    onclick="resetSalaryForm()">
+                    Cancel Edit
+                </button>
+
+            </form>
+
+        <% } else { %>
+
+            <p class="salary-info">
+                ⚠️ No employees are available in the database.
+                First add an employee using the button above.
+                Then refresh this salary page.
+            </p>
+
+        <% } %>
+
+    </section>
+
+    <section class="salary-panel">
+        <h2>📋 Employee Salary Records</h2>
+
+        <div class="salary-table-wrap">
+            <table class="salary-table">
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Month</th>
+                        <th>Salary</th>
+                        <th>Paid</th>
+                        <th>Pending</th>
+                        <th>Payment Date</th>
+                        <th>Method</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <% if (salaryList.length > 0) { %>
+
+                        <% salaryList.forEach(item => { %>
+                            <tr>
+                                <td>
+                                    👤 <%= item.employeeName || item.employeeId?.name || "Employee" %>
+                                </td>
+
+                                <td><%= item.salaryMonth %></td>
+
+                                <td class="salary-amount">
+                                    Rs. <%= money(item.salaryAmount) %>
+                                </td>
+
+                                <td>Rs. <%= money(item.paidAmount) %></td>
+
+                                <td>
+                                    Rs. <%= money(Math.max(
+                                        0,
+                                        Number(item.salaryAmount || 0) -
+                                        Number(item.paidAmount || 0)
+                                    )) %>
+                                </td>
+
+                                <td><%= dateText(item.paymentDate) %></td>
+                                <td><%= item.paymentMethod %></td>
+
+                                <td>
+                                    <span class="salary-status">
+                                        <%= item.status %>
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <button
+                                        type="button"
+                                        class="salary-edit"
+                                        onclick="editSalary(this)"
+                                        data-id="<%= item._id %>"
+                                        data-employee="<%= item.employeeId?._id || item.employeeId %>"
+                                        data-month="<%= item.salaryMonth %>"
+                                        data-amount="<%= item.salaryAmount %>"
+                                        data-paid="<%= item.paidAmount %>"
+                                        data-date="<%= dateText(item.paymentDate) %>"
+                                        data-method="<%= item.paymentMethod %>"
+                                        data-notes="<%= item.notes || '' %>">
+                                        ✏️ Edit
+                                    </button>
+
+                                    <form
+                                        action="/admin/salaries/delete/<%= item._id %>"
+                                        method="POST"
+                                        style="display:inline"
+                                        onsubmit="return confirm('Delete this salary record?');">
+
+                                        <button type="submit" class="salary-delete">
+                                            🗑️ Delete
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        <% }) %>
+
+                    <% } else { %>
+
+                        <tr>
+                            <td colspan="9" class="salary-empty">
+                                💰 No salary records available yet.
+                            </td>
+                        </tr>
+
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<script>
+function editSalary(button) {
+    const form = document.getElementById("salaryForm");
+
+    if (!form) return;
+
+    document.getElementById("salaryFormTitle").textContent =
+        "✏️ Edit Employee Salary";
+
+    form.action = "/admin/salaries/update/" +
+        encodeURIComponent(button.dataset.id);
+
+    const employeeSelect = document.getElementById("employeeId");
+
+    employeeSelect.value = button.dataset.employee;
+    employeeSelect.disabled = true;
+
+    const monthInput = document.getElementById("salaryMonth");
+    monthInput.value = button.dataset.month;
+    monthInput.readOnly = true;
+
+    document.getElementById("salaryAmount").value =
+        button.dataset.amount;
+
+    document.getElementById("paidAmount").value =
+        button.dataset.paid;
+
+    document.getElementById("paymentDate").value =
+        button.dataset.date;
+
+    document.getElementById("paymentMethod").value =
+        button.dataset.method;
+
+    document.getElementById("salaryNotes").value =
+        button.dataset.notes;
+
+    document.getElementById("salarySubmit").textContent =
+        "💾 Update Salary";
+
+    document.getElementById("cancelEdit").style.display =
+        "inline-flex";
+
+    document.getElementById("salaryFormPanel").scrollIntoView({
+        behavior:"smooth",
+        block:"start"
+    });
+}
+
+function resetSalaryForm() {
+    const form = document.getElementById("salaryForm");
+
+    if (!form) return;
+
+    form.reset();
+    form.action = "/admin/salaries/add";
+
+    document.getElementById("employeeId").disabled = false;
+    document.getElementById("salaryMonth").readOnly = false;
+
+    document.getElementById("salaryFormTitle").textContent =
+        "➕ Add Employee Salary";
+
+    document.getElementById("salarySubmit").textContent =
+        "💾 Save Salary";
+
+    document.getElementById("cancelEdit").style.display =
+        "none";
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+    document.querySelectorAll(".salary-alert").forEach(notification => {
+        setTimeout(() => {
+            notification.classList.add("hide-alert");
+
+            setTimeout(() => notification.remove(), 400);
+        }, 3000);
+    });
+});
+</script>
+
+<%- include('../../partials/footer') %>

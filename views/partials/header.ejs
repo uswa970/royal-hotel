@@ -1,0 +1,238 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title><%= typeof pageTitle !== 'undefined' ? pageTitle : (typeof title !== 'undefined' ? title : 'Royal Hotel') %></title>
+
+    <!-- APPLY SAVED THEME BEFORE PAGE LOAD -->
+    <script>
+        (function () {
+            let theme = 'dark';
+
+            try {
+                theme = localStorage.getItem('royalHotelTheme') || 'dark';
+            } catch (error) {
+                theme = 'dark';
+            }
+
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+
+    <style>
+        :root {
+            --gold: #D6A84B;
+            --light-gold: #F4D58A;
+        }
+
+        html[data-theme="dark"] {
+            --page-bg: #21130F;
+            --surface: #080808;
+            --card-bg: #170F0C;
+            --text-color: #E8DED0;
+            --heading-color: #F4D58A;
+            --border-color: rgba(214,168,75,.3);
+            --input-bg: #080808;
+            --shadow: rgba(0,0,0,.3);
+            --muted-color: #B7A797;
+        }
+
+        html[data-theme="light"] {
+            --page-bg: #F8F3E9;
+            --surface: #FFFFFF;
+            --card-bg: #FFFFFF;
+            --text-color: #211811;
+            --heading-color: #8A621B;
+            --border-color: #E8DDD1;
+            --input-bg: #FFFFFF;
+            --shadow: rgba(0,0,0,.08);
+            --muted-color: #76695E;
+        }
+
+        * {
+            box-sizing: border-box;
+            scrollbar-width: none;
+        }
+
+        *::-webkit-scrollbar {
+            display: none;
+            width: 0;
+            height: 0;
+        }
+
+        html {
+            min-height: 100%;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--page-bg);
+            color: var(--text-color);
+            font-family: Arial, sans-serif;
+            transition: background .3s ease, color .3s ease;
+        }
+
+        button,
+        input,
+        textarea,
+        select {
+            font-family: inherit;
+        }
+
+        input,
+        textarea,
+        select {
+            background: var(--input-bg);
+            color: var(--text-color);
+            border-color: var(--border-color);
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: var(--muted-color);
+        }
+
+        /* THEME BUTTON */
+
+        .theme-control {
+            position: absolute;
+            top: 35px;
+            left: 72%;
+            z-index: 999999;
+        }
+
+        .theme-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 11px 18px;
+            border: 1px solid var(--gold);
+            border-radius: 30px;
+            background: var(--surface);
+            color: var(--heading-color);
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 20px var(--shadow);
+            transition: all .3s ease;
+        }
+
+        .theme-toggle:hover {
+            background: var(--gold);
+            color: #080808;
+            transform: translateY(3px);
+            box-shadow: 0 8px 22px rgba(214,168,75,.3);
+        }
+
+        .theme-toggle:active {
+            transform: scale(.96);
+        }
+
+        .theme-icon {
+            font-size: 17px;
+        }
+
+        @media(max-width: 600px) {
+            .theme-control {
+                top: 5px;
+                right: 15px;
+            }
+
+            .theme-toggle {
+                padding: 9px 13px;
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- THEME BUTTON -->
+
+    <div class="theme-control">
+        <button
+            type="button"
+            id="themeToggle"
+            class="theme-toggle"
+            aria-label="Change website theme">
+
+            <span class="theme-icon" id="themeIcon">☀️</span>
+            <span id="themeText">Light Mode</span>
+        </button>
+    </div>
+
+    <!-- THEME JAVASCRIPT -->
+
+    <script>
+        (function () {
+            const toggle = document.getElementById('themeToggle');
+            const icon = document.getElementById('themeIcon');
+            const text = document.getElementById('themeText');
+
+            function updateThemeButton(theme) {
+                if (icon) {
+                    icon.textContent = theme === 'dark' ? '☀️' : '🌙';
+                }
+
+                if (text) {
+                    text.textContent = theme === 'dark'
+                        ? 'Light Mode'
+                        : 'Dark Mode';
+                }
+            }
+
+            function applyTheme(theme) {
+                document.documentElement.setAttribute('data-theme', theme);
+
+                try {
+                    localStorage.setItem('royalHotelTheme', theme);
+                } catch (error) {
+                    console.warn('Theme preference could not be saved.');
+                }
+
+                updateThemeButton(theme);
+            }
+
+            const savedTheme =
+                document.documentElement.getAttribute('data-theme') || 'dark';
+
+            updateThemeButton(savedTheme);
+
+            if (toggle) {
+                toggle.addEventListener('click', function () {
+                    const currentTheme =
+                        document.documentElement.getAttribute('data-theme');
+
+                    const newTheme =
+                        currentTheme === 'dark' ? 'light' : 'dark';
+
+                    applyTheme(newTheme);
+                });
+            }
+
+            // Sync theme if changed in another browser tab
+            window.addEventListener('storage', function (event) {
+                if (
+                    event.key === 'royalHotelTheme' &&
+                    (event.newValue === 'dark' || event.newValue === 'light')
+                ) {
+                    document.documentElement.setAttribute(
+                        'data-theme',
+                        event.newValue
+                    );
+
+                    updateThemeButton(event.newValue);
+                }
+            });
+        })();
+    </script>
+
+    <!-- WEBSITE CONTENT STARTS HERE -->

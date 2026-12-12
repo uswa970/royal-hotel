@@ -1,0 +1,354 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= typeof title !== 'undefined' ? title : 'Services | Royal Hotel' %></title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --black:#080808;
+            --brown:#21130F;
+            --brown-light:#382218;
+            --gold:#D6A84B;
+            --light-gold:#F4D58A;
+            --text:#E8DED0;
+            --muted:#B99C7C;
+            --border:rgba(214,168,75,.25);
+            --shadow:0 12px 35px rgba(33,19,15,.65);
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        html { scroll-behavior:smooth; scrollbar-width:none; }
+        html::-webkit-scrollbar,
+        body::-webkit-scrollbar { display:none; }
+
+        body {
+            background:var(--black);
+            color:var(--text);
+            font-family:'Poppins',sans-serif;
+            overflow-x:hidden;
+        }
+
+        a { text-decoration:none; color:inherit; }
+
+        .container {
+            width:min(1150px,92%);
+            margin:auto;
+        }
+
+        .hero {
+            min-height:320px;
+            display:flex;
+            align-items:center;
+            text-align:center;
+            background:
+                radial-gradient(circle,rgba(214,168,75,.15),transparent 45%),
+                linear-gradient(120deg,var(--black),var(--brown));
+            border-bottom:1px solid var(--border);
+        }
+
+        .hero-content { width:100%; animation:rise .8s ease both; }
+        .eyebrow { color:var(--gold); font-size:11px; letter-spacing:3px; }
+
+        .hero h1 {
+            color:#fff;
+            font:700 clamp(38px,6vw,60px) 'Playfair Display',serif;
+            margin:15px 0;
+        }
+
+        .hero h1 span { color:var(--gold); }
+        .hero p { color:var(--muted); font-size:13px; line-height:1.9; }
+
+        .section { padding:75px 0; }
+        .section-title { text-align:center; margin-bottom:40px; }
+
+        .section-title small {
+            color:var(--gold);
+            font-size:11px;
+            letter-spacing:3px;
+        }
+
+        .section-title h2 {
+            color:#fff;
+            font:700 clamp(28px,4vw,40px) 'Playfair Display',serif;
+            margin-top:12px;
+        }
+
+        .service-grid {
+            display:grid;
+            grid-template-columns:repeat(3,1fr);
+            gap:22px;
+        }
+
+        .service-card {
+            padding:30px 24px;
+            min-height:225px;
+            background:linear-gradient(145deg,var(--brown),#100b08);
+            border:1px solid var(--border);
+            border-radius:13px;
+            box-shadow:var(--shadow);
+            transition:.35s ease;
+            position:relative;
+            overflow:hidden;
+        }
+
+        .service-card:hover {
+            transform:translateY(-8px);
+            border-color:var(--gold);
+            box-shadow:0 15px 35px rgba(214,168,75,.2);
+        }
+
+        .service-icon {
+            width:55px;
+            height:55px;
+            display:grid;
+            place-items:center;
+            background:rgba(214,168,75,.12);
+            border:1px solid var(--border);
+            border-radius:12px;
+            font-size:27px;
+            margin-bottom:19px;
+            transition:.3s;
+        }
+
+        .service-card:hover .service-icon {
+            background:var(--gold);
+            transform:rotate(-7deg) scale(1.08);
+        }
+
+        .service-card h3 {
+            color:var(--light-gold);
+            font:600 21px 'Playfair Display',serif;
+            margin-bottom:11px;
+        }
+
+        .service-card p {
+            color:var(--muted);
+            font-size:12px;
+            line-height:1.9;
+            margin-bottom:17px;
+        }
+
+        .service-card a {
+            color:var(--gold);
+            font-size:12px;
+            font-weight:700;
+            transition:.3s;
+        }
+
+        .service-card a:hover {
+            color:var(--light-gold);
+            letter-spacing:.5px;
+        }
+
+        .service-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 22px;
+    background: #21130F;
+    color: #F4D58A;
+    border: 1px solid #D6A84B;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.service-btn:hover {
+    background: #D6A84B;
+    color: #080808;
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(214, 168, 75, 0.3);
+}
+
+        .service-cta {
+            text-align:center;
+            margin-top:40px;
+            padding:35px 20px;
+            border:1px solid var(--border);
+            border-radius:13px;
+            background:linear-gradient(120deg,var(--brown),#100b08);
+        }
+
+        .service-cta h3 {
+            color:var(--light-gold);
+            font:600 26px 'Playfair Display',serif;
+            margin-bottom:12px;
+        }
+
+        .service-cta p {
+            color:var(--muted);
+            font-size:12px;
+            margin-bottom:20px;
+        }
+
+        .gold-btn {
+            display:inline-block;
+            padding:12px 22px;
+            background:var(--gold);
+            color:var(--black)!important;
+            border-radius:7px;
+            font-size:12px;
+            font-weight:700;
+            transition:.3s;
+        }
+
+        .gold-btn:hover {
+            background:var(--light-gold);
+            transform:translateY(-4px);
+            box-shadow:0 8px 22px rgba(214,168,75,.25);
+        }
+
+        .reveal {
+            opacity:0;
+            transform:translateY(25px);
+            transition:.7s ease;
+        }
+
+        .reveal.visible {
+            opacity:1;
+            transform:translateY(0);
+        }
+
+        @keyframes rise {
+            from { opacity:0; transform:translateY(25px); }
+            to { opacity:1; transform:translateY(0); }
+        }
+
+        @media(max-width:850px) {
+            .service-grid { grid-template-columns:repeat(2,1fr); }
+        }
+
+        @media(max-width:550px) {
+            .service-grid { grid-template-columns:1fr; }
+            .section { padding:55px 0; }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            *,*::before,*::after {
+                animation-duration:.01ms!important;
+                transition-duration:.01ms!important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <%- include('./partials/navbar') %>
+
+    <section class="hero">
+        <div class="container hero-content">
+            <span class="eyebrow">ROYAL HOSPITALITY</span>
+            <h1>Our <span>Services</span></h1>
+            <p>Discover the services available to make your stay more convenient.</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+
+            <div class="section-title reveal">
+                <small>MADE FOR YOUR COMFORT</small>
+                <h2>Explore Our Services</h2>
+            </div>
+
+            <div class="service-grid">
+
+                <div class="service-card reveal">
+                    <div class="service-icon">🛏️</div>
+                    <h3>Room Booking</h3>
+                    <p>Explore room options and submit your reservation request.</p>
+                    <a href="/user/rooms">Explore Rooms →</a>
+                </div>
+
+                <div class="service-card reveal">
+                    <div class="service-icon">🍽️</div>
+                    <h3>Food & Dining</h3>
+                    <p>Browse food selections and discover dining options.</p>
+                    <a href="/user/food">Explore Food →</a>
+                </div>
+
+             
+
+                <div class="service-card reveal">
+                    <div class="service-icon">🎉</div>
+                    <h3>Event Services</h3>
+                    <p>Discover event information and special occasions.</p>
+                    <a href="/user/events">Explore Events →</a>
+                </div>
+
+                <div class="service-card reveal">
+                    <div class="service-icon">🏊</div>
+                    <h3>Hotel Facilities</h3>
+                    <p>Learn about the facilities available at Royal Hotel.</p>
+                    <a href="/user/facilities">View Facilities →</a>
+                </div>
+
+                <div class="service-card reveal">
+                    <div class="service-icon">✨</div>
+                    <h3>Special Offers</h3>
+                    <p>Explore available offers and hotel packages.</p>
+                    <a href="/user/offers">View Offers →</a>
+                </div>
+
+                <!-- ROOM SERVICE -->
+               <a href="/user/laundry" class="service-btn">
+                  <span>🧺</span>
+                 <span>Laundry Service</span>
+                 </a>
+
+                 <a href="/user/reviews" class="review-btn">
+    ⭐ Give Review
+</a>
+
+                <!-- MY BOOKING -->
+<div class="service-card reveal">
+    <div class="service-icon">📋</div>
+    <h3>My Booking</h3>
+    <p>View your reservation details, check your booking status and access your booking confirmation.</p>
+    <a href="/user/booking">View My Booking →</a>
+</div>
+
+         <!-- PARKING SERVICE -->
+<div class="service-card reveal">
+    <div class="service-icon">🚗</div>
+    <h3>Parking Booking</h3>
+    <p>Reserve a secure parking space for your vehicle during your stay at Royal Hotel.</p>
+    <a href="/user/parking">Book Parking →</a>
+</div>
+
+            </div>
+
+            <div class="service-cta reveal">
+                <h3>Need More Information?</h3>
+                <p>Our team is ready to help with your questions and requests.</p>
+                <a href="/user/contact" class="gold-btn">Contact Us →</a>
+            </div>
+
+        </div>
+    </section>
+
+    <script>
+        const serviceObserver = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    serviceObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12 });
+
+        document.querySelectorAll('.reveal').forEach(el => {
+            serviceObserver.observe(el);
+        });
+    </script>
+
+</body>
+</html>

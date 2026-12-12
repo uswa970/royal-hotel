@@ -1,0 +1,145 @@
+
+<%- include('../../partials/sidebar') %>
+
+<style>
+:root{--black:#080808;--brown:#21130F;--brown2:#382218;--gold:#D6A84B;--lightgold:#F4D58A;--text:#E8DED0;--muted:#B99C7C;--border:rgba(214,168,75,.25)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--black)!important;color:var(--text);font-family:Segoe UI,Arial,sans-serif}
+body{overflow-x:hidden}
+body::-webkit-scrollbar{width:0}
+.hk-page{margin-left:280px;padding:30px;min-height:100vh;animation:enter .7s ease}
+@keyframes enter{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:none}}
+.heading{display:flex;align-items:center;gap:13px;margin-bottom:25px}
+.heading-icon{width:52px;height:52px;border-radius:15px;background:linear-gradient(135deg,var(--gold),var(--brown2));display:grid;place-items:center;font-size:27px;animation:pulse 3s infinite}
+@keyframes pulse{50%{box-shadow:0 0 25px #d6a84b80;transform:rotate(5deg)}}
+.heading h1{color:var(--lightgold);font-size:26px;margin:0 0 5px}
+.heading p{color:var(--muted);font-size:12px;margin:0}
+.form-card{max-width:900px;background:linear-gradient(145deg,#21130f,#100c0a);border:1px solid var(--border);border-radius:18px;overflow:hidden;box-shadow:0 15px 35px #0008;animation:cardIn .8s .1s both}
+@keyframes cardIn{from{opacity:0;transform:translateY(30px) scale(.98)}to{opacity:1;transform:none}}
+.card-head{padding:20px 24px;border-bottom:1px solid var(--border)}
+.card-head h2{font-size:17px;color:var(--lightgold);margin:0}
+.card-head p{font-size:12px;color:var(--muted);margin:7px 0 0}
+.form-body{padding:25px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.field{display:flex;flex-direction:column;gap:8px}
+.field.full{grid-column:1/-1}
+label{font-size:12px;color:var(--lightgold);font-weight:700}
+input,select,textarea{width:100%;padding:12px 13px;border:1px solid var(--border);border-radius:9px;background:#080808;color:var(--text);font:13px Segoe UI,Arial;outline:none;transition:.3s}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d6a84b20;transform:translateY(-2px)}
+select option{background:#21130f;color:var(--text)}
+textarea{min-height:110px;resize:vertical}
+.hint{font-size:10px;color:var(--muted)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:25px}
+.btn{padding:12px 18px;border:0;border-radius:9px;font-size:12px;font-weight:700;text-decoration:none;cursor:pointer;transition:.3s}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--lightgold));color:#17100a}
+.btn-gold:hover{transform:translateY(-3px);box-shadow:0 8px 18px #d6a84b40}
+.btn-dark{background:#382218;border:1px solid var(--border);color:var(--lightgold)}
+.btn-dark:hover{transform:translateY(-3px);background:#4a2b1c}
+.alert{margin:18px 24px 0;padding:12px;border-radius:8px;background:#491b1b;color:#ffb1a8;font-size:12px}
+@media(max-width:768px){.hk-page{margin-left:0;padding:85px 14px 25px}.form-body{padding:18px}.heading h1{font-size:22px}}
+@media(max-width:520px){.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.actions .btn{width:100%;text-align:center}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<div class="hk-page">
+    <div class="heading">
+        <div class="heading-icon">🧹</div>
+        <div>
+            <h1>Add Housekeeping Task</h1>
+            <p>Create a cleaning or maintenance task and assign hotel staff.</p>
+        </div>
+    </div>
+
+    <div class="form-card">
+        <div class="card-head">
+            <h2>📝 New Task Information</h2>
+            <p>Fields marked with * are required.</p>
+        </div>
+
+        <% if (error) { %><div class="alert">⚠️ <%= error %></div><% } %>
+
+        <form action="/admin/housekeeping/add" method="POST" class="form-body">
+            <div class="form-grid">
+
+                <div class="field">
+                    <label>🏨 Select Room *</label>
+                    <select name="roomId" required>
+                        <option value="">-- Choose Room --</option>
+                        <% rooms.forEach(room => { %>
+                            <option value="<%= room._id %>">
+                                <%= room.roomNumber || 'Room' %>
+                                <%= room.floor ? ' - Floor ' + room.floor : '' %>
+                            </option>
+                        <% }) %>
+                    </select>
+                    <span class="hint">Choose the room that needs service.</span>
+                </div>
+
+                <div class="field">
+                    <label>👨‍🔧 Assign Employee *</label>
+                    <select name="employeeId" required>
+                        <option value="">-- Choose Employee --</option>
+                        <% employees.forEach(employee => { %>
+                            <option value="<%= employee._id %>">
+                                <%= employee.employeeId || employee.name || employee.designation || 'Employee' %>
+                                <%= employee.designation ? ' - ' + employee.designation : '' %>
+                            </option>
+                        <% }) %>
+                    </select>
+                    <span class="hint">Select the staff member responsible for this task.</span>
+                </div>
+
+                <div class="field">
+                    <label>🧽 Task Type *</label>
+                    <select name="taskType" required>
+                        <option value="">-- Select Task Type --</option>
+                        <option value="Cleaning">🧹 Cleaning</option>
+                        <option value="Laundry">🧺 Laundry</option>
+                        <option value="Maintenance">🔧 Maintenance</option>
+                        <option value="Inspection">🔍 Inspection</option>
+                        <option value="Other">✨ Other</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>🚦 Priority *</label>
+                    <select name="priority" required>
+                        <option value="Low">Low</option>
+                        <option value="Medium" selected>Medium</option>
+                        <option value="High">High</option>
+                        <option value="Urgent">Urgent</option>
+                    </select>
+                </div>
+
+                <div class="field full">
+                    <label>📋 Task Description *</label>
+                    <input type="text" name="task" placeholder="e.g. Clean room, replace towels and refill toiletries" required maxlength="250">
+                </div>
+
+                <div class="field">
+                    <label>📅 Scheduled Date *</label>
+                    <input type="date" name="scheduledDate" required>
+                </div>
+
+                <div class="field">
+                    <label>📌 Initial Status</label>
+                    <input type="text" value="Pending" readonly>
+                    <span class="hint">New tasks automatically start as Pending.</span>
+                </div>
+
+                <div class="field full">
+                    <label>🗒 Additional Notes</label>
+                    <textarea name="notes" placeholder="Enter special instructions or additional details..."></textarea>
+                </div>
+
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn btn-gold">💾 Save Housekeeping Task</button>
+                <a href="/admin/housekeeping" class="btn btn-dark">↩ Back to Housekeeping</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<%- include('../../partials/footer') %>

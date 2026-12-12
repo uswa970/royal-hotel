@@ -1,0 +1,42 @@
+
+{
+  "settings": {
+    "title": "Hotel Settings",
+    "subtitle": "Manage your hotel preferences",
+    "hotelInformation": "Hotel Information",
+    "hotelName": "Hotel Name",
+    "hotelEmail": "Hotel Email",
+    "hotelPhone": "Hotel Phone",
+    "hotelAddress": "Hotel Address",
+    "regionalSettings": "Regional Settings",
+    "currency": "Currency",
+    "language": "Website Language",
+    "timezone": "Time Zone",
+    "save": "Save Settings",
+    "success": "Settings saved successfully!",
+    "english": "English",
+    "urdu": "Urdu",
+    "arabic": "Arabic",
+    "selectCurrency": "Select Currency",
+    "selectLanguage": "Select Language",
+    "selectTimezone": "Select Time Zone"
+  },
+  "common": {
+    "dashboard": "Dashboard",
+    "rooms": "Rooms",
+    "bookings": "Bookings",
+    "customers": "Customers",
+    "employees": "Employees",
+    "departments": "Departments",
+    "attendance": "Attendance",
+    "food": "Food Court",
+    "facilities": "Facilities",
+    "events": "Events",
+    "payments": "Payments",
+    "expenses": "Expenses",
+    "reports": "Reports",
+    "profile": "Profile",
+    "settings": "Settings",
+    "logout": "Logout"
+  }
+}

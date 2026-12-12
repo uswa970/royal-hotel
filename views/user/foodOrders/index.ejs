@@ -1,0 +1,60 @@
+
+<%- include('../partials/navbar') %>
+<%
+const foods = Array.isArray(foodItems) ? foodItems : [];
+%>
+<style>
+:root{--black:#080808;--brown:#21130F;--brown2:#382218;--gold:#D6A84B;--light:#F4D58A;--text:#E8DED0;--muted:#B99C7C}
+*{box-sizing:border-box}body{background:var(--black);color:var(--text);font-family:Arial,sans-serif}
+.fo-page{max-width:1250px;margin:auto;padding:45px 22px;min-height:80vh}
+.fo-head{text-align:center;margin-bottom:35px}.fo-head h1{color:var(--gold);font-size:clamp(27px,4vw,42px);letter-spacing:2px}.fo-head p{color:var(--muted)}
+.fo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:23px}
+.fo-card{background:linear-gradient(145deg,#21130f,#100b08);border:1px solid #76562b;border-radius:17px;overflow:hidden;transition:.3s;box-shadow:0 12px 28px #0008}
+.fo-card:hover{transform:translateY(-7px);border-color:var(--gold);box-shadow:0 15px 35px #d6a84b25}
+.fo-card img{width:100%;height:190px;object-fit:cover;background:#21130f}
+.fo-info{padding:19px}.fo-info h3{color:var(--light);margin:0 0 9px}.fo-info p{color:var(--muted);font-size:14px;line-height:1.6;min-height:40px}
+.fo-price{color:var(--gold);font-weight:bold;font-size:19px;margin:12px 0}
+.fo-btn{display:inline-block;border:0;border-radius:8px;background:linear-gradient(120deg,var(--gold),var(--light));color:#160e08;padding:11px 17px;text-decoration:none;font-weight:bold;cursor:pointer}
+.fo-btn:hover{filter:brightness(1.12);transform:translateY(-2px)}
+.fo-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.fo-muted{color:var(--muted)}.fo-alert{padding:12px;margin:12px 0;border-radius:8px;background:#21130f;border:1px solid var(--gold);color:var(--light)}
+@media(max-width:600px){.fo-page{padding:28px 14px}.fo-card img{height:170px}}
+</style>
+<main class="fo-page">
+    <header class="fo-head">
+        <h1>Royal Food Ordering</h1>
+        <p>Discover delicious meals and order your favourites.</p>
+        <a class="fo-btn" href="/user/food-orders/cart">🛒 View Cart</a>
+        <a class="fo-btn" href="/user/food-orders/my-order">📋 My Orders</a>
+    </header>
+
+    <% if (success) { %><div class="fo-alert"><%= success %></div><% } %>
+    <% if (error) { %><div class="fo-alert"><%= error %></div><% } %>
+
+    <section class="fo-grid">
+        <% if (foods.length) { %>
+            <% foods.forEach(food => { %>
+                <article class="fo-card">
+                    <img src="<%= food.imageUrl || '/images/food-placeholder.jpg' %>" alt="<%= food.itemName %>" onerror="this.style.display='none'">
+                    <div class="fo-info">
+                        <h3><%= food.itemName %></h3>
+                        <p><%= food.description || 'Freshly prepared by Royal Hotel.' %></p>
+                        <p class="fo-muted"><%= food.category?.categoryName || 'Food' %></p>
+                        <div class="fo-price">Rs. <%= Number(food.price).toLocaleString() %></div>
+                        <div class="fo-actions">
+                            <form method="POST" action="/user/food-orders/add/<%= food._id %>">
+                                <input type="hidden" name="quantity" value="1">
+                                <button class="fo-btn" type="submit">🛒 Add to Cart</button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
+            <% }) %>
+        <% } else { %>
+            <p class="fo-muted">No food items are currently available.</p>
+        <% } %>
+    </section>
+</main>
+<script>
+setTimeout(()=>document.querySelectorAll('.fo-alert').forEach(a=>a.remove()),3000);
+</script>

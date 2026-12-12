@@ -1,0 +1,263 @@
+
+<%- include('../partials/navbar') %>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Room Service | Royal Hotel</title>
+
+<style>
+:root {
+    --black: #080808;
+    --brown: #21130F;
+    --brown-light: #382218;
+    --gold: #D6A84B;
+    --light-gold: #F4D58A;
+    --text: #F5EBDD;
+    --muted: #B99C7C;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    overflow-x: hidden;
+}
+
+body::-webkit-scrollbar { display: none; }
+
+.hero {
+    min-height: 85vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 90px 20px;
+    background:
+        linear-gradient(rgba(8,8,8,.78), rgba(8,8,8,.92)),
+        url('https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1800&q=85');
+    background-size: cover;
+    background-position: center;
+    position: relative;
+}
+
+.hero-content {
+    max-width: 850px;
+    animation: fadeUp 1s ease both;
+}
+
+.eyebrow {
+    color: var(--gold);
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 22px;
+}
+
+.hero h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(42px, 7vw, 76px);
+    line-height: 1.1;
+    margin-bottom: 24px;
+}
+
+.hero h1 span { color: var(--gold); }
+
+.hero p {
+    color: #e0d2c0;
+    font-size: 17px;
+    line-height: 1.9;
+    max-width: 680px;
+    margin: 0 auto 35px;
+}
+
+.gold-btn {
+    display: inline-block;
+    text-decoration: none;
+    background: linear-gradient(135deg, var(--light-gold), var(--gold));
+    color: #160e08;
+    padding: 15px 34px;
+    border-radius: 5px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    transition: .3s ease;
+    box-shadow: 0 8px 25px rgba(214,168,75,.18);
+}
+
+.gold-btn:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(214,168,75,.35);
+}
+
+.section {
+    padding: 85px 7%;
+    text-align: center;
+}
+
+.section-label {
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.section h2 {
+    font-family: Georgia, serif;
+    font-size: clamp(30px, 4vw, 43px);
+    margin: 15px 0;
+}
+
+.section-desc {
+    color: var(--muted);
+    line-height: 1.8;
+    max-width: 650px;
+    margin: 0 auto 45px;
+}
+
+.features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+    max-width: 1150px;
+    margin: auto;
+}
+
+.feature {
+    background: linear-gradient(145deg, var(--brown-light), var(--brown));
+    border: 1px solid rgba(214,168,75,.2);
+    border-radius: 12px;
+    padding: 38px 25px;
+    transition: .35s;
+}
+
+.feature:hover {
+    transform: translateY(-9px);
+    border-color: var(--gold);
+    box-shadow: 0 15px 35px rgba(0,0,0,.4);
+}
+
+.feature-icon {
+    font-size: 38px;
+    margin-bottom: 20px;
+}
+
+.feature h3 {
+    color: var(--light-gold);
+    margin-bottom: 12px;
+    font-size: 20px;
+}
+
+.feature p {
+    color: var(--muted);
+    line-height: 1.8;
+    font-size: 14px;
+}
+
+.cta {
+    margin: 0 7% 80px;
+    padding: 55px 25px;
+    border-radius: 14px;
+    text-align: center;
+    background: linear-gradient(120deg, #2c1b12, #100b08);
+    border: 1px solid rgba(214,168,75,.35);
+}
+
+.cta h2 {
+    font-family: Georgia, serif;
+    font-size: 34px;
+    margin-bottom: 15px;
+}
+
+.cta p {
+    color: var(--muted);
+    margin-bottom: 25px;
+    line-height: 1.7;
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media(max-width: 850px) {
+    .features { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media(max-width: 580px) {
+    .features { grid-template-columns: 1fr; }
+    .hero { min-height: 75vh; }
+    .hero p { font-size: 15px; }
+    .section { padding: 60px 5%; }
+    .cta { margin: 0 5% 55px; }
+}
+</style>
+</head>
+
+<body>
+
+<section class="hero">
+    <div class="hero-content">
+        <div class="eyebrow">Royal Hotel Experience</div>
+        <h1>Luxury Dining <span>In Your Room</span></h1>
+        <p>
+            Enjoy delicious meals and exceptional hospitality without
+            leaving the comfort of your room. Explore our menu and let
+            Royal Hotel bring your dining experience to you.
+        </p>
+        <a href="/user/room-service/menu" class="gold-btn">
+            Explore Our Menu →
+        </a>
+    </div>
+</section>
+
+<section class="section">
+    <div class="section-label">Our Services</div>
+    <h2>A Special Dining Experience</h2>
+    <p class="section-desc">
+        Every detail is designed to make your stay comfortable,
+        memorable and truly exceptional.
+    </p>
+
+    <div class="features">
+        <div class="feature">
+            <div class="feature-icon">🍽️</div>
+            <h3>Premium Cuisine</h3>
+            <p>Discover delicious meals prepared with care by our kitchen team.</p>
+        </div>
+
+        <div class="feature">
+            <div class="feature-icon">🛎️</div>
+            <h3>Room Delivery</h3>
+            <p>Enjoy convenient food service delivered directly to your room.</p>
+        </div>
+
+        <div class="feature">
+            <div class="feature-icon">✨</div>
+            <h3>Royal Hospitality</h3>
+            <p>Experience thoughtful service and comfort throughout your stay.</p>
+        </div>
+    </div>
+</section>
+
+<section class="cta">
+    <h2>Ready to Order?</h2>
+    <p>Choose your favourite dishes from our carefully prepared menu.</p>
+    <a href="/user/room-service/menu" class="gold-btn">
+        Order Food Now →
+    </a>
+</section>
+
+</body>
+</html>

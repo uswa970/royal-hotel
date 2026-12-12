@@ -1,0 +1,361 @@
+<%- include('../partials/navbar') %>
+
+<%
+    const item = food || foodItem || {};
+    const itemCategory = item.category || {};
+%>
+
+<style>
+:root {
+    --black:#080808;
+    --brown:#21130F;
+    --brown-light:#382218;
+    --gold:#D6A84B;
+    --light-gold:#F4D58A;
+    --text:#E8DED0;
+    --muted:#B99C7C;
+    --border:rgba(214,168,75,.24);
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--black)!important; color:var(--text); }
+
+.food-detail-page {
+    position:relative; min-height:100vh; overflow:hidden;
+    padding:112px 6% 75px;
+    background:
+        radial-gradient(ellipse at 10% 20%,rgba(92,49,22,.15),transparent 35%),
+        radial-gradient(ellipse at 95% 70%,rgba(214,168,75,.07),transparent 30%),
+        var(--black);
+    color:var(--text); font-family:'Poppins',Arial,sans-serif;
+}
+.food-detail-page > * { position:relative; z-index:1; }
+
+.detail-breadcrumb {
+    display:flex; align-items:center; flex-wrap:wrap; gap:10px;
+    margin-bottom:30px; color:var(--muted); font-size:12px;
+}
+.detail-breadcrumb a {
+    color:var(--gold); text-decoration:none; transition:color .3s ease;
+}
+.detail-breadcrumb a:hover { color:var(--light-gold); }
+
+.detail-container {
+    display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+    gap:38px; align-items:center; padding:27px;
+    border:1px solid var(--border); border-radius:23px;
+    background:
+        radial-gradient(circle at 10% 0%,rgba(214,168,75,.08),transparent 40%),
+        linear-gradient(145deg,#382218,#21130F 55%,#100B08);
+    box-shadow:0 22px 55px rgba(0,0,0,.55),inset 0 1px rgba(244,213,138,.06);
+    animation:detailReveal .85s ease both;
+}
+.detail-image-wrap {
+    position:relative; min-width:0; padding:10px;
+    border:1px solid rgba(214,168,75,.3); border-radius:19px;
+    background:linear-gradient(145deg,rgba(214,168,75,.12),rgba(8,8,8,.4));
+}
+.detail-image {
+    position:relative; height:460px; overflow:hidden;
+    border-radius:13px; background:var(--brown);
+}
+.detail-image::after {
+    content:""; position:absolute; inset:55% 0 0;
+    background:linear-gradient(transparent,rgba(8,8,8,.35)); pointer-events:none;
+}
+.detail-image img {
+    display:block; width:100%; height:100%; object-fit:cover;
+    transition:transform .8s cubic-bezier(.2,.7,.2,1);
+}
+.detail-image-wrap:hover .detail-image img { transform:scale(1.08); }
+
+.image-corner {
+    position:absolute; z-index:2; width:35px; height:35px;
+    border-color:var(--light-gold); border-style:solid; pointer-events:none;
+}
+.image-corner.top-left {
+    top:3px; left:3px; border-width:2px 0 0 2px; border-radius:8px 0 0;
+}
+.image-corner.bottom-right {
+    right:3px; bottom:3px; border-width:0 2px 2px 0; border-radius:0 0 8px;
+}
+
+.detail-content { min-width:0; padding:15px 10px; }
+.detail-kicker {
+    display:inline-flex; align-items:center; gap:9px; margin-bottom:18px;
+    color:var(--gold); font-size:10px; font-weight:700;
+    letter-spacing:3px; text-transform:uppercase;
+}
+.detail-kicker::before { content:""; width:27px; height:1px; background:var(--gold); }
+.detail-content h1 {
+    margin:0 0 17px; color:var(--light-gold); font-family:Georgia,serif;
+    font-size:clamp(30px,4vw,45px); font-weight:500; line-height:1.2;
+    text-shadow:0 0 25px rgba(214,168,75,.15);
+}
+.detail-description { margin:0; color:var(--muted); font-size:13px; line-height:1.95; }
+
+.detail-price {
+    position:relative; overflow:hidden; margin:25px 0; padding:20px 22px;
+    border:1px solid rgba(214,168,75,.3); border-radius:13px;
+    background:
+        radial-gradient(circle at right,rgba(214,168,75,.12),transparent 55%),
+        rgba(8,8,8,.55);
+}
+.detail-price::after {
+    content:""; position:absolute; top:0; left:0; width:3px; height:100%;
+    background:linear-gradient(var(--light-gold),var(--gold));
+}
+.detail-price span {
+    display:block; margin-bottom:7px; color:var(--muted);
+    font-size:10px; font-weight:600; letter-spacing:2px; text-transform:uppercase;
+}
+.detail-price strong {
+    color:var(--gold); font-size:31px; font-weight:800;
+    text-shadow:0 0 20px rgba(214,168,75,.12);
+}
+
+.detail-meta {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px;
+}
+.meta-box {
+    min-width:0; padding:16px; border:1px solid var(--border);
+    border-radius:12px;
+    background:linear-gradient(145deg,rgba(8,8,8,.5),rgba(33,19,15,.6));
+    transition:border-color .3s ease,transform .3s ease,box-shadow .3s ease;
+}
+.meta-box:hover {
+    transform:translateY(-4px); border-color:var(--gold);
+    box-shadow:0 8px 20px rgba(214,168,75,.08);
+}
+.meta-box span {
+    display:block; margin-bottom:9px; color:var(--muted);
+    font-size:10px; font-weight:600; letter-spacing:1px; text-transform:uppercase;
+}
+.meta-box span i { margin-right:5px; color:var(--gold); }
+.meta-box strong {
+    display:block; overflow-wrap:anywhere; color:var(--light-gold);
+    font-size:13px; font-weight:600;
+}
+.status-available { color:#A8D7A0!important; }
+.status-unavailable { color:#E5A094!important; }
+
+.detail-actions {
+    display:flex; flex-wrap:wrap; gap:12px; margin-top:25px;
+}
+.detail-btn {
+    position:relative; display:inline-flex; justify-content:center; align-items:center;
+    gap:9px; overflow:hidden; padding:13px 19px;
+    border:1px solid var(--gold); border-radius:9px;
+    background:rgba(214,168,75,.06); color:var(--light-gold);
+    font-size:12px; font-weight:700; text-decoration:none;
+    transition:all .3s ease;
+}
+.detail-btn.primary {
+    border-color:rgba(244,213,138,.7);
+    background:linear-gradient(120deg,#B9852E,#F4D58A 55%,#D6A84B);
+    color:#160E08;
+}
+.detail-btn:hover {
+    transform:translateY(-4px); box-shadow:0 9px 22px rgba(214,168,75,.2);
+}
+.detail-btn i { transition:transform .3s ease; }
+.detail-btn:hover i { transform:translateX(3px); }
+
+.detail-order-form { display:inline-flex; margin:0; }
+.detail-order-form button { font-family:inherit; cursor:pointer; }
+
+.detail-alert {
+    margin:0 0 20px; padding:14px 18px;
+    border:1px solid var(--border); border-left:3px solid var(--gold);
+    border-radius:9px;
+    background:linear-gradient(90deg,var(--brown-light),var(--brown));
+    color:var(--light-gold); font-size:13px;
+}
+
+.detail-not-found {
+    max-width:650px; margin:35px auto; padding:65px 25px; text-align:center;
+    border:1px dashed var(--border); border-radius:19px;
+    background:linear-gradient(145deg,var(--brown),#100B08);
+    animation:detailReveal .7s ease both;
+}
+.not-found-icon { margin-bottom:17px; font-size:48px; }
+.detail-not-found h2 {
+    margin:0 0 12px; color:var(--light-gold); font-family:Georgia,serif;
+    font-size:27px; font-weight:500;
+}
+.detail-not-found p { margin:0; color:var(--muted); font-size:13px; line-height:1.8; }
+
+@keyframes detailReveal {
+    from { opacity:0; transform:translateY(25px); }
+    to { opacity:1; transform:translateY(0); }
+}
+
+@media(max-width:950px) {
+    .food-detail-page { padding:100px 4% 55px; }
+    .detail-container { grid-template-columns:1fr; gap:25px; }
+    .detail-image { height:380px; }
+    .detail-content { padding:10px 5px; }
+}
+@media(max-width:600px) {
+    .food-detail-page { padding:90px 4% 40px; }
+    .detail-container { padding:13px; gap:20px; }
+    .detail-image { height:260px; }
+    .detail-content h1 { font-size:31px; }
+    .detail-meta { gap:9px; }
+    .meta-box { padding:12px; }
+    .detail-actions { flex-direction:column; }
+    .detail-btn { width:100%; }
+    .detail-order-form { width:100%; }
+    .detail-price strong { font-size:27px; }
+}
+.food-detail-page,.food-detail-page * { scrollbar-width:none; }
+.food-detail-page::-webkit-scrollbar,.food-detail-page *::-webkit-scrollbar { display:none; }
+@media(prefers-reduced-motion:reduce) {
+    .food-detail-page *, .food-detail-page *::before, .food-detail-page *::after {
+        animation:none!important; transition:none!important;
+    }
+}
+</style>
+
+<main class="food-detail-page">
+
+    <nav class="detail-breadcrumb">
+        <a href="/user">Home</a>
+        <span>›</span>
+        <a href="/user/food">Food Menu</a>
+        <span>›</span>
+        <span><%= item.itemName || 'Food Details' %></span>
+    </nav>
+
+    <% if (typeof success !== 'undefined' && success) { %>
+        <div class="detail-alert">
+            <i class="fas fa-check-circle"></i> <%= success %>
+        </div>
+    <% } %>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+        <div class="detail-alert">
+            <i class="fas fa-exclamation-circle"></i> <%= error %>
+        </div>
+    <% } %>
+
+    <% if (item && item._id) { %>
+
+        <section class="detail-container">
+
+            <div class="detail-image-wrap">
+                <span class="image-corner top-left"></span>
+                <span class="image-corner bottom-right"></span>
+
+                <div class="detail-image">
+                    <img
+                        src="<%= item.imageUrl || '/images/food-placeholder.jpg' %>"
+                        alt="<%= item.itemName || 'Food Item' %>">
+                </div>
+            </div>
+
+            <div class="detail-content">
+
+                <span class="detail-kicker">
+                    Royal Hotel Food Collection
+                </span>
+
+                <h1><%= item.itemName %></h1>
+
+                <p class="detail-description">
+                    <%= item.description ||
+                    'A delicious selection prepared with care by our professional chefs.' %>
+                </p>
+
+                <div class="detail-price">
+                    <span>Food Item Price</span>
+                    <strong>
+                        Rs. <%= Number(item.price || 0).toLocaleString('en-PK') %>
+                    </strong>
+                </div>
+
+                <div class="detail-meta">
+
+                    <div class="meta-box">
+                        <span><i class="fas fa-layer-group"></i> Category</span>
+                        <strong><%= itemCategory.categoryName || 'Food' %></strong>
+                    </div>
+
+                    <div class="meta-box">
+                        <span><i class="fas fa-clock"></i> Preparation Time</span>
+                        <strong><%= item.preparationTime ?? 15 %> Minutes</strong>
+                    </div>
+
+                    <div class="meta-box">
+                        <span><i class="fas fa-check-circle"></i> Availability</span>
+                        <strong class="<%= item.status === 'Available' ? 'status-available' : 'status-unavailable' %>">
+                            <%= item.status || 'Available' %>
+                        </strong>
+                    </div>
+
+                    <div class="meta-box">
+                        <span><i class="fas fa-utensils"></i> Dining</span>
+                        <strong>Royal Hotel Food Menu</strong>
+                    </div>
+
+                </div>
+
+                <div class="detail-actions">
+
+                    <a href="/user/food" class="detail-btn primary">
+                        <i class="fas fa-arrow-left"></i>
+                        Back to Food Menu
+                    </a>
+
+                    <% if (item.status === 'Available' || !item.status) { %>
+                        <form action="/user/food-orders/add/<%= item._id %>"
+                              method="POST" class="detail-order-form">
+                            <button type="submit" class="detail-btn primary">
+                                <i class="fas fa-shopping-cart"></i>
+                                Order Now
+                            </button>
+                        </form>
+                    <% } %>
+
+                    <% if (itemCategory._id) { %>
+                        <a href="/user/food/category/<%= itemCategory._id %>"
+                           class="detail-btn">
+                            <i class="fas fa-list"></i>
+                            More in Category
+                        </a>
+                    <% } %>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    <% } else { %>
+
+        <section class="detail-not-found">
+            <div class="not-found-icon">🍽️</div>
+            <h2>Food Item Not Found</h2>
+            <p>
+                This food item is unavailable or may have been removed.
+            </p>
+
+            <a href="/user/food" class="detail-btn primary" style="margin-top:23px">
+                <i class="fas fa-arrow-left"></i>
+                Return to Food Menu
+            </a>
+        </section>
+
+    <% } %>
+
+</main>
+
+<script>
+document.querySelectorAll('.detail-alert').forEach(alert => {
+    setTimeout(() => {
+        alert.style.transition = 'opacity .4s ease, transform .4s ease';
+        alert.style.opacity = '0';
+        alert.style.transform = 'translateY(-10px)';
+        setTimeout(() => alert.remove(), 400);
+    }, 3000);
+});
+</script>

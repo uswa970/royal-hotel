@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Royal Hotel - Welcome</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background:
+                linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.75)),
+                url("https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1920&q=90");
+
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .welcome-box {
+            width: 90%;
+            max-width: 700px;
+            padding: 60px 30px;
+            text-align: center;
+            background: rgba(8, 8, 8, 0.82);
+            border: 2px solid #D6A84B;
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(214,168,75,0.3);
+        }
+
+        .crown {
+            color: #D6A84B;
+            font-size: 55px;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            color: #D6A84B;
+            font-size: 48px;
+            letter-spacing: 5px;
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            color: #F4D58A;
+            font-size: 17px;
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+        }
+
+        .description {
+            color: white;
+            font-size: 16px;
+            line-height: 1.7;
+            margin-bottom: 35px;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-block;
+            width: 190px;
+            padding: 15px;
+            background: #D6A84B;
+            color: #080808;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: bold;
+            border: 2px solid #D6A84B;
+            border-radius: 6px;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            background: transparent;
+            color: #F4D58A;
+            transform: translateY(-4px);
+        }
+
+        footer {
+            color: #ccc;
+            font-size: 13px;
+            margin-top: 40px;
+        }
+
+        @media(max-width: 600px) {
+            h1 {
+                font-size: 34px;
+            }
+
+            .buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn {
+                width: 100%;
+                max-width: 250px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="welcome-box">
+
+        <div class="crown">♛</div>
+
+        <h1>ROYAL HOTEL</h1>
+
+        <p class="subtitle">LUXURY • COMFORT • ELEGANCE</p>
+
+        <p class="description">
+            Welcome to Royal Hotel.
+            Experience luxury, comfort and excellent hospitality.
+            Please select your portal to continue.
+        </p>
+
+        <div class="buttons">
+            <a href="/admin" class="btn">ADMIN SIDE</a>
+            <a href="/user" class="btn">USER SIDE</a>
+        </div>
+
+        <footer>
+            © 2026 Royal Hotel. All Rights Reserved.
+        </footer>
+
+    </div>
+
+</body>
+</html>

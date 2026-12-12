@@ -1,0 +1,110 @@
+<%- include('../partials/navbar') %>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080808;color:#eee0cf;font-family:Arial,sans-serif}
+.detail-wrap{min-height:90vh;padding:55px 15px;background:radial-gradient(circle at top,#382218,#080808 65%)}
+.detail-card{max-width:750px;margin:auto;padding:32px;background:#21130f;border:1px solid #d6a84b66;border-radius:18px;box-shadow:0 15px 45px #000}
+h1{text-align:center;color:#f4d58a;margin-top:0}
+.subtitle{text-align:center;color:#b99c7c}
+.booking-no{text-align:center;color:#f4d58a;font-size:21px;font-weight:bold;padding:17px;background:#100b08;border:1px dashed #d6a84b;border-radius:10px;margin:25px 0}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.item{padding:15px;background:#100b08;border:1px solid #d6a84b33;border-radius:9px;overflow-wrap:anywhere}
+.item small{display:block;color:#b99c7c;margin-bottom:8px}
+.item strong{color:#f4d58a}
+.status{color:#f4d58a}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}
+.btn{flex:1;text-align:center;padding:13px;border:0;border-radius:8px;text-decoration:none;font-weight:bold;background:linear-gradient(120deg,#a87825,#f4d58a);color:#160e08;cursor:pointer;transition:.3s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 8px 20px #d6a84b44}
+@media(max-width:600px){.detail-card{padding:22px 15px}.details{grid-template-columns:1fr}}
+@media print{body,.detail-wrap{background:white;color:black}.detail-wrap{padding:0}.detail-card{background:white;color:black;box-shadow:none;border:1px solid #aaa}.actions{display:none}.item,.booking-no{background:white;border-color:#aaa}.item strong,h1,.booking-no{color:black}.item small,.subtitle{color:#444}}
+</style>
+
+<main class="detail-wrap">
+    <section class="detail-card">
+        <h1>Booking Details</h1>
+        <p class="subtitle">Royal Hotel Reservation Information</p>
+
+        <div class="booking-no">
+            <%= booking.bookingId %>
+        </div>
+
+        <div class="details">
+            <div class="item">
+                <small>Guest Name</small>
+                <strong><%= booking.guestName %></strong>
+            </div>
+
+            <div class="item">
+                <small>Email Address</small>
+                <strong><%= booking.guestEmail %></strong>
+            </div>
+
+            <div class="item">
+                <small>Phone Number</small>
+                <strong><%= booking.guestPhone %></strong>
+            </div>
+
+            <div class="item">
+                <small>Room Number</small>
+                <strong><%= booking.roomNumber %></strong>
+            </div>
+
+            <div class="item">
+                <small>Room Type</small>
+                <strong><%= booking.roomType %></strong>
+            </div>
+
+            <div class="item">
+                <small>Check-in Date</small>
+                <strong><%= new Date(booking.checkIn).toLocaleDateString() %></strong>
+            </div>
+
+            <div class="item">
+                <small>Check-out Date</small>
+                <strong><%= new Date(booking.checkOut).toLocaleDateString() %></strong>
+            </div>
+
+            <div class="item">
+                <small>Adults</small>
+                <strong><%= booking.adults %></strong>
+            </div>
+
+            <div class="item">
+                <small>Children</small>
+                <strong><%= booking.children %></strong>
+            </div>
+
+            <div class="item">
+                <small>Total Amount</small>
+                <strong>Rs. <%= Number(booking.totalAmount).toLocaleString() %></strong>
+            </div>
+
+            <div class="item">
+                <small>Booking Status</small>
+                <strong class="status"><%= booking.bookingStatus %></strong>
+            </div>
+
+            <div class="item">
+                <small>Payment Status</small>
+                <strong><%= booking.paymentStatus %></strong>
+            </div>
+
+            <div class="item" style="grid-column:1/-1">
+                <small>Special Request</small>
+                <strong><%= booking.specialRequest || "No special request" %></strong>
+            </div>
+
+            <div class="item" style="grid-column:1/-1">
+                <small>Booking Created</small>
+                <strong><%= new Date(booking.createdAt).toLocaleString() %></strong>
+            </div>
+        </div>
+
+        <div class="actions">
+            <a href="/user/booking" class="btn">My Booking</a>
+            <a href="/user/rooms" class="btn">Back to Rooms</a>
+            <button class="btn" onclick="window.print()">Print Details</button>
+        </div>
+    </section>
+</main>

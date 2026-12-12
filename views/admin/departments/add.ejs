@@ -1,0 +1,342 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Department | Royal Hotel</title>
+</head>
+<body>
+
+<%- include('../../partials/sidebar') %>
+
+<style>
+    :root {
+        --dept-bg: #080808;
+        --dept-card: #21130F;
+        --dept-text: #F4EBDD;
+        --dept-heading: #F4D58A;
+        --dept-muted: #B7A797;
+        --dept-border: rgba(214,168,75,.25);
+        --dept-gold: #D6A84B;
+        --dept-input: #100B09;
+    }
+
+    * {
+        box-sizing: border-box;
+        scrollbar-width: none;
+    }
+
+    *::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+    }
+
+    html, body {
+        margin: 0;
+        min-height: 100%;
+        background: var(--dept-bg);
+        color: var(--dept-text);
+        font-family: Arial, sans-serif;
+    }
+
+    .department-form-page {
+        margin-left: 280px;
+        padding: 30px;
+        min-height: 100vh;
+        animation: addPageEnter .9s cubic-bezier(.2,.8,.2,1) both;
+    }
+
+    @keyframes addPageEnter {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-card {
+        max-width: 900px;
+        margin: 10px auto;
+        padding: 32px;
+        background: linear-gradient(145deg, #21130F, #120C09);
+        color: var(--dept-text);
+        border: 1px solid var(--dept-border);
+        border-radius: 16px;
+        box-shadow: 0 15px 45px rgba(0,0,0,.4);
+        animation: addCardEnter 1s .15s ease both;
+        transition: all .4s ease;
+    }
+
+    @keyframes addCardEnter {
+        from { opacity: 0; transform: translateY(35px) scale(.97); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .form-card:hover {
+        border-color: rgba(214,168,75,.55);
+        box-shadow: 0 18px 50px rgba(214,168,75,.08);
+    }
+
+    .form-card h2 {
+        color: var(--dept-heading);
+        font-size: 27px;
+        margin: 0 0 9px;
+    }
+
+    .form-card > p {
+        color: var(--dept-muted);
+        margin-bottom: 28px;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        animation: formFieldEnter .7s ease both;
+    }
+
+    .form-group:nth-child(1) { animation-delay: .15s; }
+    .form-group:nth-child(2) { animation-delay: .22s; }
+    .form-group:nth-child(3) { animation-delay: .29s; }
+    .form-group:nth-child(4) { animation-delay: .36s; }
+    .form-group:nth-child(5) { animation-delay: .43s; }
+
+    @keyframes formFieldEnter {
+        from { opacity: 0; transform: translateY(18px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-group.full {
+        grid-column: 1 / -1;
+    }
+
+    .form-group label {
+        font-weight: 600;
+        color: var(--dept-heading);
+        font-size: 14px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 13px 14px;
+        border: 1px solid var(--dept-border);
+        border-radius: 8px;
+        background: var(--dept-input);
+        color: var(--dept-text);
+        font: inherit;
+        outline: none;
+        transition: all .3s ease;
+    }
+
+    .form-group input:hover,
+    .form-group select:hover,
+    .form-group textarea:hover {
+        border-color: rgba(214,168,75,.6);
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        border-color: var(--dept-gold);
+        box-shadow: 0 0 0 4px rgba(214,168,75,.13);
+        transform: translateY(-2px);
+    }
+
+    .form-group input::placeholder,
+    .form-group textarea::placeholder {
+        color: var(--dept-muted);
+    }
+
+    .form-group select option {
+        background: var(--dept-card);
+        color: var(--dept-text);
+    }
+
+    .form-group textarea {
+        resize: vertical;
+        min-height: 120px;
+    }
+
+    .gold-btn {
+        display: inline-block;
+        padding: 12px 20px;
+        border: 1px solid var(--dept-gold);
+        border-radius: 7px;
+        background: var(--dept-gold);
+        color: #080808;
+        font-weight: bold;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all .3s ease;
+    }
+
+    .gold-btn:hover {
+        background: var(--dept-heading);
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(214,168,75,.25);
+    }
+
+    .gold-btn:active {
+        transform: scale(.96);
+    }
+
+    .error-message {
+        padding: 13px;
+        margin-bottom: 22px;
+        border: 1px solid #dc3545;
+        border-radius: 8px;
+        background: rgba(220,53,69,.12);
+        color: #ff858e;
+        animation: errorShake .5s ease both;
+    }
+
+    @keyframes errorShake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        75% { transform: translateX(5px); }
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 28px;
+    }
+
+    @media(max-width: 750px) {
+        .department-form-page {
+            margin-left: 0;
+            padding: 20px;
+        }
+    }
+
+    @media(max-width: 600px) {
+        .department-form-page {
+            padding: 14px;
+        }
+
+        .form-card {
+            padding: 22px 17px;
+        }
+
+        .form-card h2 {
+            font-size: 23px;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+            gap: 18px;
+        }
+
+        .form-group.full {
+            grid-column: auto;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .form-actions > * {
+            width: 100%;
+            text-align: center;
+        }
+    }
+
+    @media(prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: .01ms !important;
+            transition-duration: .01ms !important;
+        }
+    }
+</style>
+
+<div class="department-form-page">
+    <div class="form-card">
+
+        <h2>Add New Department</h2>
+        <p>Create a new hotel department</p>
+
+        <% if (error) { %>
+            <div class="error-message"><%= error %></div>
+        <% } %>
+
+        <form action="/admin/departments/add" method="POST">
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Department Name *</label>
+                    <input
+                        type="text"
+                        name="departmentName"
+                        placeholder="e.g. Housekeeping"
+                        value="<%= department.departmentName || '' %>"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>Department Code *</label>
+                    <input
+                        type="text"
+                        name="departmentCode"
+                        placeholder="e.g. HK001"
+                        value="<%= department.departmentCode || '' %>"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>Department Manager</label>
+                    <input
+                        type="text"
+                        name="managerName"
+                        placeholder="Enter manager name"
+                        value="<%= department.managerName || '' %>"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>Status</label>
+                    <select name="status">
+                        <option value="Active"
+                            <%= department.status === 'Active' || !department.status ? 'selected' : '' %>>
+                            Active
+                        </option>
+
+                        <option value="Inactive"
+                            <%= department.status === 'Inactive' ? 'selected' : '' %>>
+                            Inactive
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group full">
+                    <label>Description</label>
+                    <textarea
+                        name="description"
+                        rows="4"
+                        placeholder="Enter department description"
+                    ><%= department.description || '' %></textarea>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="gold-btn">Save Department</button>
+                <a href="/admin/departments" class="gold-btn">Cancel</a>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<%- include('../../partials/footer') %>
+</body>
+</html>

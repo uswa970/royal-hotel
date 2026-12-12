@@ -1,0 +1,418 @@
+
+
+<%- include('../../partials/sidebar') %>
+
+<style>
+
+    html,
+body {
+    min-height: 100% !important;
+    background: #080808 !important;
+    color: #F4EBDD !important;
+}
+
+body {
+    margin: 0;
+}
+
+.facility-page {
+    background: #080808 !important;
+    min-height: 100vh;
+}
+
+/* Page ke bilkul neeche white space nahi aayegi */
+body::after {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 1px;
+    background: #080808;
+}
+
+/* Footer bhi dark rahega */
+.main-footer {
+    background: #100b08 !important;
+    color: #F4EBDD !important;
+    border-top: 1px solid rgba(214,168,75,.25) !important;
+}
+
+.main-footer h3,
+.main-footer p {
+    color: #F4EBDD !important;
+}
+
+.main-footer h3 span,
+.main-footer .copyright {
+    color: #D6A84B !important;
+}
+
+/* Scrollbars hidden */
+html,
+body,
+* {
+    scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+    display: none;
+}
+
+
+    :root {
+        --gold: #D6A84B;
+        --light-gold: #F4D58A;
+        --facility-bg: #080808;
+        --facility-card: #1b120d;
+        --facility-text: #F4EBDD;
+        --facility-muted: #BBAA98;
+        --facility-border: rgba(214,168,75,.22);
+        --facility-input: #100b08;
+    }
+
+    .facility-page,
+    .facility-page * {
+        box-sizing: border-box;
+        scrollbar-width: none;
+    }
+
+    .facility-page *::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+    }
+
+    .facility-page {
+        margin-left: 280px;
+        padding: 32px;
+        min-height: 100vh;
+        background: var(--facility-bg);
+        color: var(--facility-text);
+        animation: facilityPageEnter .8s ease both;
+    }
+
+    @keyframes facilityPageEnter {
+        from { opacity: 0; transform: translateY(22px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .heading {
+        margin-bottom: 25px;
+    }
+
+    .heading h1 {
+        color: var(--gold);
+        font-size: 27px;
+        margin: 0 0 7px;
+    }
+
+    .heading p {
+        color: var(--facility-muted);
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .form-card {
+        max-width: 950px;
+        background: linear-gradient(145deg, #21150e, #120d09);
+        border: 1px solid var(--facility-border);
+        border-radius: 13px;
+        padding: 30px;
+        box-shadow: 0 12px 35px rgba(0,0,0,.35);
+        animation: facilityCardEnter .9s ease both;
+    }
+
+    @keyframes facilityCardEnter {
+        from { opacity: 0; transform: translateY(25px) scale(.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        min-width: 0;
+        animation: fieldEnter .7s ease both;
+    }
+
+    @keyframes fieldEnter {
+        from { opacity: 0; transform: translateY(15px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-group.full {
+        grid-column: 1 / -1;
+    }
+
+    .form-group label {
+        color: #e9d5b5;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 12px 13px;
+        border: 1px solid var(--facility-border);
+        border-radius: 7px;
+        background: var(--facility-input);
+        color: var(--facility-text);
+        outline: none;
+        font-size: 12px;
+        font-family: inherit;
+        transition: all .3s ease;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 3px rgba(214,168,75,.12);
+        transform: translateY(-2px);
+    }
+
+    .form-group input::placeholder,
+    .form-group textarea::placeholder {
+        color: #8e7b6a;
+    }
+
+    .form-group textarea {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    .form-group option {
+        background: #1b120d;
+        color: #fff;
+    }
+
+    .form-group input[type="time"] {
+        color-scheme: dark;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 25px;
+    }
+
+    .btn {
+        padding: 12px 22px;
+        border-radius: 7px;
+        border: 1px solid transparent;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all .3s ease;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .save-btn {
+        background: linear-gradient(135deg, #D6A84B, #F4D58A);
+        color: #080808;
+    }
+
+    .cancel-btn {
+        background: #2a1a11;
+        color: #fff;
+        border-color: var(--facility-border);
+    }
+
+    .btn:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(214,168,75,.2);
+    }
+
+    .save-btn:hover {
+        box-shadow: 0 8px 22px rgba(214,168,75,.35);
+    }
+
+    .cancel-btn:hover {
+        background: #49301f;
+        border-color: var(--gold);
+    }
+
+    @media(max-width: 900px) {
+        .facility-page {
+            margin-left: 0;
+            padding: 22px;
+        }
+    }
+
+    @media(max-width: 750px) {
+        .facility-page {
+            padding: 20px 13px;
+        }
+
+        .form-card {
+            padding: 18px;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .form-group.full {
+            grid-column: auto;
+        }
+    }
+
+    @media(max-width: 450px) {
+        .heading h1 {
+            font-size: 23px;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .form-actions .btn {
+            width: 100%;
+        }
+    }
+
+    @media(prefers-reduced-motion: reduce) {
+        .facility-page,
+        .form-card,
+        .form-group {
+            animation: none;
+        }
+
+        .facility-page * {
+            transition-duration: .01ms !important;
+        }
+    }
+</style>
+
+<main class="facility-page">
+
+    <div class="heading">
+        <h1>Edit Facility</h1>
+        <p>Update Royal Hotel facility information.</p>
+    </div>
+
+    <section class="form-card">
+
+        <form
+            action="/admin/facilities/edit/<%= facility._id %>"
+            method="POST">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Facility Name</label>
+                    <input
+                        type="text"
+                        name="facilityName"
+                        value="<%= facility.facilityName %>"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label>Facility Type</label>
+
+                    <select name="facilityType" required>
+                        <option value="Swimming Pool" <%= facility.facilityType === 'Swimming Pool' ? 'selected' : '' %>>Swimming Pool</option>
+                        <option value="Fitness Gym" <%= facility.facilityType === 'Fitness Gym' ? 'selected' : '' %>>Fitness Gym</option>
+                        <option value="Free Wi-Fi" <%= facility.facilityType === 'Free Wi-Fi' ? 'selected' : '' %>>Free Wi-Fi</option>
+                        <option value="Parking" <%= facility.facilityType === 'Parking' ? 'selected' : '' %>>Parking</option>
+                        <option value="Room Service" <%= facility.facilityType === 'Room Service' ? 'selected' : '' %>>Room Service</option>
+                        <option value="Event Hall" <%= facility.facilityType === 'Event Hall' ? 'selected' : '' %>>Event Hall</option>
+                        <option value="Spa" <%= facility.facilityType === 'Spa' ? 'selected' : '' %>>Spa</option>
+                        <option value="Other" <%= facility.facilityType === 'Other' ? 'selected' : '' %>>Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group full">
+                    <label>Description</label>
+                    <textarea name="description" required><%= facility.description %></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Location</label>
+                    <input
+                        type="text"
+                        name="location"
+                        value="<%= facility.location %>"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label>Capacity</label>
+                    <input
+                        type="number"
+                        name="capacity"
+                        min="0"
+                        value="<%= facility.capacity || 0 %>">
+                </div>
+
+                <div class="form-group">
+                    <label>Opening Time</label>
+                    <input
+                        type="time"
+                        name="openingTime"
+                        value="<%= facility.openingTime || '' %>">
+                </div>
+
+                <div class="form-group">
+                    <label>Closing Time</label>
+                    <input
+                        type="time"
+                        name="closingTime"
+                        value="<%= facility.closingTime || '' %>">
+                </div>
+
+                <div class="form-group">
+                    <label>Charges (PKR)</label>
+                    <input
+                        type="number"
+                        name="charges"
+                        min="0"
+                        value="<%= facility.charges || 0 %>">
+                </div>
+
+                <div class="form-group">
+                    <label>Status</label>
+
+                    <select name="status">
+                        <option value="Available" <%= facility.status === 'Available' ? 'selected' : '' %>>Available</option>
+                        <option value="Unavailable" <%= facility.status === 'Unavailable' ? 'selected' : '' %>>Unavailable</option>
+                        <option value="Maintenance" <%= facility.status === 'Maintenance' ? 'selected' : '' %>>Maintenance</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+
+                <button type="submit" class="btn save-btn">
+                    Update Facility
+                </button>
+
+                <a href="/admin/facilities" class="btn cancel-btn">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+<%- include('../../partials/footer') %>

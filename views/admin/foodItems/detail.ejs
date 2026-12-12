@@ -1,0 +1,372 @@
+
+<%- include('../../partials/sidebar') %>
+
+<style>
+:root {
+    --black:#080808;
+    --brown:#21130F;
+    --brown-light:#382218;
+    --gold:#D6A84B;
+    --light-gold:#F4D58A;
+    --text:#E8DED0;
+    --muted:#B99C7C;
+    --border:rgba(214,168,75,.3);
+}
+
+html, body {
+    min-height:100%;
+    background:#080808 !important;
+    color:var(--text);
+}
+
+body {
+    margin:0;
+    overflow-x:hidden;
+}
+
+.food-page {
+    margin-left:280px;
+    min-height:100vh;
+    padding:35px;
+    background:#080808;
+    color:var(--text);
+    animation:pageEnter .8s ease both;
+}
+
+@keyframes pageEnter {
+    from {opacity:0;transform:translateY(25px)}
+    to {opacity:1;transform:translateY(0)}
+}
+
+.food-title-row {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
+    margin-bottom:25px;
+    animation:slideDown .7s ease both;
+}
+
+@keyframes slideDown {
+    from {opacity:0;transform:translateY(-18px)}
+    to {opacity:1;transform:translateY(0)}
+}
+
+.food-heading {
+    color:var(--light-gold);
+    font-size:30px;
+    margin:0 0 8px;
+}
+
+.food-subtitle {
+    color:var(--muted);
+    margin:0;
+}
+
+.food-title-emoji {
+    font-size:42px;
+    display:inline-block;
+    animation:foodFloat 3s ease-in-out infinite;
+}
+
+@keyframes foodFloat {
+    0%,100% {transform:translateY(0) rotate(-5deg)}
+    50% {transform:translateY(-10px) rotate(5deg)}
+}
+
+.detail-card {
+    max-width:950px;
+    background:var(--brown);
+    border:1px solid var(--border);
+    border-radius:16px;
+    overflow:hidden;
+    box-shadow:0 15px 35px rgba(0,0,0,.4);
+    animation:cardEnter .8s ease .15s both;
+    transition:.35s;
+}
+
+.detail-card:hover {
+    border-color:var(--gold);
+    box-shadow:0 18px 40px rgba(214,168,75,.12);
+}
+
+@keyframes cardEnter {
+    from {opacity:0;transform:translateY(25px) scale(.98)}
+    to {opacity:1;transform:translateY(0) scale(1)}
+}
+
+.detail-top {
+    padding:25px;
+    background:var(--brown-light);
+    border-bottom:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:15px;
+    flex-wrap:wrap;
+}
+
+.detail-top h2 {
+    margin:0;
+    color:var(--light-gold);
+    font-size:22px;
+    overflow-wrap:anywhere;
+}
+
+.detail-top-emoji {
+    font-size:32px;
+    animation:foodFloat 3s ease-in-out infinite;
+}
+
+.detail-body {
+    padding:26px;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:18px;
+}
+
+.detail-item {
+    padding:17px;
+    background:var(--black);
+    border:1px solid var(--border);
+    border-radius:10px;
+    overflow-wrap:anywhere;
+    transition:.3s ease;
+    animation:itemEnter .6s ease both;
+}
+
+.detail-item:nth-child(2){animation-delay:.08s}
+.detail-item:nth-child(3){animation-delay:.16s}
+.detail-item:nth-child(4){animation-delay:.24s}
+.detail-item:nth-child(5){animation-delay:.32s}
+.detail-item:nth-child(6){animation-delay:.4s}
+
+@keyframes itemEnter {
+    from {opacity:0;transform:translateY(15px)}
+    to {opacity:1;transform:translateY(0)}
+}
+
+.detail-item:hover {
+    transform:translateY(-4px);
+    border-color:var(--gold);
+    box-shadow:0 7px 18px rgba(214,168,75,.1);
+}
+
+.detail-item.full {
+    grid-column:1/-1;
+}
+
+.detail-label {
+    display:block;
+    color:var(--gold);
+    font-size:12px;
+    font-weight:bold;
+    text-transform:uppercase;
+    margin-bottom:9px;
+}
+
+.detail-value {
+    color:var(--text);
+    font-size:15px;
+    line-height:1.7;
+    white-space:pre-wrap;
+}
+
+.food-image {
+    display:block;
+    max-width:100%;
+    width:300px;
+    max-height:220px;
+    object-fit:cover;
+    border-radius:10px;
+    border:1px solid var(--border);
+    transition:.4s ease;
+}
+
+.food-image:hover {
+    transform:scale(1.04);
+    box-shadow:0 10px 25px rgba(214,168,75,.2);
+}
+
+.status {
+    display:inline-block;
+    padding:6px 12px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:bold;
+}
+
+.status.available {
+    background:rgba(40,150,80,.18);
+    color:#77D69A;
+}
+
+.status.unavailable {
+    background:rgba(200,60,60,.18);
+    color:#FF9292;
+}
+
+.food-actions {
+    padding:0 26px 26px;
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+.food-btn {
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    text-decoration:none;
+    border:1px solid var(--gold);
+    border-radius:8px;
+    padding:11px 20px;
+    font-weight:bold;
+    transition:.3s ease;
+}
+
+.food-btn.primary {
+    background:var(--gold);
+    color:var(--black);
+}
+
+.food-btn.secondary {
+    background:transparent;
+    color:var(--light-gold);
+}
+
+.food-btn:hover {
+    transform:translateY(-4px);
+    box-shadow:0 8px 20px rgba(214,168,75,.2);
+}
+
+@media(max-width:900px) {
+    .food-page {
+        margin-left:250px;
+        padding:25px;
+    }
+}
+
+@media(max-width:650px) {
+    .food-page {
+        margin-left:0;
+        padding:80px 16px 25px;
+    }
+
+    .detail-body {
+        grid-template-columns:1fr;
+        padding:16px;
+    }
+
+    .detail-item.full {
+        grid-column:auto;
+    }
+
+    .food-heading {
+        font-size:24px;
+    }
+
+    .food-actions {
+        padding:0 16px 20px;
+    }
+
+    .detail-top {
+        padding:18px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    .food-page,
+    .food-title-row,
+    .food-title-emoji,
+    .detail-card,
+    .detail-item,
+    .detail-top-emoji {
+        animation:none!important;
+    }
+
+    * {
+        transition:none!important;
+    }
+}
+</style>
+
+<main class="food-page">
+
+    <div class="food-title-row">
+        <div>
+            <h1 class="food-heading">🍽 Food Item Details</h1>
+            <p class="food-subtitle">Complete information about this Royal Hotel menu item.</p>
+        </div>
+        <span class="food-title-emoji">🍔</span>
+    </div>
+
+    <section class="detail-card">
+
+        <div class="detail-top">
+            <h2><%= item.itemName || 'Food Item' %></h2>
+            <span class="detail-top-emoji">👨‍🍳</span>
+        </div>
+
+        <div class="detail-body">
+
+            <div class="detail-item">
+                <span class="detail-label">🍔 Food Item Name</span>
+                <span class="detail-value"><%= item.itemName || '—' %></span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">📂 Category</span>
+                <span class="detail-value">
+                    <%= item.category && item.category.categoryName ? item.category.categoryName : 'No Category' %>
+                </span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">💰 Price</span>
+                <span class="detail-value">Rs. <%= Number.isFinite(Number(item.price)) ? Number(item.price).toFixed(2) : '0.00' %></span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">⏱️ Preparation Time</span>
+                <span class="detail-value"><%= item.preparationTime ?? 15 %> minutes</span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">📌 Status</span>
+                <span class="status <%= item.status === 'Available' ? 'available' : 'unavailable' %>">
+                    <%= item.status || 'Unavailable' %>
+                </span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">📅 Created At</span>
+                <span class="detail-value">
+                    <%= item.createdAt ? new Date(item.createdAt).toLocaleDateString() : '—' %>
+                </span>
+            </div>
+
+            <div class="detail-item full">
+                <span class="detail-label">📝 Description</span>
+                <span class="detail-value"><%= item.description || 'No description added.' %></span>
+            </div>
+
+            <% if (item.imageUrl) { %>
+                <div class="detail-item full">
+                    <span class="detail-label">🖼️ Food Image</span>
+                    <img class="food-image" src="<%= item.imageUrl %>" alt="<%= item.itemName || 'Food Item' %>">
+                </div>
+            <% } %>
+
+        </div>
+
+        <div class="food-actions">
+            <a href="/admin/food-items/<%= item._id %>/edit" class="food-btn primary">✏️ Edit Item</a>
+            <a href="/admin/food-items" class="food-btn secondary">↩ Back to Food Items</a>
+        </div>
+
+    </section>
+</main>
+
+<%- include('../../partials/footer') %>

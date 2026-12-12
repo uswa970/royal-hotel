@@ -1,0 +1,368 @@
+
+<%- include('../partials/sidebar') %>
+
+<!DOCTYPE html>
+<html lang="<%= currentLanguage %>" dir="<%= langDir %>">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title><%= t('settings.title') %> | Royal Hotel</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #080808;
+            color: #E8DED0;
+        }
+
+        .settings-page {
+            margin-left: 280px;
+            min-height: 100vh;
+            padding: 30px;
+            animation: pageEnter .8s ease;
+        }
+
+        .settings-heading {
+            margin-bottom: 25px;
+            animation: slideDown .7s ease;
+        }
+
+        .settings-heading h1 {
+            color: #D6A84B;
+            font-size: 25px;
+            margin: 0 0 8px;
+        }
+
+        .settings-heading p {
+            color: #B99C7C;
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .settings-card {
+            max-width: 950px;
+            padding: 25px;
+            background: #21130F;
+            border: 1px solid #5B4028;
+            border-radius: 13px;
+            box-shadow: 0 12px 35px rgba(0,0,0,.35);
+            animation: cardEnter .8s ease;
+        }
+
+        .section-title {
+            color: #F4D58A;
+            font-size: 17px;
+            margin: 5px 0 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #5B4028;
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            color: #E8DED0;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            color: #F4D58A;
+            background: #080808;
+            border: 1px solid #5B4028;
+            border-radius: 7px;
+            outline: none;
+            font-size: 13px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #D6A84B;
+            box-shadow: 0 0 0 3px rgba(214,168,75,.12);
+        }
+
+        .form-group textarea {
+            min-height: 85px;
+            resize: vertical;
+        }
+
+        .save-btn {
+            margin-top: 24px;
+            padding: 12px 25px;
+            background: #D6A84B;
+            color: #080808;
+            border: none;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .3s ease;
+        }
+
+        .save-btn:hover {
+            background: #F4D58A;
+            transform: translateY(-3px);
+            box-shadow: 0 7px 18px rgba(214,168,75,.2);
+        }
+
+        .success-message {
+            padding: 12px 15px;
+            margin-bottom: 20px;
+            color: #F4D58A;
+            background: #18351F;
+            border: 1px solid #397344;
+            border-radius: 7px;
+            font-size: 13px;
+        }
+
+        @keyframes pageEnter {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes cardEnter {
+            from { opacity: 0; transform: translateY(25px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        html[dir="rtl"] .settings-page {
+            direction: rtl;
+        }
+
+        @media (max-width: 1024px) {
+            .settings-page {
+                margin-left: 250px;
+                padding: 22px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .settings-page {
+                margin-left: 0;
+                padding: 75px 15px 20px;
+            }
+
+            .settings-card {
+                padding: 18px;
+            }
+
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full {
+                grid-column: auto;
+            }
+
+            .settings-heading h1 {
+                font-size: 21px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .settings-page {
+                padding-left: 10px;
+                padding-right: 10px;
+            }
+
+            .settings-card {
+                padding: 14px;
+            }
+
+            .save-btn {
+                width: 100%;
+            }
+        }
+
+        /* Hide scrollbar but keep scrolling enabled */
+        * {
+            scrollbar-width: none;
+        }
+
+        *::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="settings-page">
+
+    <div class="settings-heading">
+        <h1><%= t('settings.title') %></h1>
+        <p><%= t('settings.subtitle') %></p>
+    </div>
+
+    <% if (success) { %>
+        <div class="success-message">
+            <%= t('settings.success') %>
+        </div>
+    <% } %>
+
+    <form action="/admin/settings" method="POST" class="settings-card">
+
+        <h2 class="section-title">
+            <%= t('settings.hotelInformation') %>
+        </h2>
+
+        <div class="settings-grid">
+
+            <div class="form-group">
+                <label><%= t('settings.hotelName') %></label>
+                <input
+                    type="text"
+                    name="hotelName"
+                    value="<%= settings.hotelName %>"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label><%= t('settings.hotelEmail') %></label>
+                <input
+                    type="email"
+                    name="hotelEmail"
+                    value="<%= settings.hotelEmail %>"
+                >
+            </div>
+
+            <div class="form-group">
+                <label><%= t('settings.hotelPhone') %></label>
+                <input
+                    type="text"
+                    name="hotelPhone"
+                    value="<%= settings.hotelPhone %>"
+                >
+            </div>
+
+            <div class="form-group full">
+                <label><%= t('settings.hotelAddress') %></label>
+                <textarea name="hotelAddress"><%= settings.hotelAddress %></textarea>
+            </div>
+
+        </div>
+
+        <h2 class="section-title" style="margin-top:30px;">
+            <%= t('settings.regionalSettings') %>
+        </h2>
+
+        <div class="settings-grid">
+
+            <div class="form-group">
+                <label><%= t('settings.currency') %></label>
+                <select name="currency">
+                    <option value="PKR" <%= settings.currency === 'PKR' ? 'selected' : '' %>>
+                        PKR - Pakistani Rupee
+                    </option>
+                    <option value="USD" <%= settings.currency === 'USD' ? 'selected' : '' %>>
+                        USD - US Dollar
+                    </option>
+                    <option value="EUR" <%= settings.currency === 'EUR' ? 'selected' : '' %>>
+                        EUR - Euro
+                    </option>
+                    <option value="SAR" <%= settings.currency === 'SAR' ? 'selected' : '' %>>
+                        SAR - Saudi Riyal
+                    </option>
+                    <option value="AED" <%= settings.currency === 'AED' ? 'selected' : '' %>>
+                        AED - UAE Dirham
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label><%= t('settings.language') %></label>
+                <select name="language" required>
+                    <option value="en" <%= settings.language === 'en' ? 'selected' : '' %>>
+                        English
+                    </option>
+                    <option value="ur" <%= settings.language === 'ur' ? 'selected' : '' %>>
+                        اردو
+                    </option>
+                    <option value="ar" <%= settings.language === 'ar' ? 'selected' : '' %>>
+                        العربية
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-group full">
+                <label><%= t('settings.timezone') %></label>
+                <select name="timezone">
+                    <option value="Asia/Karachi" <%= settings.timezone === 'Asia/Karachi' ? 'selected' : '' %>>
+                        Pakistan - Asia/Karachi
+                    </option>
+                    <option value="Asia/Dubai" <%= settings.timezone === 'Asia/Dubai' ? 'selected' : '' %>>
+                        UAE - Asia/Dubai
+                    </option>
+                    <option value="Asia/Riyadh" <%= settings.timezone === 'Asia/Riyadh' ? 'selected' : '' %>>
+                        Saudi Arabia - Asia/Riyadh
+                    </option>
+                    <option value="Europe/London" <%= settings.timezone === 'Europe/London' ? 'selected' : '' %>>
+                        London - Europe/London
+                    </option>
+                    <option value="America/New_York" <%= settings.timezone === 'America/New_York' ? 'selected' : '' %>>
+                        New York - America/New_York
+                    </option>
+                </select>
+            </div>
+
+        </div>
+
+        <button type="submit" class="save-btn">
+            <%= t('settings.save') %>
+        </button>
+
+    </form>
+
+</main>
+<script>
+    // Success notification automatically hide after 3 seconds
+    document.addEventListener("DOMContentLoaded", function () {
+        const notification = document.querySelector(".success-message");
+
+        if (notification) {
+            setTimeout(() => {
+                notification.style.transition = "opacity 0.5s ease, transform 0.5s ease";
+                notification.style.opacity = "0";
+                notification.style.transform = "translateY(-10px)";
+
+                setTimeout(() => {
+                    notification.remove();
+                }, 500);
+
+            }, 3000);
+        }
+    });
+</script>
+
+</body>
+</html>

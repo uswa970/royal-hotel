@@ -1,0 +1,270 @@
+
+<%- include('../../partials/sidebar') %>
+
+<style>
+:root{
+    --bg:#080808;--card:#1b120d;--text:#fff;--muted:#b9a99b;
+    --brown:#100b08;--gold:#d6a84b;--light-gold:#f4d58a;
+    --border:rgba(214,168,75,.25);--table-head:#100b08;
+    --input-bg:#100b08;--shadow:0 8px 25px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;scrollbar-width:none!important;-ms-overflow-style:none!important}
+*::-webkit-scrollbar{display:none!important;width:0;height:0}
+html,body{margin:0;min-height:100%;background:var(--bg)!important;color:var(--text)!important;font-family:"Segoe UI",Arial,sans-serif}
+.expense-content{width:calc(100% - 280px);margin-left:280px;padding:30px;min-height:100vh;background:radial-gradient(ellipse at top right,rgba(214,168,75,.07),transparent 38%),var(--bg);animation:pageReveal .8s ease both}
+@keyframes pageReveal{from{opacity:0;transform:translateY(25px) scale(.99);filter:blur(4px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+.page-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;margin-bottom:27px;animation:headingReveal .7s ease both}
+@keyframes headingReveal{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
+.page-heading h1{position:relative;display:inline-block;margin:0 0 12px;font-size:28px;font-weight:750;letter-spacing:.3px;background:linear-gradient(90deg,var(--gold),var(--light-gold),#fff,var(--gold));background-size:220%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:goldShimmer 5s linear infinite}
+@keyframes goldShimmer{to{background-position:220% center}}
+.page-heading h1:after{content:"";position:absolute;left:0;bottom:-7px;width:65%;height:2px;background:linear-gradient(90deg,var(--gold),transparent);animation:underlineReveal 1s ease both}
+@keyframes underlineReveal{from{width:0}to{width:65%}}
+.page-heading p{color:var(--muted);font-size:13px;margin:0}
+.add-btn{display:inline-block;text-decoration:none;text-align:center;background:linear-gradient(135deg,var(--gold),var(--light-gold));color:#100b08!important;padding:11px 18px;border:1px solid var(--gold);border-radius:7px;font-weight:750;font-size:12px;transition:.3s;box-shadow:0 5px 15px rgba(214,168,75,.13)}
+.add-btn:hover{transform:translateY(-4px);box-shadow:0 9px 24px rgba(214,168,75,.28);filter:brightness(1.06)}
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:25px}
+.stat-card{position:relative;isolation:isolate;overflow:hidden;padding:21px;border-radius:12px;background:linear-gradient(145deg,#1b120d,#100b08);border:1px solid var(--border);box-shadow:var(--shadow);transition:.35s;animation:cardReveal .7s ease both}
+.stat-card:nth-child(2){animation-delay:.1s}.stat-card:nth-child(3){animation-delay:.2s}.stat-card:nth-child(4){animation-delay:.3s}
+@keyframes cardReveal{from{opacity:0;transform:translateY(25px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.stat-card:before{content:"";position:absolute;z-index:-1;width:125px;height:125px;right:-55px;top:-60px;border-radius:50%;background:radial-gradient(circle,rgba(214,168,75,.16),transparent 70%);transition:.5s}
+.stat-card:after{content:"";position:absolute;z-index:-1;top:-100%;left:-70%;width:50%;height:300%;transform:rotate(25deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.045),transparent);transition:left .7s}
+.stat-card:hover{transform:translateY(-7px) scale(1.015);border-color:var(--gold);box-shadow:0 13px 30px rgba(214,168,75,.14)}
+.stat-card:hover:before{transform:scale(1.7)}.stat-card:hover:after{left:130%}
+.stat-icon{display:block;font-size:25px;margin-bottom:12px;transition:.4s}
+.stat-card:hover .stat-icon{transform:scale(1.2) rotate(8deg)}
+.stat-card p{color:var(--muted);margin:0 0 11px;font-size:12px}
+.stat-card h2{color:var(--light-gold);font-size:24px;margin:0;font-weight:750;overflow-wrap:anywhere}
+.expense-card{background:linear-gradient(145deg,#1b120d,#100b08);border:1px solid var(--border);border-radius:13px;padding:22px;box-shadow:var(--shadow);animation:cardReveal .85s .15s both}
+.card-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:19px}
+.card-heading h3{margin:0;color:var(--light-gold);font-size:18px}
+.search-form{display:flex;gap:8px;flex-wrap:wrap}
+.search-form input{padding:10px 13px;border:1px solid var(--border);border-radius:7px;outline:none;background:var(--input-bg);color:var(--text);min-width:220px;font-size:12px;transition:.3s}
+.search-form input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(214,168,75,.13)}
+.search-form input::placeholder{color:var(--muted)}
+.search-form button{background:linear-gradient(135deg,var(--gold),var(--light-gold));color:#100b08;border:1px solid var(--gold);padding:10px 17px;border-radius:7px;cursor:pointer;font-weight:750;font-size:12px;transition:.3s}
+.search-form button:hover{transform:translateY(-3px);box-shadow:0 6px 16px rgba(214,168,75,.2)}
+.table-responsive{width:100%;overflow-x:auto;border-radius:8px}
+table{width:100%;min-width:950px;border-collapse:collapse}
+th,td{padding:14px 12px;text-align:left;border-bottom:1px solid rgba(214,168,75,.16);font-size:12px}
+th{background:var(--table-head);color:var(--light-gold);font-weight:750;letter-spacing:.7px;text-transform:uppercase;white-space:nowrap}
+td{color:var(--text)}
+tbody tr{transition:.3s;animation:rowReveal .45s ease both}
+tbody tr:nth-child(2){animation-delay:.06s}tbody tr:nth-child(3){animation-delay:.12s}tbody tr:nth-child(4){animation-delay:.18s}
+@keyframes rowReveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+tbody tr:hover{background:rgba(214,168,75,.07)}
+.expense-id{color:var(--light-gold);font-weight:750}
+.status{padding:6px 10px;border-radius:20px;font-size:10px;font-weight:750;display:inline-block;white-space:nowrap}
+.paid{background:rgba(46,160,82,.17);color:#83d99a;border:1px solid rgba(46,160,82,.3)}
+.pending{background:rgba(214,168,75,.15);color:var(--light-gold);border:1px solid rgba(214,168,75,.3)}
+.cancelled{background:rgba(220,70,70,.15);color:#ff9999;border:1px solid rgba(220,70,70,.3)}
+.actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.action-btn,.delete-btn{display:inline-block;padding:8px 10px;border-radius:6px;text-decoration:none;font-size:11px;font-weight:750;transition:.3s;white-space:nowrap}
+.view-btn{background:#100b08;color:var(--light-gold);border:1px solid var(--border)}
+.edit-btn{background:rgba(214,168,75,.16);color:var(--light-gold);border:1px solid rgba(214,168,75,.3)}
+.delete-btn{background:rgba(196,59,59,.15);color:#ffaaaa;border:1px solid rgba(196,59,59,.35);cursor:pointer}
+.action-btn:hover,.delete-btn:hover{transform:translateY(-3px);box-shadow:0 5px 14px rgba(0,0,0,.25);filter:brightness(1.2)}
+.delete-form{display:inline;margin:0}
+.empty-message{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty-message span{display:block;font-size:35px;margin-bottom:10px;animation:emptyFloat 2.8s ease-in-out infinite}
+@keyframes emptyFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.alert{padding:13px 16px;border-radius:8px;margin-bottom:18px;font-size:13px;animation:alertReveal .5s ease both;transition:opacity .5s,transform .5s}
+@keyframes alertReveal{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+.alert-success{color:#83d99a;background:rgba(46,160,82,.14);border:1px solid rgba(46,160,82,.35)}
+.alert-error{color:#ffaaaa;background:rgba(220,70,70,.14);border:1px solid rgba(220,70,70,.35)}
+.alert.hide{opacity:0;transform:translateY(-10px)}
+html[data-theme="light"] body,html[data-theme="light"] .expense-content{background:var(--bg)!important;color:var(--text)!important}
+html[data-theme="light"] .expense-card,html[data-theme="light"] .stat-card{background:linear-gradient(145deg,#1b120d,#100b08)!important;color:var(--text)!important}
+html[data-theme="light"] td{color:var(--text)!important}
+@media(max-width:1100px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.expense-content{width:100%;margin-left:0;padding:25px}}
+@media(max-width:650px){.expense-content{padding:85px 15px 22px}.stats-grid{gap:11px}.stat-card{padding:16px}.stat-card h2{font-size:21px}.expense-card{padding:15px}.card-heading h3{font-size:16px}.search-form{width:100%}.search-form input{min-width:0;flex:1}.add-btn{width:100%}}
+@media(max-width:450px){.stats-grid{grid-template-columns:1fr}.page-heading h1{font-size:22px}.search-form input,.search-form button{width:100%;flex-basis:100%}}
+@media(max-width:360px){.expense-content{padding-left:11px;padding-right:11px}.expense-card{padding:11px}.stat-card{padding:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media print{.expense-content{width:100%;margin:0;padding:0;background:#fff!important;color:#000!important}.add-btn,.search-form,.actions,.sidebar{display:none!important}.expense-card,.stat-card{background:#fff!important;color:#000!important;box-shadow:none!important;border:1px solid #ccc}th{background:#eee!important;color:#000!important}td,h1,h2,h3,p{color:#000!important}.table-responsive{overflow:visible}table{min-width:0}}
+</style>
+
+<main class="expense-content">
+
+    <div class="page-heading">
+        <div>
+            <h1>💰 Expense Management</h1>
+            <p>Track and manage all Royal Hotel expenses.</p>
+        </div>
+
+        <a href="/admin/expenses/add" class="add-btn">
+            ＋ Add New Expense
+        </a>
+    </div>
+
+    <% if (typeof success !== 'undefined' && success) { %>
+        <div class="alert alert-success" id="expenseAlert">
+            ✅ <%= success %>
+        </div>
+    <% } %>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert alert-error" id="expenseAlert">
+            ⚠️ <%= error %>
+        </div>
+    <% } %>
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <span class="stat-icon">🧾</span>
+            <p>Total Expenses</p>
+            <h2><%= totalExpenses || 0 %></h2>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-icon">💰</span>
+            <p>Total Expense Amount</p>
+            <h2>Rs. <%= Number(totalAmount || 0).toLocaleString('en-PK') %></h2>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-icon">✅</span>
+            <p>Paid Expenses</p>
+            <h2><%= paidExpenses || 0 %></h2>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-icon">⏳</span>
+            <p>Pending Expenses</p>
+            <h2><%= pendingExpenses || 0 %></h2>
+        </div>
+
+    </section>
+
+    <section class="expense-card">
+
+        <div class="card-heading">
+            <h3>📋 All Expenses</h3>
+
+            <form action="/admin/expenses" method="GET" class="search-form">
+                <input
+                    type="text"
+                    name="search"
+                    value="<%= search || '' %>"
+                    placeholder="🔍 Search expenses..."
+                >
+
+                <button type="submit">Search</button>
+            </form>
+        </div>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Expense ID</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <% if (expenses && expenses.length > 0) { %>
+
+                        <% expenses.forEach((expense, index) => { %>
+                            <tr>
+                                <td><%= index + 1 %></td>
+
+                                <td class="expense-id">
+                                    <%= expense.expenseId || '-' %>
+                                </td>
+
+                                <td><%= expense.title || '-' %></td>
+                                <td><%= expense.category || '-' %></td>
+
+                                <td>
+                                    <%= expense.expenseDate
+                                        ? new Date(expense.expenseDate).toLocaleDateString('en-PK')
+                                        : '-' %>
+                                </td>
+
+                                <td>
+                                    Rs. <%= Number(expense.amount || 0).toLocaleString('en-PK') %>
+                                </td>
+
+                                <td><%= expense.paymentMethod || '-' %></td>
+
+                                <td>
+                                    <% const expenseStatus = String(expense.status || 'Pending').toLowerCase(); %>
+                                    <span class="status <%= ['paid', 'pending', 'cancelled'].includes(expenseStatus) ? expenseStatus : 'pending' %>">
+                                        <%= expense.status || 'Pending' %>
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="actions">
+
+                                        <a
+                                            href="/admin/expenses/details/<%= expense._id %>"
+                                            class="action-btn view-btn"
+                                        >👁 View</a>
+
+                                        <a
+                                            href="/admin/expenses/edit/<%= expense._id %>"
+                                            class="action-btn edit-btn"
+                                        >✏️ Edit</a>
+
+                                        <form
+                                            action="/admin/expenses/delete/<%= expense._id %>"
+                                            method="POST"
+                                            class="delete-form"
+                                            onsubmit="return confirm('Are you sure you want to delete this expense?')"
+                                        >
+                                            <button type="submit" class="delete-btn">
+                                                🗑 Delete
+                                            </button>
+                                        </form>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }) %>
+
+                    <% } else { %>
+
+                        <tr>
+                            <td colspan="9" class="empty-message">
+                                <span>📭</span>
+                                No expenses found.
+                            </td>
+                        </tr>
+
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+    // Success/Error message automatically disappears after 3 seconds
+    document.addEventListener("DOMContentLoaded", function () {
+        const alertBox = document.getElementById("expenseAlert");
+
+        if (alertBox) {
+            setTimeout(function () {
+                alertBox.classList.add("hide");
+
+                setTimeout(function () {
+                    alertBox.remove();
+                }, 500);
+            }, 3000);
+        }
+    });
+</script>
+
+<%- include('../../partials/footer') %>

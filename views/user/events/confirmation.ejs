@@ -1,0 +1,391 @@
+
+<%- include('../partials/navbar') %>
+
+<%
+    const eventDate = booking.bookingDate
+        ? new Date(booking.bookingDate)
+        : null;
+
+    const formattedDate = eventDate && !isNaN(eventDate.getTime())
+        ? eventDate.toLocaleDateString('en-PK', {
+            day: '2-digit',
+            month: 'long',
+            year: 'numeric'
+        })
+        : 'N/A';
+
+    const status = booking.bookingStatus || 'Pending';
+%>
+
+<style>
+:root {
+    --bg: #080808;
+    --card: #1b120d;
+    --brown: #21130f;
+    --gold: #d6a84b;
+    --light-gold: #f4d58a;
+    --text: #ffffff;
+    --muted: #b9a99b;
+    --border: rgba(214,168,75,.25);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+
+.page {
+    min-height: 80vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 15px;
+}
+
+.card {
+    max-width: 680px;
+    width: 100%;
+    padding: 35px;
+    text-align: center;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: linear-gradient(145deg, #21130f, #100b08);
+    box-shadow: 0 15px 45px rgba(0,0,0,.5);
+    animation: rise .7s ease both;
+}
+
+.success-icon {
+    width: 82px;
+    height: 82px;
+    margin: auto;
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+    color: var(--light-gold);
+    background: rgba(214,168,75,.1);
+    font-size: 42px;
+    animation: pulse 2s infinite;
+}
+
+h1 {
+    color: var(--light-gold);
+    font-size: 28px;
+    margin: 22px 0 10px;
+}
+
+p {
+    color: var(--muted);
+    line-height: 1.7;
+    font-size: 14px;
+}
+
+.number {
+    display: inline-block;
+    padding: 12px 20px;
+    margin: 12px 0 20px;
+    border: 1px dashed var(--gold);
+    border-radius: 8px;
+    color: var(--light-gold);
+    font-weight: bold;
+    font-size: 18px;
+    letter-spacing: 1px;
+}
+
+.summary {
+    padding: 20px;
+    text-align: left;
+    background: #080808;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.summary h2 {
+    color: var(--gold);
+    font-size: 17px;
+    margin: 0 0 12px;
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(214,168,75,.12);
+    font-size: 13px;
+}
+
+.row:last-child {
+    border: 0;
+}
+
+.row span {
+    color: var(--muted);
+}
+
+.row strong {
+    color: #eee0c9;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.status {
+    color: var(--light-gold) !important;
+    background: rgba(214,168,75,.12);
+    padding: 5px 10px;
+    border-radius: 20px;
+    display: inline-block;
+}
+
+.note {
+    margin-top: 17px;
+    padding: 14px;
+    border-radius: 8px;
+    background: rgba(214,168,75,.08);
+    border: 1px solid rgba(214,168,75,.15);
+    color: var(--light-gold);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.btn {
+    flex: 1;
+    padding: 14px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .3s;
+    border: 1px solid var(--gold);
+}
+
+.btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 20px rgba(214,168,75,.2);
+}
+
+.details {
+    color: var(--light-gold);
+    background: transparent;
+}
+
+.home {
+    background: var(--gold);
+    color: #080808;
+}
+
+.print-btn {
+    background: #21130f;
+    color: var(--light-gold);
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulse {
+    50% {
+        box-shadow: 0 0 22px rgba(214,168,75,.3);
+    }
+}
+
+@media(max-width: 550px) {
+    .card {
+        padding: 24px 15px;
+    }
+
+    h1 {
+        font-size: 23px;
+    }
+
+    .row {
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .row strong {
+        text-align: left;
+    }
+
+    .actions {
+        flex-direction: column;
+    }
+}
+
+html {
+    scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+    display: none;
+}
+
+/* PRINT */
+@media print {
+
+    body * {
+        visibility: hidden !important;
+    }
+
+    .summary,
+    .summary * {
+        visibility: visible !important;
+    }
+
+    .summary {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        padding: 20px;
+        background: white !important;
+        color: black !important;
+        border: 1px solid #999;
+        box-shadow: none !important;
+    }
+
+    .summary h2,
+    .summary .row span,
+    .summary .row strong {
+        color: black !important;
+    }
+
+    .summary .row {
+        border-bottom: 1px solid #ddd;
+    }
+
+    @page {
+        margin: 15mm;
+    }
+}
+</style>
+
+<main class="page">
+
+    <section class="card">
+
+        <div class="success-icon">✓</div>
+
+        <h1>Booking Submitted Successfully!</h1>
+
+        <p>
+            Your event booking has been saved in Royal Hotel records.
+        </p>
+
+        <div class="number">
+            <%= booking.bookingId || 'Booking Reference' %>
+        </div>
+
+        <div class="summary">
+
+            <h2>📋 Booking Summary</h2>
+
+            <div class="row">
+                <span>Event Name</span>
+                <strong><%= booking.eventName || 'N/A' %></strong>
+            </div>
+
+            <div class="row">
+                <span>Guest Name</span>
+                <strong><%= booking.guestName || 'N/A' %></strong>
+            </div>
+
+            <div class="row">
+                <span>Phone Number</span>
+                <strong><%= booking.guestPhone || 'N/A' %></strong>
+            </div>
+
+            <div class="row">
+                <span>Email Address</span>
+                <strong><%= booking.guestEmail || 'Not provided' %></strong>
+            </div>
+
+            <div class="row">
+                <span>Event Date</span>
+                <strong><%= formattedDate %></strong>
+            </div>
+
+            <div class="row">
+                <span>Event Time</span>
+                <strong>
+                    <%= booking.startTime || 'N/A' %>
+                    -
+                    <%= booking.endTime || 'N/A' %>
+                </strong>
+            </div>
+
+            <div class="row">
+                <span>Number of Guests</span>
+                <strong><%= booking.numberOfGuests || 0 %></strong>
+            </div>
+
+            <div class="row">
+                <span>Total Amount</span>
+                <strong>
+                    Rs. <%= Number(booking.totalAmount || 0).toLocaleString('en-PK') %>
+                </strong>
+            </div>
+
+            <div class="row">
+                <span>Booking Status</span>
+                <strong class="status"><%= status %></strong>
+            </div>
+
+            <% if (booking.specialRequest) { %>
+                <div class="row">
+                    <span>Special Request</span>
+                    <strong><%= booking.specialRequest %></strong>
+                </div>
+            <% } %>
+
+        </div>
+
+        <div class="note">
+            Your booking status is <strong><%= status %></strong>.
+            The Admin will review your booking. You can view your booking
+            details and print your booking confirmation.
+        </div>
+
+        <div class="actions">
+
+            <a
+                href="/user/events/detail/<%= booking._id %>"
+                class="btn details"
+            >
+                View Details
+            </a>
+
+          <button type="button" class="btn print-btn" onclick="window.print()">
+    🖨️ Print Booking Details
+</button>
+
+            <a href="/user/events" class="btn home">
+                Back to Events
+            </a>
+
+        </div>
+
+    </section>
+
+</main>

@@ -1,0 +1,332 @@
+
+<%- include('../../partials/sidebar') %>
+
+<style>
+:root {
+    --bg:#080808;
+    --card:#1b120d;
+    --text:#ffffff;
+    --muted:#b9a99b;
+    --brown:#100b08;
+    --gold:#d6a84b;
+    --border:rgba(214,168,75,.25);
+}
+
+* {
+    box-sizing:border-box;
+    scrollbar-width:none;
+}
+
+*::-webkit-scrollbar {
+    display:none;
+}
+
+body {
+    margin:0;
+    background:
+        radial-gradient(circle at top right,rgba(214,168,75,.09),transparent 30%),
+        var(--bg);
+    color:var(--text);
+    font-family:Arial,Helvetica,sans-serif;
+}
+
+.detail-container {
+    width:calc(100% - 280px);
+    margin-left:280px;
+    min-height:100vh;
+    padding:30px;
+    animation:pageEnter .7s ease both;
+}
+
+@keyframes pageEnter {
+    from {opacity:0;transform:translateY(18px);}
+    to {opacity:1;transform:translateY(0);}
+}
+
+.heading {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
+    margin-bottom:25px;
+}
+
+.heading h1 {
+    color:var(--gold);
+    font-size:27px;
+    margin:0;
+}
+
+.heading p {
+    color:var(--muted);
+    font-size:13px;
+}
+
+.panel {
+    background:linear-gradient(145deg,#1b120d,#100b08);
+    border:1px solid var(--border);
+    border-radius:15px;
+    padding:24px;
+    margin-bottom:22px;
+}
+
+.panel h2 {
+    color:var(--gold);
+    font-size:18px;
+    margin:0 0 20px;
+}
+
+.details-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:0 25px;
+}
+
+.detail-item {
+    padding:15px 0;
+    border-bottom:1px solid rgba(214,168,75,.13);
+    min-width:0;
+}
+
+.detail-item label {
+    display:block;
+    color:var(--muted);
+    font-size:11px;
+    margin-bottom:8px;
+}
+
+.detail-item strong {
+    color:#fff;
+    font-size:14px;
+    overflow-wrap:anywhere;
+}
+
+.amount {
+    color:var(--gold)!important;
+    font-size:22px!important;
+}
+
+.status {
+    display:inline-block;
+    padding:7px 12px;
+    border-radius:30px;
+    font-size:11px;
+    font-weight:bold;
+}
+
+.status-Paid {
+    color:#6ee6b0;
+    background:rgba(53,201,138,.12);
+}
+
+.status-Partial {
+    color:#f5c56b;
+    background:rgba(240,173,78,.12);
+}
+
+.status-Pending {
+    color:#ff9292;
+    background:rgba(255,100,100,.12);
+}
+
+.btn {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:11px 16px;
+    border:1px solid var(--gold);
+    border-radius:8px;
+    background:transparent;
+    color:var(--gold);
+    font-size:12px;
+    font-weight:bold;
+    text-decoration:none;
+    cursor:pointer;
+    transition:.25s;
+}
+
+.btn:hover {
+    background:var(--gold);
+    color:#100b08;
+    transform:translateY(-2px);
+}
+
+@media(max-width:1100px) {
+    .detail-container {
+        width:calc(100% - 250px);
+        margin-left:250px;
+        padding:22px;
+    }
+}
+
+@media(max-width:768px) {
+    .detail-container {
+        width:100%;
+        margin-left:0;
+        padding:85px 15px 25px;
+    }
+
+    .details-grid {
+        grid-template-columns:1fr;
+    }
+
+    .panel {
+        padding:17px;
+    }
+
+    .heading h1 {
+        font-size:23px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    *,*::before,*::after {
+        animation-duration:.01ms!important;
+        transition-duration:.01ms!important;
+    }
+}
+
+@media print {
+    .detail-container {
+        width:100%;
+        margin:0;
+        padding:10px;
+    }
+
+    .sidebar,.btn {
+        display:none!important;
+    }
+
+    body,.panel {
+        background:#fff;
+        color:#000;
+    }
+
+    .detail-item strong {
+        color:#000;
+    }
+}
+</style>
+
+<main class="detail-container">
+
+    <div class="heading">
+        <div>
+            <h1>🔧 Repair Payment Details</h1>
+            <p>Guest repair and payment information</p>
+        </div>
+
+        <div style="display:flex;gap:9px;flex-wrap:wrap;">
+            <a href="/admin/payments" class="btn">← Back</a>
+            <button class="btn" onclick="window.print()">🖨️ Print</button>
+        </div>
+    </div>
+
+    <section class="panel">
+
+        <h2>👤 Guest Information</h2>
+
+        <div class="details-grid">
+
+            <div class="detail-item">
+                <label>Guest Name</label>
+                <strong><%= payment.guestName %></strong>
+            </div>
+
+            <div class="detail-item">
+                <label>Room Number</label>
+                <strong><%= payment.roomNumber %></strong>
+            </div>
+
+            <div class="detail-item">
+                <label>Phone Number</label>
+                <strong><%= payment.phone || "Not Provided" %></strong>
+            </div>
+
+            <div class="detail-item">
+                <label>Added By</label>
+                <strong><%= payment.addedBy %></strong>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>🛠️ Repair Information</h2>
+
+        <div class="details-grid">
+
+            <div class="detail-item">
+                <label>Repair Item</label>
+                <strong><%= payment.repairItem %></strong>
+            </div>
+
+            <div class="detail-item">
+                <label>Repair Date</label>
+                <strong>
+                    <%= payment.repairDate
+                        ? new Date(payment.repairDate).toLocaleDateString("en-PK")
+                        : "—" %>
+                </strong>
+            </div>
+
+            <div class="detail-item" style="grid-column:1/-1;">
+                <label>Repair Description</label>
+                <strong><%= payment.repairDescription || "No description provided" %></strong>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>💰 Payment Information</h2>
+
+        <div class="details-grid">
+
+            <div class="detail-item">
+                <label>Total Repair Cost</label>
+                <strong class="amount">
+                    Rs. <%= payment.repairCost.toLocaleString("en-PK") %>
+                </strong>
+            </div>
+
+            <div class="detail-item">
+                <label>Received Amount</label>
+                <strong class="amount">
+                    Rs. <%= payment.paidAmount.toLocaleString("en-PK") %>
+                </strong>
+            </div>
+
+            <div class="detail-item">
+                <label>Remaining Amount</label>
+                <strong class="amount">
+                    Rs. <%= (payment.repairCost-payment.paidAmount).toLocaleString("en-PK") %>
+                </strong>
+            </div>
+
+            <div class="detail-item">
+                <label>Payment Method</label>
+                <strong><%= payment.paymentMethod %></strong>
+            </div>
+
+            <div class="detail-item">
+                <label>Payment Status</label>
+                <strong>
+                    <span class="status status-<%= payment.paymentStatus %>">
+                        <%= payment.paymentStatus %>
+                    </span>
+                </strong>
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<%- include('../../partials/footer') %>

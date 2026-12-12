@@ -1,0 +1,158 @@
+
+<%- include('../../partials/sidebar') %>
+
+<style>
+:root {
+    --bg:#080808;
+    --card:#1b120d;
+    --brown:#100b08;
+    --gold:#d6a84b;
+    --text:#ffffff;
+    --muted:#b9a99b;
+    --border:rgba(214,168,75,.25);
+}
+
+* { box-sizing:border-box; }
+
+body {
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:Arial,sans-serif;
+}
+
+.report-main {
+    margin-left:280px;
+    padding:35px;
+    min-height:100vh;
+    animation:fadeIn .7s ease;
+}
+
+@keyframes fadeIn {
+    from {opacity:0;transform:translateY(15px);}
+    to {opacity:1;transform:translateY(0);}
+}
+
+.report-heading {
+    color:var(--gold);
+    margin-bottom:8px;
+}
+
+.report-subtitle { color:var(--muted); }
+
+.report-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+    margin:28px 0;
+}
+
+.report-card {
+    background:linear-gradient(145deg,#21150f,#100b08);
+    border:1px solid var(--border);
+    border-radius:15px;
+    padding:25px;
+    transition:.3s;
+}
+
+.report-card:hover {
+    transform:translateY(-7px);
+    border-color:var(--gold);
+    box-shadow:0 12px 30px #0008;
+}
+
+.report-card h3 { color:var(--muted);font-size:15px; }
+.report-card p { color:var(--gold);font-size:27px;font-weight:bold; }
+
+.report-links {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:18px;
+}
+
+.report-link {
+    display:block;
+    padding:22px;
+    border:1px solid var(--border);
+    background:var(--card);
+    border-radius:12px;
+    color:var(--gold);
+    text-decoration:none;
+    transition:.3s;
+}
+
+.report-link:hover {
+    background:#302015;
+    transform:translateY(-5px);
+}
+
+.report-link span {
+    display:block;
+    color:var(--muted);
+    margin-top:8px;
+    font-size:13px;
+}
+
+@media(max-width:900px) {
+    .report-main { margin-left:250px;padding:25px; }
+}
+
+@media(max-width:700px) {
+    .report-main { margin-left:0;padding:80px 16px 25px; }
+}
+
+@media print {
+    .report-main { margin:0;padding:15px; }
+}
+</style>
+
+<main class="report-main">
+    <h1 class="report-heading">📊 Royal Hotel Reports</h1>
+    <p class="report-subtitle">Hotel business reports and performance overview</p>
+
+    <section class="report-grid">
+        <div class="report-card">
+            <h3>🛏️ Total Bookings</h3>
+            <p><%= totalBookings %></p>
+        </div>
+
+        <div class="report-card">
+            <h3>👨‍💼 Total Employees</h3>
+            <p><%= totalEmployees %></p>
+        </div>
+
+        <div class="report-card">
+            <h3>🍽️ Food Orders</h3>
+            <p><%= totalFoodOrders %></p>
+        </div>
+
+        <div class="report-card">
+            <h3>💰 Total Revenue</h3>
+            <p>Rs. <%= Number(totalRevenue || 0).toLocaleString() %></p>
+        </div>
+    </section>
+
+    <h2 class="report-heading">📁 Available Reports</h2>
+
+    <section class="report-links">
+        <a class="report-link" href="/admin/reports/booking">
+            🛏️ Booking Report
+            <span>View hotel booking records</span>
+        </a>
+
+        <a class="report-link" href="/admin/reports/employee">
+            👨‍💼 Employee Report
+            <span>View employee information</span>
+        </a>
+
+        <a class="report-link" href="/admin/reports/food-order">
+            🍽️ Food Order Report
+            <span>View food order records</span>
+        </a>
+
+        <a class="report-link" href="/admin/reports/revenue">
+            💰 Revenue Report
+            <span>View booking and food revenue</span>
+        </a>
+    </section>
+</main>

@@ -1,0 +1,542 @@
+
+<%- include('../partials/navbar') %>
+
+<%
+const reviewList = Array.isArray(reviews) ? reviews : [];
+const successMessage = success || "";
+const errorMessage = error || "";
+%>
+
+<style>
+:root {
+    --black: #080808;
+    --brown: #21130F;
+    --brown-light: #382218;
+    --gold: #D6A84B;
+    --light-gold: #F4D58A;
+    --text: #E8DED0;
+    --muted: #B99C7C;
+    --border: rgba(214,168,75,.3);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--black);
+}
+
+.reviews-page {
+    min-height: 100vh;
+    padding: 40px 6%;
+    background: var(--black);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+}
+
+.reviews-heading {
+    text-align: center;
+    margin: 20px 0 40px;
+    animation: fadeDown .8s ease;
+}
+
+.reviews-heading h1 {
+    color: var(--light-gold);
+    font-size: 38px;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.reviews-heading p {
+    color: var(--muted);
+    line-height: 1.8;
+    font-size: 15px;
+}
+
+.gold-line {
+    width: 90px;
+    height: 3px;
+    background: var(--gold);
+    margin: 18px auto;
+    border-radius: 5px;
+}
+
+/* ALERTS */
+
+.review-alert {
+    max-width: 650px;
+    margin: 0 auto 20px;
+    padding: 14px 18px;
+    border-radius: 9px;
+    text-align: center;
+    animation: fadeDown .5s ease;
+}
+
+.review-alert.success {
+    background: rgba(30,130,70,.15);
+    color: #8be0a7;
+    border: 1px solid rgba(80,200,120,.4);
+}
+
+.review-alert.error {
+    background: rgba(180,40,40,.15);
+    color: #ff9999;
+    border: 1px solid rgba(255,80,80,.4);
+}
+
+/* REVIEW FORM */
+
+.review-form {
+    max-width: 650px;
+    width: 100%;
+    margin: 0 auto 65px;
+    padding: 35px;
+    background: linear-gradient(145deg, var(--brown), #100b08);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 0 15px 40px rgba(0,0,0,.55);
+    animation: reviewAppear .8s ease;
+}
+
+.form-title {
+    text-align: center;
+    color: var(--light-gold);
+    font-size: 25px;
+    margin: 0 0 25px;
+}
+
+.review-form input,
+.review-form select,
+.review-form textarea {
+    width: 100%;
+    padding: 14px 16px;
+    margin: 12px 0;
+    background: var(--black);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    outline: none;
+    font-size: 14px;
+    font-family: Arial, sans-serif;
+    transition: .3s ease;
+}
+
+.review-form input::placeholder,
+.review-form textarea::placeholder {
+    color: var(--muted);
+}
+
+.review-form input:focus,
+.review-form select:focus,
+.review-form textarea:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 12px rgba(214,168,75,.25);
+    transform: translateY(-2px);
+}
+
+.review-form select {
+    cursor: pointer;
+}
+
+.review-form select option {
+    background: var(--brown);
+    color: var(--light-gold);
+}
+
+.review-form label {
+    display: block;
+    margin-top: 15px;
+    color: var(--light-gold);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.review-form textarea {
+    min-height: 140px;
+    resize: vertical;
+    line-height: 1.7;
+}
+
+.review-submit {
+    width: 100%;
+    padding: 15px;
+    margin-top: 18px;
+    background: linear-gradient(135deg, var(--gold), var(--light-gold));
+    color: var(--black);
+    border: 1px solid var(--gold);
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: .35s ease;
+}
+
+.review-submit:hover {
+    background: var(--brown);
+    color: var(--light-gold);
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(214,168,75,.25);
+}
+
+/* CUSTOMER REVIEWS */
+
+.customer-reviews {
+    max-width: 1100px;
+    margin: auto;
+}
+
+.customer-reviews h2 {
+    text-align: center;
+    color: var(--light-gold);
+    font-size: 30px;
+    margin-bottom: 30px;
+}
+
+.reviews-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 22px;
+}
+
+.review-card {
+    background: linear-gradient(145deg, var(--brown), #100b08);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 25px;
+    transition: .35s ease;
+    animation: fadeUp .7s ease;
+}
+
+.review-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--gold);
+    box-shadow: 0 12px 28px rgba(214,168,75,.12);
+}
+
+.review-card h3 {
+    color: var(--light-gold);
+    font-size: 19px;
+    margin: 0 0 10px;
+}
+
+.review-stars {
+    color: var(--gold);
+    font-size: 19px;
+    letter-spacing: 2px;
+    margin: 10px 0;
+}
+
+.review-type {
+    display: inline-block;
+    background: rgba(214,168,75,.12);
+    color: var(--light-gold);
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 12px;
+    margin: 8px 0;
+}
+
+.review-comment {
+    color: var(--text);
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+    margin: 12px 0;
+}
+
+.review-date {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.empty-reviews {
+    text-align: center;
+    padding: 40px 20px;
+    background: var(--brown);
+    border: 1px dashed var(--gold);
+    border-radius: 12px;
+    color: var(--muted);
+    line-height: 1.8;
+}
+
+/* ANIMATIONS */
+
+@keyframes reviewAppear {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* HIDE SCROLLBAR */
+
+.reviews-page {
+    scrollbar-width: none;
+}
+
+.reviews-page::-webkit-scrollbar {
+    display: none;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:800px) {
+    .reviews-page {
+        padding: 30px 4%;
+    }
+
+    .reviews-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .reviews-heading h1 {
+        font-size: 32px;
+    }
+}
+
+@media(max-width:520px) {
+    .reviews-page {
+        padding: 22px 13px;
+    }
+
+    .reviews-heading h1 {
+        font-size: 27px;
+    }
+
+    .reviews-heading p {
+        font-size: 13px;
+    }
+
+    .review-form {
+        padding: 22px 16px;
+        margin-bottom: 45px;
+    }
+
+    .form-title {
+        font-size: 21px;
+    }
+
+    .review-form input,
+    .review-form select,
+    .review-form textarea {
+        font-size: 13px;
+        padding: 12px;
+    }
+
+    .customer-reviews h2 {
+        font-size: 25px;
+    }
+
+    .review-card {
+        padding: 20px;
+    }
+}
+</style>
+
+<div class="reviews-page">
+
+    <!-- PAGE HEADING -->
+
+    <section class="reviews-heading">
+        <h1>⭐ Customer Reviews</h1>
+        <div class="gold-line"></div>
+        <p>
+            Your experience matters to us.
+            Share your experience and rate Royal Hotel.
+        </p>
+    </section>
+
+    <!-- SUCCESS / ERROR ALERTS -->
+
+    <% if (successMessage) { %>
+        <div class="review-alert success" id="reviewAlert">
+            <%= successMessage %>
+        </div>
+    <% } %>
+
+    <% if (errorMessage) { %>
+        <div class="review-alert error" id="reviewAlert">
+            <%= errorMessage %>
+        </div>
+    <% } %>
+
+    <!-- REVIEW FORM -->
+
+    <form
+        action="/user/reviews"
+        method="POST"
+        class="review-form"
+    >
+
+        <h2 class="form-title">✦ Share Your Experience ✦</h2>
+
+        <input
+            type="text"
+            name="customerName"
+            placeholder="Enter Your Name"
+            maxlength="100"
+            required
+        >
+
+        <label>What Would You Like to Review?</label>
+
+        <select name="reviewType" required>
+            <option value="Overall Experience">
+                Overall Hotel Experience
+            </option>
+            <option value="Hotel">Hotel</option>
+            <option value="Food">Food</option>
+            <option value="Service">Service</option>
+        </select>
+
+        <input
+            type="text"
+            name="itemName"
+            placeholder="Food Item Name (Optional)"
+            maxlength="100"
+        >
+
+        <label>⭐ Give Your Rating</label>
+
+        <select name="rating" required>
+            <option value="">Select Your Stars</option>
+            <option value="1">⭐ 1 Star - Poor</option>
+            <option value="2">⭐⭐ 2 Stars - Fair</option>
+            <option value="3">⭐⭐⭐ 3 Stars - Good</option>
+            <option value="4">⭐⭐⭐⭐ 4 Stars - Very Good</option>
+            <option value="5">⭐⭐⭐⭐⭐ 5 Stars - Excellent</option>
+        </select>
+
+        <label>Write Your Review</label>
+
+        <textarea
+            name="comment"
+            placeholder="Tell us about your hotel, food or service experience..."
+            required
+            maxlength="1000"
+        ></textarea>
+
+        <button type="submit" class="review-submit">
+            ⭐ Submit Review
+        </button>
+
+    </form>
+
+    <!-- CUSTOMER REVIEWS LIST -->
+
+    <section class="customer-reviews">
+
+        <h2>✦ What Our Customers Say ✦</h2>
+
+        <% if (reviewList.length > 0) { %>
+
+            <div class="reviews-grid">
+
+                <% reviewList.forEach(review => { %>
+
+                    <article class="review-card">
+
+                        <h3>
+                            👤 <%= review.customerName %>
+                        </h3>
+
+                        <div class="review-stars">
+                            <%= "⭐".repeat(review.rating) %>
+                            <span style="font-size:12px;color:#B99C7C">
+                                (<%= review.rating %>/5)
+                            </span>
+                        </div>
+
+                        <span class="review-type">
+                            <%= review.reviewType %>
+                        </span>
+
+                        <% if (review.itemName) { %>
+                            <p style="color:#F4D58A">
+                                Food Item: <%= review.itemName %>
+                            </p>
+                        <% } %>
+
+                        <p class="review-comment">
+                            <%= review.comment %>
+                        </p>
+
+                        <p class="review-date">
+                            <%= review.createdAt
+                                ? new Date(review.createdAt).toLocaleDateString("en-PK")
+                                : "" %>
+                        </p>
+
+                    </article>
+
+                <% }) %>
+
+            </div>
+
+        <% } else { %>
+
+            <div class="empty-reviews">
+                <h3>⭐ No Reviews Yet</h3>
+                <p>
+                    Be the first customer to share your experience
+                    with Royal Hotel!
+                </p>
+            </div>
+
+        <% } %>
+
+    </section>
+
+</div>
+
+<script>
+// Automatically hide success/error messages after 3 seconds
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const alertBox = document.getElementById("reviewAlert");
+
+    if (alertBox) {
+        setTimeout(() => {
+            alertBox.style.transition = "opacity .5s ease";
+            alertBox.style.opacity = "0";
+
+            setTimeout(() => {
+                alertBox.remove();
+            }, 500);
+
+        }, 3000);
+    }
+
+});
+</script>

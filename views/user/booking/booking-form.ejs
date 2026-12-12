@@ -1,0 +1,333 @@
+
+<%- include('../partials/navbar') %>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+.booking-page {
+    min-height: 100vh;
+    padding: 55px 18px;
+    background: #080808;
+    color: #E8DED0;
+}
+
+.booking-container {
+    max-width: 850px;
+    margin: auto;
+    padding: 32px;
+    border: 1px solid rgba(214,168,75,.3);
+    border-radius: 16px;
+    background: linear-gradient(145deg,#21130F,#100b08);
+    box-shadow: 0 15px 45px rgba(0,0,0,.5);
+    animation: formEnter .7s ease both;
+}
+
+.booking-container h1 {
+    text-align: center;
+    color: #D6A84B;
+    margin-bottom: 10px;
+}
+
+.booking-subtitle {
+    text-align: center;
+    color: #B99C7C;
+    margin-bottom: 30px;
+}
+
+.room-summary {
+    padding: 18px;
+    margin-bottom: 25px;
+    border: 1px solid rgba(214,168,75,.25);
+    border-radius: 10px;
+    background: #080808;
+}
+
+.room-summary h3 {
+    color: #F4D58A;
+    margin-bottom: 8px;
+}
+
+.room-summary p {
+    color: #B99C7C;
+    margin: 5px 0;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 18px;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group.full {
+    grid-column: 1 / -1;
+}
+
+.form-group label {
+    display: block;
+    color: #F4D58A;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid rgba(214,168,75,.3);
+    border-radius: 7px;
+    background: #080808;
+    color: #fff;
+    outline: none;
+    font: inherit;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: #D6A84B;
+    box-shadow: 0 0 10px rgba(214,168,75,.15);
+}
+
+.form-group input[type="date"] {
+    color-scheme: dark;
+}
+
+.error-message {
+    padding: 13px;
+    margin-bottom: 20px;
+    border: 1px solid #a94442;
+    border-radius: 7px;
+    background: rgba(169,68,66,.12);
+    color: #ffaaaa;
+}
+
+.submit-button {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 7px;
+    background: linear-gradient(135deg,#D6A84B,#F4D58A);
+    color: #080808;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.submit-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(214,168,75,.25);
+}
+
+.back-link {
+    display: block;
+    margin-top: 20px;
+    text-align: center;
+    color: #D6A84B;
+    text-decoration: none;
+}
+
+@keyframes formEnter {
+    from { opacity: 0; transform: translateY(25px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media(max-width:650px) {
+    .booking-container {
+        padding: 22px 16px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .form-group.full {
+        grid-column: auto;
+    }
+}
+</style>
+
+<section class="booking-page">
+    <div class="booking-container">
+
+        <h1>🏨 Complete Your Booking</h1>
+
+        <p class="booking-subtitle">
+            Reserve your luxury stay at Royal Hotel
+        </p>
+
+        <div class="room-summary">
+            <h3>Selected Room</h3>
+
+            <p>
+                <strong>Room Number:</strong>
+                <%= room.roomNumber %>
+            </p>
+
+            <p>
+                <strong>Room Type:</strong>
+                <%= room.roomType %>
+            </p>
+
+            <p>
+                <strong>Price Per Night:</strong>
+                Rs. <%= Number(room.pricePerNight).toLocaleString() %>
+            </p>
+
+            <p>
+                <strong>Capacity:</strong>
+                <%= room.capacity %> Guests
+            </p>
+        </div>
+
+        <% if (error) { %>
+            <div class="error-message auto-message">
+                ⚠️ <%= error %>
+            </div>
+        <% } %>
+
+        <form action="/user/booking/create" method="POST">
+
+            <input
+                type="hidden"
+                name="roomId"
+                value="<%= room._id %>"
+            >
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Guest Full Name *</label>
+                    <input
+                        type="text"
+                        name="guestName"
+                        maxlength="100"
+                        value="<%= formData.guestName || '' %>"
+                        placeholder="Enter your full name"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input
+                        type="email"
+                        name="guestEmail"
+                        value="<%= formData.guestEmail || '' %>"
+                        placeholder="example@gmail.com"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>Phone Number *</label>
+                    <input
+                        type="tel"
+                        name="guestPhone"
+                        maxlength="20"
+                        value="<%= formData.guestPhone || '' %>"
+                        placeholder="Enter phone number"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>Adults *</label>
+                    <input
+                        type="number"
+                        name="adults"
+                        min="1"
+                        max="<%= room.capacity %>"
+                        value="<%= formData.adults || 1 %>"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>Children</label>
+                    <input
+                        type="number"
+                        name="children"
+                        min="0"
+                        max="<%= room.capacity %>"
+                        value="<%= formData.children || 0 %>"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>Check-in Date *</label>
+                    <input
+                        type="date"
+                        name="checkIn"
+                        min="<%= new Date().toISOString().split('T')[0] %>"
+                        value="<%= formData.checkIn || '' %>"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>Check-out Date *</label>
+                    <input
+                        type="date"
+                        name="checkOut"
+                        value="<%= formData.checkOut || '' %>"
+                        required
+                    >
+                </div>
+
+                <div class="form-group full">
+                    <label>Special Request</label>
+                    <textarea
+                        name="specialRequest"
+                        rows="4"
+                        maxlength="1000"
+                        placeholder="Any special requirements?"
+                    ><%= formData.specialRequest || '' %></textarea>
+                </div>
+
+            </div>
+
+            <button type="submit" class="submit-button">
+                Confirm My Booking →
+            </button>
+
+        </form>
+
+        <a href="/user/rooms" class="back-link">
+            ← Back to Rooms
+        </a>
+
+    </div>
+</section>
+
+<script>
+document.querySelectorAll(".auto-message").forEach(message => {
+    setTimeout(() => {
+        message.style.transition = "opacity .4s ease";
+        message.style.opacity = "0";
+
+        setTimeout(() => message.remove(), 450);
+    }, 3000);
+});
+
+const checkInInput = document.querySelector('[name="checkIn"]');
+const checkOutInput = document.querySelector('[name="checkOut"]');
+
+checkInInput.addEventListener("change", () => {
+    checkOutInput.min = checkInInput.value;
+
+    if (
+        checkOutInput.value &&
+        checkOutInput.value <= checkInInput.value
+    ) {
+        checkOutInput.value = "";
+    }
+});
+</script>

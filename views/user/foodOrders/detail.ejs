@@ -1,0 +1,470 @@
+
+<%- include('../partials/navbar') %>
+
+<style>
+:root {
+    --gold: #D6A84B;
+    --light-gold: #F4D58A;
+    --text: #E8DED0;
+    --muted: #B99C7C;
+    --black: #080808;
+    --brown: #21130F;
+    --brown-light: #382218;
+    --border: rgba(214,168,75,.28);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--black);
+    color: var(--text);
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.fo-page {
+    max-width: 950px;
+    margin: auto;
+    padding: 45px 20px;
+    min-height: 85vh;
+    animation: pageEnter .7s ease;
+}
+
+@keyframes pageEnter {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.fo-panel {
+    background: linear-gradient(145deg, #21130f, #100b08);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px;
+    margin-bottom: 22px;
+    box-shadow: 0 12px 35px rgba(0,0,0,.4);
+    transition: .3s ease;
+}
+
+.fo-panel:hover {
+    border-color: rgba(214,168,75,.55);
+    box-shadow: 0 15px 38px rgba(214,168,75,.09);
+}
+
+.fo-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.fo-heading h1 {
+    color: var(--gold);
+    font-size: 27px;
+    margin: 0;
+}
+
+.fo-order-number {
+    color: var(--light-gold);
+    font-size: 19px;
+    margin: 8px 0 22px;
+    overflow-wrap: anywhere;
+}
+
+.fo-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.fo-info {
+    background: rgba(8,8,8,.45);
+    border: 1px solid rgba(214,168,75,.12);
+    padding: 14px;
+    border-radius: 10px;
+    min-width: 0;
+}
+
+.fo-info small {
+    display: block;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-size: 12px;
+}
+
+.fo-info strong {
+    color: var(--text);
+    overflow-wrap: anywhere;
+    font-size: 14px;
+}
+
+.fo-status {
+    color: var(--light-gold) !important;
+}
+
+.fo-section-title {
+    color: var(--gold);
+    font-size: 21px;
+    margin: 0 0 18px;
+}
+
+.fo-item {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(214,168,75,.17);
+}
+
+.fo-item img {
+    width: 82px;
+    height: 78px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+}
+
+.fo-item-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.fo-item-info strong {
+    color: var(--light-gold);
+    font-size: 15px;
+}
+
+.fo-item-info p {
+    margin: 7px 0 0;
+}
+
+.fo-muted {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.fo-subtotal {
+    color: var(--text);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.fo-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: rgba(214,168,75,.08);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 17px;
+    margin-top: 20px;
+    color: var(--gold);
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.fo-actions {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.fo-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 19px;
+    border: 1px solid var(--gold);
+    border-radius: 9px;
+    background: linear-gradient(120deg, var(--gold), var(--light-gold));
+    color: #160e08;
+    text-decoration: none;
+    font-weight: 750;
+    font-size: 14px;
+    cursor: pointer;
+    transition: .3s ease;
+}
+
+.fo-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 20px rgba(214,168,75,.25);
+}
+
+.fo-btn-secondary {
+    background: transparent;
+    color: var(--light-gold);
+}
+
+.fo-btn-secondary:hover {
+    background: rgba(214,168,75,.12);
+}
+
+@media(max-width:600px) {
+    .fo-page {
+        padding: 25px 13px;
+    }
+
+    .fo-panel {
+        padding: 19px 15px;
+    }
+
+    .fo-heading h1 {
+        font-size: 23px;
+    }
+
+    .fo-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .fo-item {
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .fo-item img {
+        width: 65px;
+        height: 65px;
+    }
+
+    .fo-total {
+        font-size: 18px;
+    }
+
+    .fo-actions {
+        flex-direction: column;
+    }
+
+    .fo-btn {
+        width: 100%;
+    }
+}
+
+/* PRINT DESIGN */
+@media print {
+    @page {
+        size: A4;
+        margin: 15mm;
+    }
+
+    body {
+        background: #fff !important;
+        color: #111 !important;
+        font-family: Arial, sans-serif;
+    }
+
+    .fo-page {
+        max-width: 100%;
+        padding: 0;
+        min-height: auto;
+    }
+
+    .fo-panel {
+        background: #fff !important;
+        color: #111 !important;
+        border: 1px solid #ccc !important;
+        box-shadow: none !important;
+        border-radius: 5px;
+        padding: 18px;
+        margin-bottom: 15px;
+        break-inside: avoid;
+    }
+
+    .fo-heading h1,
+    .fo-order-number,
+    .fo-section-title,
+    .fo-info strong,
+    .fo-item-info strong,
+    .fo-subtotal,
+    .fo-total {
+        color: #111 !important;
+    }
+
+    .fo-info {
+        background: #fff !important;
+        border: 1px solid #ddd !important;
+    }
+
+    .fo-info small,
+    .fo-muted {
+        color: #555 !important;
+    }
+
+    .fo-total {
+        background: #f5f5f5 !important;
+        border: 1px solid #aaa !important;
+    }
+
+    .fo-actions,
+    nav,
+    header,
+    footer {
+        display: none !important;
+    }
+
+    .fo-item img {
+        border: 1px solid #ddd;
+    }
+}
+</style>
+
+<main class="fo-page">
+
+    <!-- ORDER INFORMATION -->
+    <section class="fo-panel">
+
+        <div class="fo-heading">
+            <h1>👑 Order Details</h1>
+            <span class="fo-muted">ROYAL HOTEL</span>
+        </div>
+
+        <h2 class="fo-order-number">
+            Order #<%= order.orderNumber %>
+        </h2>
+
+        <div class="fo-info-grid">
+
+            <div class="fo-info">
+                <small>📅 Order Date</small>
+                <strong>
+                    <%= new Date(order.orderedAt || order.createdAt).toLocaleString() %>
+                </strong>
+            </div>
+
+            <div class="fo-info">
+                <small>👤 Customer Name</small>
+                <strong><%= order.customerName %></strong>
+            </div>
+
+            <div class="fo-info">
+                <small>📞 Phone Number</small>
+                <strong><%= order.phone %></strong>
+            </div>
+
+            <div class="fo-info">
+                <small>🍽️ Order Type</small>
+                <strong>
+                    <%= order.orderType === 'Room' ? 'Room Delivery' :
+                        order.orderType === 'Restaurant' ? 'Restaurant Dining' :
+                        order.orderType %>
+                </strong>
+            </div>
+
+            <% if (order.roomNumber) { %>
+                <div class="fo-info">
+                    <small>🏨 Room Number</small>
+                    <strong><%= order.roomNumber %></strong>
+                </div>
+            <% } %>
+
+            <div class="fo-info">
+                <small>📦 Order Status</small>
+                <strong class="fo-status"><%= order.status %></strong>
+            </div>
+
+            <% if (order.paymentStatus || order.paymentMethod) { %>
+                <div class="fo-info">
+                    <small>💳 Payment Status</small>
+                    <strong>
+                        <%= order.paymentStatus || 'Not specified' %>
+                    </strong>
+                </div>
+
+                <div class="fo-info">
+                    <small>💰 Payment Method</small>
+                    <strong>
+                        <%= order.paymentMethod || 'Not specified' %>
+                    </strong>
+                </div>
+            <% } %>
+
+        </div>
+
+        <% if (order.notes || order.instructions) { %>
+            <div class="fo-info" style="margin-top:15px">
+                <small>📝 Special Instructions</small>
+                <strong><%= order.notes || order.instructions %></strong>
+            </div>
+        <% } %>
+
+    </section>
+
+    <!-- ORDERED ITEMS -->
+    <section class="fo-panel">
+
+        <h2 class="fo-section-title">🍴 Ordered Items</h2>
+
+        <% if (order.items && order.items.length > 0) { %>
+
+            <% order.items.forEach(item => { %>
+
+                <div class="fo-item">
+
+                    <img
+                        src="<%= item.imageUrl || (item.foodItem && item.foodItem.imageUrl) || '/images/food-placeholder.jpg' %>"
+                        alt="<%= item.itemName %>"
+                        onerror="this.style.display='none'"
+                    >
+
+                    <div class="fo-item-info">
+                        <strong><%= item.itemName %></strong>
+
+                        <p class="fo-muted">
+                            Rs. <%= Number(item.price || 0).toLocaleString() %>
+                            × <%= item.quantity %>
+                        </p>
+                    </div>
+
+                    <strong class="fo-subtotal">
+                        Rs. <%= Number(
+                            item.subtotal || (item.price * item.quantity)
+                        ).toLocaleString() %>
+                    </strong>
+
+                </div>
+
+            <% }) %>
+
+        <% } else { %>
+
+            <p class="fo-muted">No items found in this order.</p>
+
+        <% } %>
+
+        <div class="fo-total">
+            <span>Grand Total</span>
+            <span>
+                Rs. <%= Number(order.totalAmount || 0).toLocaleString() %>
+            </span>
+        </div>
+
+        <!-- ACTION BUTTONS -->
+        <div class="fo-actions">
+
+            <a
+                class="fo-btn fo-btn-secondary"
+                href="/user/food-orders/my-order"
+            >
+                ← Back to My Orders
+            </a>
+
+            <button
+                type="button"
+                class="fo-btn"
+                onclick="window.print()"
+            >
+                🖨️ Print Order
+            </button>
+
+        </div>
+
+    </section>
+
+</main>

@@ -1,0 +1,392 @@
+
+<%- include('../../partials/sidebar') %>
+
+<style>
+    :root {
+        --employee-bg: #080808;
+        --employee-card: #1b120d;
+        --employee-text: #ffffff;
+        --employee-muted: #b9a99b;
+        --employee-brown: #100b08;
+        --employee-gold: #d6a84b;
+        --employee-border: rgba(214,168,75,.25);
+        --employee-shadow: 0 12px 35px rgba(0,0,0,.45);
+    }
+
+    * {
+        scrollbar-width: none;
+        box-sizing: border-box;
+    }
+
+    *::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+    }
+
+    .detail-page {
+        margin-left: 280px;
+        min-height: 100vh;
+        padding: 30px;
+        background: var(--employee-bg);
+        color: var(--employee-text);
+        animation: pageReveal .8s ease both;
+    }
+
+    .detail-card {
+        max-width: 850px;
+        margin: auto;
+        padding: 30px;
+        background: linear-gradient(145deg, #21150e, #120d09);
+        border: 1px solid var(--employee-border);
+        border-radius: 15px;
+        box-shadow: var(--employee-shadow);
+        animation: cardReveal .9s cubic-bezier(.2,.8,.2,1) both;
+    }
+
+    .detail-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        border-bottom: 1px solid var(--employee-border);
+        padding-bottom: 20px;
+        margin-bottom: 22px;
+    }
+
+    .detail-heading h1 {
+        margin: 0;
+        color: var(--employee-gold);
+        font-size: 24px;
+    }
+
+    .detail-heading p {
+        color: var(--employee-muted);
+        font-size: 12px;
+    }
+
+    .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 17px;
+    }
+
+    .detail-item {
+        min-width: 0;
+        padding: 17px;
+        background: #100b08;
+        border: 1px solid rgba(214,168,75,.15);
+        border-radius: 9px;
+        overflow-wrap: anywhere;
+        transition: all .35s ease;
+        animation: itemReveal .7s ease both;
+    }
+
+    .detail-item:hover {
+        border-color: var(--employee-gold);
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0,0,0,.3);
+    }
+
+    .detail-item small {
+        display: block;
+        color: var(--employee-muted);
+        margin-bottom: 8px;
+        font-size: 12px;
+    }
+
+    .detail-item strong {
+        color: #fff;
+        font-size: 14px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 7px 14px;
+        border-radius: 20px;
+        background: #153c24;
+        color: #8ee6a5;
+        border: 1px solid rgba(100,220,130,.2);
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .btn {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        padding: 11px 18px;
+        border-radius: 8px;
+        text-decoration: none;
+        border: 1px solid transparent;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 700;
+        transition: all .3s ease;
+    }
+
+    .gold {
+        background: linear-gradient(135deg, #e4bd68, #b88732);
+        color: #17100a;
+    }
+
+    .gold:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(214,168,75,.3);
+    }
+
+    .brown {
+        background: #2a1a11;
+        color: #fff;
+        border-color: var(--employee-border);
+    }
+
+    .brown:hover {
+        background: #49301f;
+        border-color: var(--employee-gold);
+        transform: translateY(-4px);
+    }
+
+    .detail-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 11px;
+        margin-top: 27px;
+    }
+
+    .detail-actions form {
+        margin: 0;
+    }
+
+    .detail-actions button[style*="background:#a52a2a"] {
+        background: #8f2424 !important;
+        color: #fff !important;
+        transition: all .3s ease;
+    }
+
+    .detail-actions button[style*="background:#a52a2a"]:hover {
+        background: #b83232 !important;
+        transform: translateY(-4px);
+        box-shadow: 0 7px 18px rgba(165,42,42,.25);
+    }
+
+    @keyframes pageReveal {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes cardReveal {
+        from { opacity: 0; transform: translateY(35px) scale(.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes itemReveal {
+        from { opacity: 0; transform: translateY(18px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 900px) {
+        .detail-page {
+            margin-left: 0;
+            padding: 22px;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .detail-page {
+            padding: 15px;
+        }
+
+        .detail-card {
+            padding: 20px 15px;
+        }
+
+        .detail-heading h1 {
+            font-size: 21px;
+        }
+
+        .detail-grid {
+            grid-template-columns: 1fr;
+            gap: 13px;
+        }
+
+        .detail-actions {
+            flex-direction: column;
+        }
+
+        .detail-actions .btn,
+        .detail-actions form,
+        .detail-actions form button {
+            width: 100%;
+        }
+    }
+
+    @media print {
+        * {
+            scrollbar-width: auto;
+        }
+
+        .no-print {
+            display: none !important;
+        }
+
+        .detail-page {
+            margin: 0;
+            padding: 0;
+            background: white !important;
+            color: black !important;
+        }
+
+        .detail-card {
+            border: 0;
+            box-shadow: none;
+            background: white !important;
+            color: black !important;
+        }
+
+        .detail-heading h1,
+        .detail-item strong {
+            color: black !important;
+        }
+
+        .detail-item {
+            background: white !important;
+            border: 1px solid #ddd;
+        }
+
+        .detail-item small {
+            color: #555 !important;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .detail-page,
+        .detail-card,
+        .detail-item {
+            animation: none;
+        }
+
+        * {
+            transition-duration: .01ms !important;
+        }
+    }
+</style>
+
+<main class="detail-page">
+    <section class="detail-card">
+
+        <div class="detail-heading">
+            <div>
+                <h1>Employee Details</h1>
+                <p style="color:var(--muted);">
+                    <%= employee.employeeId || employee._id %>
+                </p>
+            </div>
+
+            <span class="status"
+                style="<%= employee.status === 'Inactive' ? 'background:#f8dddd;color:#9b2929;' : '' %>">
+                <%= employee.status %>
+            </span>
+        </div>
+
+        <div class="detail-grid">
+
+            <div class="detail-item">
+                <small>Employee Name</small>
+                <strong><%= employee.name %></strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Email Address</small>
+                <strong><%= employee.email %></strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Phone Number</small>
+                <strong><%= employee.phone %></strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Gender</small>
+                <strong><%= employee.gender || "N/A" %></strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Position</small>
+                <strong><%= employee.position %></strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Department</small>
+                <strong><%= employee.department %></strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Monthly Salary</small>
+                <strong>Rs. <%= Number(employee.salary || 0).toLocaleString("en-PK") %></strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Joining Date</small>
+                <strong>
+                    <%= employee.joiningDate
+                        ? new Date(employee.joiningDate).toLocaleDateString("en-PK")
+                        : "N/A" %>
+                </strong>
+            </div>
+
+            <div class="detail-item" style="grid-column:1/-1;">
+                <small>Address</small>
+                <strong><%= employee.address || "Not provided" %></strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Record Created</small>
+                <strong>
+                    <%= employee.createdAt
+                        ? new Date(employee.createdAt).toLocaleDateString("en-PK")
+                        : "N/A" %>
+                </strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Last Updated</small>
+                <strong>
+                    <%= employee.updatedAt
+                        ? new Date(employee.updatedAt).toLocaleDateString("en-PK")
+                        : "N/A" %>
+                </strong>
+            </div>
+
+        </div>
+
+        <div class="detail-actions no-print">
+            <a href="/admin/employees" class="btn brown">Back</a>
+
+            <a href="/admin/employees/edit/<%= employee._id %>" class="btn gold">
+                Edit Employee
+            </a>
+
+            <button onclick="window.print()" class="btn brown">
+                Print Details
+            </button>
+
+            <form action="/admin/employees/delete/<%= employee._id %>"
+                method="POST"
+                onsubmit="return confirm('Delete this employee permanently?')">
+
+                <button type="submit" class="btn"
+                    style="background:#a52a2a;color:white;">
+                    Delete
+                </button>
+            </form>
+        </div>
+
+    </section>
+</main>
+
+</body>
+</html>

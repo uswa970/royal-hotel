@@ -1,0 +1,396 @@
+
+<%- include('../partials/navbar') %>
+
+<%
+    const item = laundry || {};
+    const balance = Number(item.totalBill || 0) - Number(item.paidAmount || 0);
+%>
+
+<style>
+    :root {
+        --black: #080808;
+        --brown: #21130F;
+        --brown-light: #382218;
+        --gold: #D6A84B;
+        --light-gold: #F4D58A;
+        --text: #E8DED0;
+        --muted: #B99C7C;
+        --border: rgba(214,168,75,.25);
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        background: var(--black);
+        color: var(--text);
+        font-family: Arial, sans-serif;
+    }
+
+    .laundry-detail-page {
+        min-height: 100vh;
+        padding: 45px 20px;
+        background:
+            radial-gradient(circle at top right, rgba(214,168,75,.10), transparent 35%),
+            var(--black);
+        animation: pageFade .7s ease;
+    }
+
+    .detail-wrapper {
+        width: 100%;
+        max-width: 850px;
+        margin: auto;
+    }
+
+    .page-heading {
+        text-align: center;
+        margin-bottom: 30px;
+        animation: slideDown .7s ease;
+    }
+
+    .page-heading h1 {
+        color: var(--gold);
+        font-size: clamp(25px, 4vw, 35px);
+        margin: 0 0 10px;
+    }
+
+    .page-heading p {
+        color: var(--muted);
+        font-size: 14px;
+        margin: 0;
+    }
+
+    .detail-card {
+        background: linear-gradient(145deg, var(--brown-light), var(--brown));
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 30px;
+        box-shadow: 0 15px 45px rgba(0,0,0,.45);
+        animation: cardAppear .8s ease;
+    }
+
+    .receipt-heading {
+        text-align: center;
+        padding-bottom: 22px;
+        margin-bottom: 25px;
+        border-bottom: 1px dashed rgba(214,168,75,.45);
+    }
+
+    .receipt-heading h2 {
+        color: var(--light-gold);
+        font-size: 25px;
+        margin: 0 0 8px;
+    }
+
+    .receipt-heading p {
+        color: var(--muted);
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .detail-item {
+        min-width: 0;
+        padding: 18px;
+        border: 1px solid var(--border);
+        background: rgba(8,8,8,.45);
+        border-radius: 12px;
+        transition: .3s ease;
+        animation: itemFade .6s ease both;
+    }
+
+    .detail-item:hover {
+        transform: translateY(-4px);
+        border-color: var(--gold);
+        box-shadow: 0 8px 20px rgba(214,168,75,.10);
+    }
+
+    .detail-item.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .detail-item span {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        margin-bottom: 9px;
+    }
+
+    .detail-item strong {
+        display: block;
+        color: var(--light-gold);
+        font-size: 16px;
+        overflow-wrap: anywhere;
+        line-height: 1.5;
+    }
+
+    .amount {
+        color: var(--gold) !important;
+        font-size: 19px !important;
+    }
+
+    .balance {
+        color: #F4A261 !important;
+        font-size: 19px !important;
+    }
+
+    .date {
+        margin-top: 22px;
+        padding-top: 18px;
+        border-top: 1px dashed rgba(214,168,75,.35);
+        color: var(--muted);
+        font-size: 13px;
+        text-align: center;
+    }
+
+    .actions {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 25px;
+    }
+
+    .btn {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 7px;
+        padding: 12px 20px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        border: 1px solid var(--gold);
+        cursor: pointer;
+        transition: .3s ease;
+    }
+
+    .edit-btn {
+        background: var(--gold);
+        color: var(--black);
+    }
+
+    .print-btn {
+        background: var(--brown);
+        color: var(--light-gold);
+    }
+
+    .back-btn {
+        background: transparent;
+        color: var(--light-gold);
+    }
+
+    .btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 18px rgba(214,168,75,.22);
+        background: var(--light-gold);
+        color: var(--black);
+    }
+
+    @keyframes pageFade {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes slideDown {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes cardAppear {
+        from { opacity: 0; transform: translateY(25px) scale(.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes itemFade {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+        .laundry-detail-page {
+            padding: 30px 12px;
+        }
+
+        .detail-card {
+            padding: 18px;
+        }
+
+        .detail-grid {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .detail-item.full-width {
+            grid-column: auto;
+        }
+
+        .actions {
+            flex-direction: column;
+        }
+
+        .actions .btn {
+            width: 100%;
+        }
+    }
+
+    @media print {
+        @page {
+            size: A4;
+            margin: 15mm;
+        }
+
+        body {
+            background: #fff !important;
+            color: #000 !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        body * {
+            visibility: hidden !important;
+        }
+
+        #printLaundry,
+        #printLaundry * {
+            visibility: visible !important;
+        }
+
+        #printLaundry {
+            position: absolute !important;
+            left: 0 !important;
+            top: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            padding: 20px !important;
+            background: #fff !important;
+            color: #000 !important;
+            border: 1px solid #999 !important;
+            box-shadow: none !important;
+        }
+
+        #printLaundry h2,
+        #printLaundry strong {
+            color: #000 !important;
+        }
+
+        #printLaundry p,
+        #printLaundry span,
+        #printLaundry .date {
+            color: #333 !important;
+        }
+
+        #printLaundry .detail-item {
+            background: #fff !important;
+            color: #000 !important;
+            border: 1px solid #bbb !important;
+            box-shadow: none !important;
+            break-inside: avoid;
+        }
+
+        .no-print {
+            display: none !important;
+        }
+    }
+</style>
+
+<div class="laundry-detail-page">
+    <div class="detail-wrapper">
+
+        <div class="page-heading no-print">
+            <h1>🧺 Laundry Details</h1>
+            <p>Royal Hotel — Customer Laundry Record</p>
+        </div>
+
+        <section class="detail-card" id="printLaundry">
+
+            <div class="receipt-heading">
+                <h2>👑 Royal Hotel</h2>
+                <p>Laundry Service Receipt</p>
+            </div>
+
+            <div class="detail-grid">
+
+                <div class="detail-item">
+                    <span>👤 Customer Name</span>
+                    <strong><%= item.customerName || 'N/A' %></strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>🚪 Room Number</span>
+                    <strong><%= item.roomNumber || 'N/A' %></strong>
+                </div>
+
+                <div class="detail-item full-width">
+                    <span>👔 Clothes Details</span>
+                    <strong><%= item.clothesDetails || 'N/A' %></strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>📦 Quantity</span>
+                    <strong><%= item.quantity ?? 0 %></strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>💰 Total Bill</span>
+                    <strong class="amount">
+                        Rs. <%= Number(item.totalBill || 0).toLocaleString('en-PK') %>
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>✅ Paid Amount</span>
+                    <strong class="amount">
+                        Rs. <%= Number(item.paidAmount || 0).toLocaleString('en-PK') %>
+                    </strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>⏳ Remaining Balance</span>
+                    <strong class="balance">
+                        Rs. <%= balance.toLocaleString('en-PK') %>
+                    </strong>
+                </div>
+
+            </div>
+
+            <div class="date">
+                📅 Record Date:
+                <%= item.createdAt ? new Date(item.createdAt).toLocaleString('en-PK') : 'N/A' %>
+            </div>
+
+        </section>
+
+        <div class="actions no-print">
+
+            <a
+                href="/user/laundry/edit/<%= item._id %>"
+                class="btn edit-btn">
+                ✏️ Edit Record
+            </a>
+
+            <button
+                type="button"
+                onclick="window.print()"
+                class="btn print-btn">
+                🖨️ Print Receipt
+            </button>
+
+            <a href="/user/laundry" class="btn back-btn">
+                ← Back to Laundry List
+            </a>
+
+        </div>
+
+    </div>
+</div>

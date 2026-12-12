@@ -1,0 +1,482 @@
+
+<%- include('../../partials/sidebar') %>
+
+<style>
+:root {
+    --bg:#080808;
+    --card:#1b120d;
+    --text:#ffffff;
+    --muted:#b9a99b;
+    --brown:#100b08;
+    --gold:#d6a84b;
+    --border:rgba(214,168,75,.25);
+}
+
+* {
+    box-sizing:border-box;
+    scrollbar-width:none;
+}
+
+*::-webkit-scrollbar {
+    display:none;
+}
+
+body {
+    margin:0;
+    background:
+        radial-gradient(circle at top right,rgba(214,168,75,.09),transparent 30%),
+        var(--bg);
+    color:var(--text);
+    font-family:Arial,Helvetica,sans-serif;
+}
+
+.payment-container {
+    width:calc(100% - 280px);
+    margin-left:280px;
+    min-height:100vh;
+    padding:30px;
+    animation:pageEnter .7s ease both;
+}
+
+@keyframes pageEnter {
+    from {opacity:0;transform:translateY(18px);}
+    to {opacity:1;transform:translateY(0);}
+}
+
+.heading {
+    margin-bottom:25px;
+}
+
+.heading h1 {
+    color:var(--gold);
+    font-size:27px;
+    margin:0;
+}
+
+.heading p {
+    color:var(--muted);
+    font-size:13px;
+    margin-top:8px;
+}
+
+.gold-line {
+    width:75px;
+    height:3px;
+    margin-top:12px;
+    background:linear-gradient(90deg,var(--gold),transparent);
+}
+
+.stats-grid {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:16px;
+    margin-bottom:25px;
+}
+
+.stat-card {
+    background:linear-gradient(145deg,#24170f,#100b08);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:20px;
+    transition:.3s;
+}
+
+.stat-card:hover {
+    transform:translateY(-5px);
+    border-color:var(--gold);
+    box-shadow:0 10px 25px rgba(214,168,75,.1);
+}
+
+.stat-card span {
+    display:block;
+    font-size:23px;
+    margin-bottom:12px;
+}
+
+.stat-card p {
+    color:var(--muted);
+    font-size:12px;
+    margin:0 0 8px;
+}
+
+.stat-card strong {
+    color:var(--gold);
+    font-size:23px;
+    overflow-wrap:anywhere;
+}
+
+.panel {
+    background:linear-gradient(145deg,#1b120d,#100b08);
+    border:1px solid var(--border);
+    border-radius:15px;
+    padding:22px;
+    margin-bottom:22px;
+}
+
+.panel h2 {
+    color:var(--gold);
+    font-size:18px;
+    margin:0 0 20px;
+}
+
+.tools {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:18px;
+}
+
+.tools h2 {
+    margin:0;
+}
+
+.search {
+    width:min(280px,100%);
+    padding:11px 13px;
+    background:#0b0806;
+    border:1px solid var(--border);
+    border-radius:8px;
+    color:white;
+    outline:none;
+}
+
+.search:focus {
+    border-color:var(--gold);
+}
+
+.table-wrapper {
+    width:100%;
+    overflow-x:auto;
+    border:1px solid var(--border);
+    border-radius:10px;
+}
+
+table {
+    width:100%;
+    min-width:850px;
+    border-collapse:collapse;
+}
+
+th,td {
+    padding:14px;
+    text-align:left;
+    border-bottom:1px solid rgba(214,168,75,.12);
+    font-size:12px;
+}
+
+th {
+    background:#100b08;
+    color:var(--gold);
+    white-space:nowrap;
+}
+
+td {
+    color:#e8ded0;
+}
+
+tbody tr:hover {
+    background:rgba(214,168,75,.05);
+}
+
+.status {
+    display:inline-block;
+    padding:6px 10px;
+    border-radius:30px;
+    font-size:10px;
+    font-weight:bold;
+}
+
+.status-Paid {
+    color:#6ee6b0;
+    background:rgba(53,201,138,.12);
+}
+
+.status-Partial {
+    color:#f5c56b;
+    background:rgba(240,173,78,.12);
+}
+
+.status-Pending {
+    color:#ff9292;
+    background:rgba(255,100,100,.12);
+}
+
+.btn {
+    display:inline-flex;
+    justify-content:center;
+    align-items:center;
+    padding:9px 13px;
+    border:1px solid var(--gold);
+    border-radius:7px;
+    background:transparent;
+    color:var(--gold);
+    text-decoration:none;
+    font-size:11px;
+    font-weight:bold;
+    transition:.25s;
+}
+
+.btn:hover {
+    background:var(--gold);
+    color:#100b08;
+    transform:translateY(-2px);
+}
+
+.empty {
+    padding:40px 15px;
+    text-align:center;
+    color:var(--muted);
+}
+
+.empty span {
+    display:block;
+    font-size:38px;
+    margin-bottom:12px;
+}
+
+@media(max-width:1100px) {
+    .payment-container {
+        width:calc(100% - 250px);
+        margin-left:250px;
+        padding:22px;
+    }
+}
+
+@media(max-width:768px) {
+    .payment-container {
+        width:100%;
+        margin-left:0;
+        padding:85px 15px 25px;
+    }
+
+    .stats-grid {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:10px;
+    }
+
+    .stat-card {
+        padding:15px;
+    }
+
+    .stat-card strong {
+        font-size:19px;
+    }
+
+    .heading h1 {
+        font-size:23px;
+    }
+
+    .panel {
+        padding:15px;
+    }
+}
+
+@media(max-width:420px) {
+    .stats-grid {
+        grid-template-columns:1fr;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    *,*::before,*::after {
+        animation-duration:.01ms!important;
+        transition-duration:.01ms!important;
+    }
+}
+
+@media print {
+    .payment-container {
+        width:100%;
+        margin:0;
+        padding:10px;
+    }
+
+    .sidebar,.tools,.btn {
+        display:none!important;
+    }
+
+    body,.panel,.stat-card {
+        background:#fff;
+        color:#000;
+    }
+
+    th,td,.stat-card strong {
+        color:#000;
+    }
+}
+</style>
+
+<main class="payment-container">
+
+    <div class="heading">
+        <h1>🔧 Repair Payment Records</h1>
+        <p>View guest repair charges and received payments</p>
+        <div class="gold-line"></div>
+    </div>
+
+    <% if (success) { %>
+        <div style="color:#6ee6b0;margin-bottom:15px;">
+            ✓ <%= success %>
+        </div>
+    <% } %>
+
+    <% if (error) { %>
+        <div style="color:#ff9292;margin-bottom:15px;">
+            ⚠ <%= error %>
+        </div>
+    <% } %>
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <span>🧾</span>
+            <p>Total Repair Records</p>
+            <strong><%= totalRecords %></strong>
+        </div>
+
+        <div class="stat-card">
+            <span>💰</span>
+            <p>Total Repair Cost</p>
+            <strong>Rs. <%= totalRepairCost.toLocaleString("en-PK") %></strong>
+        </div>
+
+        <div class="stat-card">
+            <span>💵</span>
+            <p>Total Received</p>
+            <strong>Rs. <%= totalReceived.toLocaleString("en-PK") %></strong>
+        </div>
+
+        <div class="stat-card">
+            <span>⏳</span>
+            <p>Pending Amount</p>
+            <strong>Rs. <%= totalPending.toLocaleString("en-PK") %></strong>
+        </div>
+
+        <div class="stat-card">
+            <span>✅</span>
+            <p>Fully Paid Records</p>
+            <strong><%= paidRecords %></strong>
+        </div>
+
+        <div class="stat-card">
+            <span>⚠️</span>
+            <p>Unpaid / Partial Records</p>
+            <strong><%= pendingRecords %></strong>
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <div class="tools">
+            <h2>📋 All Repair Payments</h2>
+
+            <input
+                type="search"
+                class="search"
+                id="paymentSearch"
+                placeholder="Search guest, room, repair..."
+                oninput="searchPayments()"
+            >
+        </div>
+
+        <div class="table-wrapper">
+            <table id="paymentTable">
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Guest Name</th>
+                        <th>Room Number</th>
+                        <th>Repair Item</th>
+                        <th>Total Cost</th>
+                        <th>Received</th>
+                        <th>Remaining</th>
+                        <th>Status</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <% if (payments.length > 0) { %>
+
+                        <% payments.forEach((payment,index) => { %>
+
+                            <tr>
+                                <td><%= index + 1 %></td>
+
+                                <td><%= payment.guestName %></td>
+
+                                <td><%= payment.roomNumber %></td>
+
+                                <td><%= payment.repairItem %></td>
+
+                                <td>
+                                    Rs. <%= payment.repairCost.toLocaleString("en-PK") %>
+                                </td>
+
+                                <td>
+                                    Rs. <%= payment.paidAmount.toLocaleString("en-PK") %>
+                                </td>
+
+                                <td>
+                                    Rs. <%= (payment.repairCost-payment.paidAmount).toLocaleString("en-PK") %>
+                                </td>
+
+                                <td>
+                                    <span class="status status-<%= payment.paymentStatus %>">
+                                        <%= payment.paymentStatus %>
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <a
+                                        href="/admin/payments/<%= payment._id %>"
+                                        class="btn"
+                                    >
+                                        👁️ View
+                                    </a>
+                                </td>
+                            </tr>
+
+                        <% }) %>
+
+                    <% } else { %>
+
+                        <tr>
+                            <td colspan="9">
+                                <div class="empty">
+                                    <span>🔧</span>
+                                    <strong>No Repair Payment Records</strong>
+                                    <p>Repair payment records will appear here when staff add them.</p>
+                                </div>
+                            </td>
+                        </tr>
+
+                    <% } %>
+                </tbody>
+
+            </table>
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+function searchPayments() {
+    const value = document
+        .getElementById("paymentSearch")
+        .value.toLowerCase();
+
+    document.querySelectorAll("#paymentTable tbody tr").forEach(row => {
+        row.style.display = row.innerText.toLowerCase().includes(value)
+            ? ""
+            : "none";
+    });
+}
+</script>
+
+<%- include('../../partials/footer') %>

@@ -1,0 +1,809 @@
+
+<%- include('../../partials/sidebar') %>
+
+<%
+    const eventList = Array.isArray(events) ? events : [];
+    const eventSearchValue = typeof search !== 'undefined' ? search : '';
+
+    const eventTotalCount = typeof totalEvents !== 'undefined'
+        ? Number(totalEvents) || 0 : eventList.length;
+
+    const eventUpcomingCount = typeof upcomingEvents !== 'undefined'
+        ? Number(upcomingEvents) || 0
+        : eventList.filter(e => String(e.status || '').toLowerCase() === 'upcoming').length;
+
+    const eventOngoingCount = typeof ongoingEvents !== 'undefined'
+        ? Number(ongoingEvents) || 0
+        : eventList.filter(e => String(e.status || '').toLowerCase() === 'ongoing').length;
+
+    const eventCompletedCount = typeof completedEvents !== 'undefined'
+        ? Number(completedEvents) || 0
+        : eventList.filter(e => String(e.status || '').toLowerCase() === 'completed').length;
+
+    const eventCancelledCount = typeof cancelledEvents !== 'undefined'
+        ? Number(cancelledEvents) || 0
+        : eventList.filter(e => String(e.status || '').toLowerCase() === 'cancelled').length;
+%>
+
+<style>
+    :root {
+        --black: #080808;
+        --brown: #21130F;
+        --brown-light: #382218;
+        --gold: #D6A84B;
+        --light-gold: #F4D58A;
+        --text: #E8DED0;
+        --muted: #B99C7C;
+        --border: rgba(214,168,75,.25);
+        --shadow: 0 10px 30px rgba(0,0,0,.4);
+    }
+
+    * {
+        box-sizing: border-box;
+        scrollbar-width: none;
+    }
+
+    *::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+    }
+
+    html, body {
+        margin: 0;
+        min-height: 100%;
+        background: var(--black) !important;
+        color: var(--text);
+        font-family: Arial, sans-serif;
+    }
+
+    .event-content {
+        width: calc(100% - 280px);
+        min-height: 100vh;
+        margin-left: 280px;
+        padding: 30px;
+        overflow-x: hidden;
+        background:
+            radial-gradient(ellipse at 85% 5%, rgba(214,168,75,.13), transparent 35%),
+            radial-gradient(ellipse at 5% 90%, rgba(115,75,40,.09), transparent 35%),
+            var(--black);
+        animation: eventPageReveal .9s ease both;
+    }
+
+    @keyframes eventPageReveal {
+        from {
+            opacity: 0;
+            transform: translateY(30px) scale(.98);
+            filter: blur(8px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            filter: blur(0);
+        }
+    }
+
+    /* Heading */
+
+    .page-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 17px;
+        margin-bottom: 28px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border);
+        position: relative;
+        animation: eventHeadingReveal .8s .15s ease both;
+    }
+
+    .page-heading::after {
+        content: "";
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        width: 155px;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+        animation: eventGoldLine 3s ease-in-out infinite;
+    }
+
+    @keyframes eventHeadingReveal {
+        from { opacity: 0; transform: translateX(-35px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes eventGoldLine {
+        0%, 100% { transform: translateX(0); opacity: .5; }
+        50% { transform: translateX(75px); opacity: 1; }
+    }
+
+    .page-heading h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: .5px;
+        background: linear-gradient(110deg, #fff, var(--gold), var(--light-gold), #fff);
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: eventGoldText 5s linear infinite;
+    }
+
+    @keyframes eventGoldText {
+        to { background-position: 200% center; }
+    }
+
+    .page-heading p {
+        color: var(--muted);
+        margin: 9px 0 0;
+        font-size: 13px;
+    }
+
+    /* Buttons */
+
+    .add-btn,
+    .search-form button {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 7px;
+        text-decoration: none;
+        border: 1px solid var(--gold);
+        background: linear-gradient(135deg, var(--gold), var(--light-gold));
+        color: var(--black);
+        padding: 12px 18px;
+        border-radius: 7px;
+        font-weight: 800;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all .35s ease;
+    }
+
+    .add-btn:hover,
+    .search-form button:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 9px 22px rgba(214,168,75,.25);
+        filter: brightness(1.08);
+    }
+
+    /* Statistics */
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 28px;
+        perspective: 1200px;
+    }
+
+    .stat-card {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(145deg, var(--brown-light), var(--brown), var(--black));
+        border: 1px solid var(--border);
+        border-radius: 13px;
+        padding: 21px;
+        box-shadow: var(--shadow);
+        transition: transform .4s ease, border-color .4s ease, box-shadow .4s ease;
+        animation: eventCardReveal .85s cubic-bezier(.2,.8,.2,1) both;
+    }
+
+    .stat-card:nth-child(1) { animation-delay: .15s; }
+    .stat-card:nth-child(2) { animation-delay: .25s; }
+    .stat-card:nth-child(3) { animation-delay: .35s; }
+    .stat-card:nth-child(4) { animation-delay: .45s; }
+    .stat-card:nth-child(5) { animation-delay: .55s; }
+
+    @keyframes eventCardReveal {
+        from {
+            opacity: 0;
+            transform: translateY(40px) rotateX(18deg) scale(.92);
+            filter: blur(5px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) rotateX(0) scale(1);
+            filter: blur(0);
+        }
+    }
+
+    .stat-card::before {
+        content: "";
+        position: absolute;
+        top: -40px;
+        right: -35px;
+        width: 115px;
+        height: 115px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(214,168,75,.28), transparent 70%);
+        transition: transform .5s ease;
+    }
+
+    .stat-card::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -110%;
+        width: 70%;
+        height: 100%;
+        transform: skewX(-25deg);
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,.08), transparent);
+        transition: left .8s ease;
+    }
+
+    .stat-card:hover::after { left: 150%; }
+    .stat-card:hover::before { transform: scale(1.6); }
+
+    .stat-card:hover {
+        transform: translateY(-9px) scale(1.025);
+        border-color: var(--gold);
+        box-shadow: 0 16px 32px rgba(214,168,75,.17);
+    }
+
+    .stat-icon {
+        font-size: 25px;
+        margin-bottom: 13px;
+        position: relative;
+        z-index: 1;
+        filter: drop-shadow(0 0 8px rgba(214,168,75,.3));
+        transition: transform .4s ease;
+    }
+
+    .stat-card:hover .stat-icon {
+        transform: rotateY(180deg) scale(1.2);
+    }
+
+    .stat-card p {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+        margin: 0 0 12px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .stat-card h2 {
+        margin: 0;
+        font-size: 27px;
+        color: var(--light-gold);
+        font-weight: 800;
+        position: relative;
+        z-index: 1;
+        text-shadow: 0 3px 14px rgba(214,168,75,.2);
+    }
+
+    .stat-total { border-left: 5px solid var(--gold); }
+    .stat-upcoming { border-left: 5px solid #4a9ce8; }
+    .stat-ongoing { border-left: 5px solid #b58af0; }
+    .stat-completed { border-left: 5px solid #36b879; }
+    .stat-cancelled { border-left: 5px solid #d65b5b; }
+
+    /* Search */
+
+    .toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .search-form {
+        display: flex;
+        gap: 9px;
+        flex: 1;
+        max-width: 520px;
+    }
+
+    .search-form input {
+        flex: 1;
+        width: 100%;
+        min-width: 0;
+        padding: 12px 14px;
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        background: #100b08;
+        color: var(--text);
+        outline: none;
+        font-size: 13px;
+        transition: all .3s ease;
+    }
+
+    .search-form input:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 4px rgba(214,168,75,.13);
+    }
+
+    .search-form input::placeholder { color: var(--muted); }
+
+    /* Table Panel */
+
+    .table-panel {
+        background: linear-gradient(145deg, #1b120d, #100b08);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 23px;
+        box-shadow: var(--shadow);
+        animation: eventPanelReveal .9s .55s ease both;
+        transition: border-color .35s ease;
+    }
+
+    @keyframes eventPanelReveal {
+        from { opacity: 0; transform: translateY(30px) scale(.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .table-panel:hover { border-color: rgba(214,168,75,.5); }
+
+    .table-heading {
+        margin: 0 0 20px;
+        color: var(--light-gold);
+        font-size: 20px;
+    }
+
+    .table-heading::after {
+        content: "";
+        display: block;
+        width: 55px;
+        height: 3px;
+        background: var(--gold);
+        margin-top: 9px;
+        border-radius: 5px;
+        transition: width .4s ease;
+    }
+
+    .table-panel:hover .table-heading::after { width: 95px; }
+
+    /* Table */
+
+    .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+        width: 100%;
+        min-width: 1050px;
+        border-collapse: collapse;
+        background: var(--brown);
+    }
+
+    th {
+        text-align: left;
+        padding: 15px 12px;
+        color: var(--light-gold);
+        background: #100b08;
+        font-size: 11px;
+        font-weight: 800;
+        border-bottom: 1px solid var(--border);
+        letter-spacing: .6px;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    td {
+        padding: 15px 12px;
+        font-size: 12px;
+        color: var(--text);
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+        transition: background .3s ease;
+    }
+
+    tbody tr {
+        animation: eventRowReveal .6s ease both;
+        transition: transform .3s ease, box-shadow .3s ease;
+    }
+
+    tbody tr:nth-child(1) { animation-delay: .7s; }
+    tbody tr:nth-child(2) { animation-delay: .8s; }
+    tbody tr:nth-child(3) { animation-delay: .9s; }
+    tbody tr:nth-child(4) { animation-delay: 1s; }
+    tbody tr:nth-child(5) { animation-delay: 1.1s; }
+
+    @keyframes eventRowReveal {
+        from { opacity: 0; transform: translateX(-20px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    tbody tr:hover {
+        transform: scale(1.002);
+        box-shadow: inset 4px 0 var(--gold);
+    }
+
+    tbody tr:hover td {
+        background: #302015;
+        color: var(--light-gold);
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+
+    /* Event Status */
+
+    .status {
+        display: inline-block;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 800;
+        white-space: nowrap;
+        border: 1px solid transparent;
+    }
+
+    .status-upcoming {
+        background: rgba(214,168,75,.15);
+        color: var(--light-gold);
+        border-color: rgba(214,168,75,.3);
+    }
+
+    .status-ongoing {
+        background: rgba(74,156,232,.15);
+        color: #83bdff;
+        border-color: rgba(74,156,232,.3);
+    }
+
+    .status-completed {
+        background: rgba(54,184,121,.15);
+        color: #72e2a8;
+        border-color: rgba(54,184,121,.3);
+    }
+
+    .status-cancelled {
+        background: rgba(214,91,91,.15);
+        color: #ff9292;
+        border-color: rgba(214,91,91,.3);
+    }
+
+    /* Actions */
+
+    .action-group {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+    }
+
+    .delete-form { margin: 0; }
+
+    .action-btn,
+    .delete-btn {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 5px;
+        text-decoration: none;
+        padding: 8px 10px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 800;
+        cursor: pointer;
+        border: none;
+        transition: all .3s ease;
+    }
+
+    .action-btn:hover,
+    .delete-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 13px rgba(0,0,0,.3);
+        filter: brightness(1.12);
+    }
+
+    .view-btn { background: var(--gold); color: var(--black); }
+
+    .edit-btn {
+        background: #4a3024;
+        color: var(--light-gold);
+        border: 1px solid rgba(214,168,75,.25);
+    }
+
+    .delete-btn { background: #a52a2a; color: white; }
+
+    .empty-message {
+        text-align: center;
+        padding: 38px !important;
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    /* Responsive */
+
+    @media(max-width: 1300px) {
+        .stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media(max-width: 1100px) {
+        .event-content {
+            width: calc(100% - 250px);
+            margin-left: 250px;
+            padding: 24px;
+        }
+
+        .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media(max-width: 1000px) {
+        .event-content { width: 100%; margin-left: 0; }
+    }
+
+    @media(max-width: 600px) {
+        .event-content { padding: 16px; }
+
+        .page-heading {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .page-heading h1 { font-size: 23px; }
+
+        .add-btn { width: 100%; text-align: center; }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 11px;
+        }
+
+        .stat-card { padding: 16px; }
+        .stat-card h2 { font-size: 23px; }
+        .stat-card p { font-size: 11px; }
+        .table-panel { padding: 15px; }
+        .table-heading { font-size: 18px; }
+
+        .search-form {
+            max-width: 100%;
+            flex-direction: column;
+        }
+
+        .search-form input,
+        .search-form button { width: 100%; }
+    }
+
+    @media(max-width: 360px) {
+        .event-content { padding: 11px; }
+        .stats-grid { grid-template-columns: 1fr; }
+        .stat-card h2 { font-size: 25px; }
+    }
+
+    /* Print */
+
+    @media print {
+        .no-print,
+        .admin-sidebar,
+        header,
+        footer {
+            display: none !important;
+        }
+
+        .event-content {
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: white !important;
+            color: black !important;
+            animation: none !important;
+        }
+
+        .stat-card,
+        .table-panel {
+            background: white !important;
+            color: black !important;
+            border: 1px solid #ccc !important;
+            box-shadow: none !important;
+            animation: none !important;
+        }
+
+        .stat-card h2,
+        .stat-card p,
+        .table-heading,
+        th,
+        td { color: black !important; }
+
+        table, th, td {
+            background: white !important;
+            border-color: #ccc !important;
+        }
+
+        table { min-width: 100% !important; }
+        .table-wrapper { overflow: visible !important; }
+    }
+
+    @media(prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: .01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: .01ms !important;
+        }
+    }
+</style>
+
+<main class="event-content">
+
+    <div class="page-heading">
+        <div>
+            <h1>🎉 Event Management</h1>
+            <p>Manage and monitor all Royal Hotel events from one place.</p>
+        </div>
+
+      
+    </div>
+
+    <section class="stats-grid">
+
+        <div class="stat-card stat-total">
+            <div class="stat-icon">🎊</div>
+            <p>Total Events</p>
+            <h2><%= eventTotalCount %></h2>
+        </div>
+
+        <div class="stat-card stat-upcoming">
+            <div class="stat-icon">📅</div>
+            <p>Upcoming Events</p>
+            <h2><%= eventUpcomingCount %></h2>
+        </div>
+
+        <div class="stat-card stat-ongoing">
+            <div class="stat-icon">🎤</div>
+            <p>Ongoing Events</p>
+            <h2><%= eventOngoingCount %></h2>
+        </div>
+
+        <div class="stat-card stat-completed">
+            <div class="stat-icon">✅</div>
+            <p>Completed Events</p>
+            <h2><%= eventCompletedCount %></h2>
+        </div>
+
+        <div class="stat-card stat-cancelled">
+            <div class="stat-icon">❌</div>
+            <p>Cancelled Events</p>
+            <h2><%= eventCancelledCount %></h2>
+        </div>
+
+    </section>
+
+    <div class="toolbar no-print">
+
+        <form action="/admin/events" method="GET" class="search-form">
+
+            <input
+                type="text"
+                name="search"
+                value="<%= eventSearchValue %>"
+                placeholder="🔍 Search event, ID, type, hall or status..."
+            >
+
+            <button type="submit">
+                🔍 Search
+            </button>
+
+        </form>
+
+    </div>
+
+    <section class="table-panel">
+
+        <h2 class="table-heading">📋 All Events</h2>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Event ID</th>
+                        <th>Event Name</th>
+                        <th>Event Type</th>
+                        <th>Hall</th>
+                        <th>Date</th>
+                        <th>Guests</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th class="no-print">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <% if (eventList.length > 0) { %>
+
+                        <% eventList.forEach(event => { %>
+
+                            <tr>
+
+                                <td>
+                                    <strong><%= event.eventId || '-' %></strong>
+                                </td>
+
+                                <td>🎉 <%= event.eventName || 'N/A' %></td>
+
+                                <td><%= event.eventType || 'N/A' %></td>
+
+                                <td>🏛️ <%= event.hallName || 'N/A' %></td>
+
+                                <td>
+                                    <%= event.eventDate
+                                        ? new Date(event.eventDate).toLocaleDateString('en-PK', {
+                                            day: '2-digit',
+                                            month: 'short',
+                                            year: 'numeric'
+                                        })
+                                        : '-' %>
+                                </td>
+
+                                <td>👥 <%= event.guests || 0 %></td>
+
+                                <td>
+                                    <strong>
+                                        Rs. <%= Number(event.totalAmount || 0).toLocaleString('en-PK') %>
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    <span class="status status-<%= String(event.status || 'upcoming').toLowerCase() %>">
+                                        <%= event.status || 'Upcoming' %>
+                                    </span>
+                                </td>
+
+                                <td class="no-print">
+
+                                    <div class="action-group">
+
+                                        <a
+                                            href="/admin/events/details/<%= event._id %>"
+                                            class="action-btn view-btn">
+                                            👁️ View
+                                        </a>
+
+                                        <a
+                                            href="/admin/events/edit/<%= event._id %>"
+                                            class="action-btn edit-btn">
+                                            ✏️ Edit
+                                        </a>
+
+                                        <form
+                                            action="/admin/events/delete/<%= event._id %>"
+                                            method="POST"
+                                            class="delete-form"
+                                            onsubmit="return confirm('Are you sure you want to delete this event?')">
+
+                                            <button type="submit" class="delete-btn">
+                                                🗑️ Delete
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        <% }) %>
+
+                    <% } else { %>
+
+                        <tr>
+                            <td colspan="9" class="empty-message">
+                                🎉 No events found. Click "Add New Event" to create your first event.
+                            </td>
+                        </tr>
+
+                    <% } %>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+<%- include('../../partials/footer') %>

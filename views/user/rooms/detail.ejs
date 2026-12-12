@@ -1,0 +1,553 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Room Details | Royal Hotel</title>
+
+    <style>
+        :root {
+            --black:#080808;
+            --brown:#21130F;
+            --brown-light:#382218;
+            --gold:#D6A84B;
+            --light-gold:#F4D58A;
+            --text:#E8DED0;
+            --muted:#B99C7C;
+            --border:rgba(214,168,75,.25);
+        }
+
+        * {
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+        }
+
+        body {
+            background:var(--black);
+            color:var(--text);
+            font-family:'Segoe UI',Arial,sans-serif;
+            overflow-x:hidden;
+        }
+
+        body::-webkit-scrollbar {
+            display:none;
+        }
+
+        .container {
+            width:90%;
+            max-width:1150px;
+            margin:45px auto;
+            animation:enter .7s ease both;
+        }
+
+        @keyframes enter {
+            from {
+                opacity:0;
+                transform:translateY(25px);
+            }
+
+            to {
+                opacity:1;
+                transform:translateY(0);
+            }
+        }
+
+        .heading {
+            color:var(--gold);
+            text-align:center;
+            font-size:35px;
+            margin-bottom:30px;
+            text-shadow:0 0 18px rgba(214,168,75,.4);
+        }
+
+        .detail-card {
+            display:grid;
+            grid-template-columns:1.1fr 1fr;
+            background:linear-gradient(
+                145deg,
+                var(--brown-light),
+                var(--brown)
+            );
+            border:1px solid var(--border);
+            border-radius:20px;
+            overflow:hidden;
+            box-shadow:
+                0 15px 40px rgba(0,0,0,.6),
+                0 0 20px rgba(214,168,75,.12);
+        }
+
+        .image-area {
+            min-height:430px;
+            overflow:hidden;
+        }
+
+        .image-area img {
+            width:100%;
+            height:100%;
+            min-height:430px;
+            object-fit:cover;
+            transition:.6s;
+        }
+
+        .image-area:hover img {
+            transform:scale(1.07);
+        }
+
+        .content {
+            padding:35px;
+        }
+
+        .content h2 {
+            color:var(--gold);
+            font-size:29px;
+            margin-bottom:20px;
+        }
+
+        .info {
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:13px;
+            margin:25px 0;
+        }
+
+        .info-item {
+            padding:14px;
+            border:1px solid var(--border);
+            border-radius:10px;
+            background:rgba(8,8,8,.45);
+            box-shadow:0 5px 15px rgba(0,0,0,.2);
+            transition:.3s;
+        }
+
+        .info-item:hover {
+            transform:translateY(-4px);
+            border-color:var(--gold);
+            box-shadow:0 8px 20px rgba(214,168,75,.15);
+        }
+
+        .info-item span {
+            display:block;
+            color:var(--muted);
+            font-size:12px;
+            margin-bottom:7px;
+        }
+
+        .info-item strong {
+            color:var(--light-gold);
+        }
+
+        .description {
+            color:var(--muted);
+            line-height:1.8;
+            margin:20px 0;
+        }
+
+        .price {
+            color:var(--light-gold);
+            font-size:25px;
+            font-weight:bold;
+            margin:20px 0;
+        }
+
+        .amenities {
+            color:var(--muted);
+            line-height:2;
+            margin-bottom:25px;
+        }
+
+        .btn {
+            display:inline-block;
+            padding:13px 21px;
+            margin:6px 6px 0 0;
+            text-decoration:none;
+            border:1px solid var(--gold);
+            border-radius:9px;
+            background:linear-gradient(
+                135deg,
+                var(--gold),
+                #a87924
+            );
+            color:var(--black);
+            font-weight:bold;
+            transition:.3s;
+            cursor:pointer;
+            font-family:inherit;
+            font-size:14px;
+        }
+
+        .btn:hover {
+            transform:translateY(-4px);
+            box-shadow:0 0 22px rgba(214,168,75,.5);
+            background:var(--light-gold);
+        }
+
+        .btn-outline {
+            background:transparent;
+            color:var(--gold);
+        }
+
+        .btn-outline:hover {
+            background:var(--gold);
+            color:var(--black);
+        }
+
+        .btn-print {
+            background:linear-gradient(
+                135deg,
+                #382218,
+                #21130F
+            );
+            color:var(--light-gold);
+        }
+
+        .btn-print:hover {
+            background:var(--gold);
+            color:var(--black);
+        }
+
+        /* TABLET RESPONSIVE */
+
+        @media(max-width:800px) {
+            .detail-card {
+                grid-template-columns:1fr;
+            }
+
+            .image-area,
+            .image-area img {
+                min-height:280px;
+            }
+        }
+
+        /* MOBILE RESPONSIVE */
+
+        @media(max-width:550px) {
+            .container {
+                width:94%;
+                margin:25px auto;
+            }
+
+            .content {
+                padding:22px;
+            }
+
+            .info {
+                grid-template-columns:1fr;
+            }
+
+            .heading {
+                font-size:27px;
+            }
+
+            .content h2 {
+                font-size:24px;
+            }
+
+            .price {
+                font-size:22px;
+            }
+
+            .btn {
+                width:100%;
+                text-align:center;
+                margin:7px 0;
+            }
+        }
+
+        /* PRINT ONLY ROOM INFORMATION */
+
+        @media print {
+
+            @page {
+                size:A4;
+                margin:15mm;
+            }
+
+            html,
+            body {
+                width:100% !important;
+                height:auto !important;
+                margin:0 !important;
+                padding:0 !important;
+                background:#ffffff !important;
+                color:#000000 !important;
+                overflow:visible !important;
+            }
+
+            /* Hide everything first */
+
+            body * {
+                visibility:hidden !important;
+            }
+
+            /* Show only room information */
+
+            .print-details,
+            .print-details * {
+                visibility:visible !important;
+            }
+
+            .print-details {
+                position:absolute !important;
+                top:0 !important;
+                left:0 !important;
+                width:100% !important;
+                margin:0 !important;
+                padding:0 !important;
+                background:#ffffff !important;
+                color:#000000 !important;
+                border:none !important;
+                box-shadow:none !important;
+            }
+
+            /* Hide image and all buttons */
+
+            .image-area,
+            .action-buttons,
+            .heading,
+            .navbar,
+            nav,
+            header,
+            footer {
+                display:none !important;
+            }
+
+            .container {
+                width:100% !important;
+                max-width:100% !important;
+                margin:0 !important;
+                padding:0 !important;
+                animation:none !important;
+            }
+
+            .detail-card {
+                display:block !important;
+                width:100% !important;
+                background:#ffffff !important;
+                border:none !important;
+                border-radius:0 !important;
+                box-shadow:none !important;
+                overflow:visible !important;
+            }
+
+            .content {
+                width:100% !important;
+                padding:0 !important;
+                background:#ffffff !important;
+            }
+
+            .content h2 {
+                color:#000000 !important;
+                font-size:25px !important;
+                margin-bottom:20px !important;
+                padding-bottom:12px !important;
+                border-bottom:2px solid #b18a36 !important;
+            }
+
+            .info {
+                display:grid !important;
+                grid-template-columns:1fr 1fr !important;
+                gap:12px !important;
+                margin:20px 0 !important;
+            }
+
+            .info-item {
+                background:#ffffff !important;
+                border:1px solid #cccccc !important;
+                border-radius:5px !important;
+                padding:12px !important;
+                box-shadow:none !important;
+                transform:none !important;
+                break-inside:avoid !important;
+            }
+
+            .info-item span {
+                color:#555555 !important;
+                font-size:11px !important;
+            }
+
+            .info-item strong {
+                color:#000000 !important;
+                font-size:14px !important;
+            }
+
+            .price {
+                color:#000000 !important;
+                font-size:21px !important;
+                margin:20px 0 !important;
+                padding:12px 0 !important;
+                border-top:1px solid #cccccc !important;
+                border-bottom:1px solid #cccccc !important;
+            }
+
+            .description {
+                color:#222222 !important;
+                line-height:1.7 !important;
+                margin:15px 0 !important;
+                font-size:13px !important;
+            }
+
+            .content h3 {
+                color:#000000 !important;
+                margin-bottom:10px !important;
+            }
+
+            .amenities {
+                color:#222222 !important;
+                line-height:1.8 !important;
+                font-size:13px !important;
+            }
+
+            .info-item:hover {
+                transform:none !important;
+                box-shadow:none !important;
+            }
+
+            a,
+            button {
+                display:none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <%- include('../partials/navbar') %>
+
+    <main class="container">
+
+        <h1 class="heading">
+            Luxury Room Details
+        </h1>
+
+        <section class="detail-card">
+
+            <!-- ROOM IMAGE (SCREEN ONLY) -->
+
+            <div class="image-area">
+                <img
+                    src="<%= room.imageUrl || 'https://images.unsplash.com/photo-1611892440504-42a792e24d32' %>"
+                    alt="<%= room.roomType %> Room"
+                    onerror="this.src='https://images.unsplash.com/photo-1611892440504-42a792e24d32'">
+            </div>
+
+            <!-- ROOM INFORMATION -->
+
+            <div class="content print-details">
+
+                <h2>
+                    <%= room.roomType %> Room
+                </h2>
+
+                <div class="info">
+
+                    <div class="info-item">
+                        <span>Room Number</span>
+                        <strong>
+                            <%= room.roomNumber %>
+                        </strong>
+                    </div>
+
+                    <div class="info-item">
+                        <span>Floor</span>
+                        <strong>
+                            <%= room.floor || 'N/A' %>
+                        </strong>
+                    </div>
+
+                    <div class="info-item">
+                        <span>Bed Type</span>
+                        <strong>
+                            <%= room.bedType || 'N/A' %>
+                        </strong>
+                    </div>
+
+                    <div class="info-item">
+                        <span>Guest Capacity</span>
+                        <strong>
+                            <%= room.capacity || 1 %>
+                        </strong>
+                    </div>
+
+                    <div class="info-item">
+                        <span>Room Status</span>
+                        <strong>
+                            <%= room.status %>
+                        </strong>
+                    </div>
+
+                </div>
+
+                <p class="price">
+                    Rs. <%= Number(room.pricePerNight || 0).toLocaleString() %> / Night
+                </p>
+
+                <p class="description">
+                    <%= room.description || 'Enjoy a luxurious and comfortable stay at Royal Hotel.' %>
+                </p>
+
+                <h3 style="color:var(--gold);margin-bottom:10px;">
+                    Room Amenities
+                </h3>
+
+                <div class="amenities">
+
+                    <% if (room.amenities && room.amenities.length) { %>
+
+                        <% room.amenities.forEach(item => { %>
+
+                            <span>
+                                ✦ <%= item %> &nbsp;
+                            </span>
+
+                        <% }) %>
+
+                    <% } else { %>
+
+                        <span>
+                            Standard room facilities available.
+                        </span>
+
+                    <% } %>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ACTION BUTTONS (SCREEN ONLY) -->
+
+        <div class="action-buttons">
+
+            <% if (room.status === 'Available') { %>
+
+                <a
+                    href="/user/rooms/book/<%= room._id %>"
+                    class="btn">
+                    🛎️ Book This Room
+                </a>
+
+            <% } %>
+
+            <a
+                href="/user/rooms"
+                class="btn btn-outline">
+                ← Back to Rooms
+            </a>
+
+            <button
+                type="button"
+                class="btn btn-print"
+                onclick="window.print()">
+                🖨️ Print Details
+            </button>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

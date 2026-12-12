@@ -1,0 +1,817 @@
+
+<%
+    const sidebarCurrentPath =
+        typeof currentPath !== 'undefined' ? currentPath : '';
+%>
+
+<style>
+    :root {
+        --sidebar-width: 280px;
+        --sidebar-black: #080808;
+        --sidebar-brown: #21130F;
+        --sidebar-gold: #D6A84B;
+        --sidebar-light-gold: #F4D58A;
+        --sidebar-text: #E8DED0;
+        --sidebar-muted: #B99C7C;
+        --sidebar-border: rgba(214,168,75,.25);
+    }
+
+    .admin-sidebar,
+    .admin-sidebar *,
+    .mobile-menu-btn,
+    .sidebar-overlay {
+        box-sizing: border-box;
+    }
+
+    /* MAIN SIDEBAR */
+    .admin-sidebar {
+        width: var(--sidebar-width);
+        min-width: var(--sidebar-width);
+        height: 100vh;
+        height: 100dvh;
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        padding: 22px 14px;
+        overflow-x: hidden;
+        overflow-y: auto;
+        background: var(--sidebar-black);
+        border-right: 1px solid var(--sidebar-border);
+        animation: sidebarEnter .5s ease both;
+        transition: background .3s ease, transform .35s ease;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .admin-sidebar::-webkit-scrollbar {
+        display: none;
+    }
+
+    @keyframes sidebarEnter {
+        from {
+            opacity: 0;
+            transform: translateX(-25px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    /* LOGO */
+    .sidebar-logo {
+        width: 100%;
+        flex-shrink: 0;
+        margin: 0 0 18px;
+        padding: 8px 5px 22px;
+        text-align: center;
+        border-bottom: 1px solid var(--sidebar-border);
+    }
+
+    .sidebar-logo a {
+        display: inline-block;
+        max-width: 100%;
+        color: var(--sidebar-light-gold);
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .sidebar-logo p {
+        margin: 7px 0 0;
+        color: var(--sidebar-muted);
+        font-size: 10px;
+        letter-spacing: 2px;
+    }
+
+    /* MENU CONTAINER */
+    .sidebar-menu {
+        display: flex;
+        flex: 1 0 auto;
+        flex-direction: column;
+        gap: 7px;
+        width: 100%;
+        min-width: 0;
+    }
+
+    /* MENU HEADINGS */
+    .sidebar-heading {
+        width: 100%;
+        padding: 12px 12px 7px;
+        color: var(--sidebar-muted);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        line-height: 1.5;
+    }
+
+    /* ALL LINKS - SAME DESIGN */
+    .sidebar-menu a,
+    .sidebar-bottom a {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        min-width: 0;
+        min-height: 43px;
+        flex-shrink: 0;
+        padding: 10px 13px;
+        overflow: hidden;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--sidebar-text);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.5;
+        text-decoration: none;
+        text-align: left;
+        white-space: normal;
+        transition: background .3s ease,
+                    color .3s ease,
+                    transform .3s ease,
+                    box-shadow .3s ease,
+                    border-color .3s ease;
+    }
+
+    /* SAME EMOJI SIZE */
+    .sidebar-menu a .menu-icon,
+    .sidebar-bottom a .menu-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        min-width: 22px;
+        height: 22px;
+        flex: 0 0 22px;
+        font-size: 16px;
+        line-height: 1;
+        text-align: center;
+    }
+
+    /* SAME TEXT ALIGNMENT */
+    .sidebar-menu a span:last-child,
+    .sidebar-bottom a span:last-child {
+        display: block;
+        flex: 1;
+        min-width: 0;
+        font-size: 12px;
+        font-weight: inherit;
+        line-height: 1.5;
+    }
+
+    /* SHINE ANIMATION */
+    .sidebar-menu a::before,
+    .sidebar-bottom a::before {
+        content: '';
+        position: absolute;
+        inset: 0 auto 0 -110%;
+        width: 100%;
+        pointer-events: none;
+        background: linear-gradient(
+            90deg,
+            transparent,
+            rgba(255,255,255,.13),
+            transparent
+        );
+        transition: left .55s ease;
+    }
+
+    .sidebar-menu a:hover::before,
+    .sidebar-bottom a:hover::before {
+        left: 110%;
+    }
+
+    /* HOVER */
+    .sidebar-menu a:hover,
+    .sidebar-bottom a:hover {
+        background: var(--sidebar-brown);
+        border-color: rgba(214,168,75,.35);
+        color: var(--sidebar-light-gold);
+        transform: translateX(4px);
+        box-shadow: 0 5px 15px rgba(214,168,75,.12);
+    }
+
+    /* ACTIVE LINK */
+    .sidebar-menu a.active,
+    .sidebar-bottom a.active {
+        background: var(--sidebar-gold);
+        border-color: var(--sidebar-gold);
+        color: #080808;
+        font-weight: 700;
+        box-shadow: 0 4px 14px rgba(214,168,75,.22);
+    }
+
+    /* BOTTOM MENU */
+    .sidebar-bottom {
+        display: flex;
+        flex-shrink: 0;
+        flex-direction: column;
+        gap: 7px;
+        width: 100%;
+        margin-top: 20px;
+        padding-top: 16px;
+        border-top: 1px solid var(--sidebar-border);
+    }
+
+    /* CLOSE BUTTON */
+    .sidebar-close {
+        display: none;
+        position: absolute;
+        top: 13px;
+        right: 13px;
+        z-index: 10;
+        align-items: center;
+        justify-content: center;
+        width: 35px;
+        height: 35px;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--sidebar-light-gold);
+        font-size: 24px;
+        cursor: pointer;
+    }
+
+    .sidebar-close:hover {
+        background: rgba(214,168,75,.15);
+    }
+
+    /* DASHBOARD CONTROLLED LIGHT MODE */
+    html[data-theme="light"] .admin-sidebar {
+        background: #fff;
+        border-right-color: rgba(0,0,0,.13);
+    }
+
+    html[data-theme="light"] .sidebar-logo {
+        border-bottom-color: rgba(0,0,0,.13);
+    }
+
+    html[data-theme="light"] .sidebar-logo a {
+        color: #080808;
+    }
+
+    html[data-theme="light"] .sidebar-logo p,
+    html[data-theme="light"] .sidebar-heading {
+        color: #725A35;
+    }
+
+    html[data-theme="light"] .sidebar-menu a,
+    html[data-theme="light"] .sidebar-bottom a {
+        color: #21130F;
+    }
+
+    html[data-theme="light"] .sidebar-menu a:hover,
+    html[data-theme="light"] .sidebar-bottom a:hover {
+        background: var(--sidebar-brown);
+        color: var(--sidebar-light-gold);
+    }
+
+    html[data-theme="light"] .sidebar-menu a.active,
+    html[data-theme="light"] .sidebar-bottom a.active {
+        background: var(--sidebar-gold);
+        border-color: var(--sidebar-gold);
+        color: #080808;
+    }
+
+    html[data-theme="light"] .sidebar-bottom {
+        border-top-color: rgba(0,0,0,.13);
+    }
+
+    html[data-theme="light"] .sidebar-close {
+        color: #080808;
+    }
+
+    /* MOBILE HAMBURGER */
+    .mobile-menu-btn {
+        display: none;
+        position: fixed;
+        top: 15px;
+        left: 15px;
+        z-index: 10001;
+        align-items: center;
+        justify-content: center;
+        width: 45px;
+        height: 45px;
+        border: 1px solid var(--sidebar-gold);
+        border-radius: 10px;
+        background: var(--sidebar-brown);
+        color: #fff;
+        font-size: 25px;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(0,0,0,.2);
+        transition: transform .25s ease, box-shadow .25s ease;
+    }
+
+    .mobile-menu-btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 5px 18px rgba(214,168,75,.25);
+    }
+
+    html[data-theme="light"] .mobile-menu-btn {
+        background: #fff;
+        color: #080808;
+    }
+
+    html[data-theme="dark"] .mobile-menu-btn {
+        background: var(--sidebar-brown);
+        color: #fff;
+    }
+
+    .sidebar-overlay {
+        display: none;
+    }
+
+    /* TABLET */
+    @media (max-width: 1024px) and (min-width: 751px) {
+        :root {
+            --sidebar-width: 250px;
+        }
+
+        .admin-sidebar {
+            padding: 20px 12px;
+        }
+
+        .sidebar-logo a {
+            font-size: 20px;
+        }
+
+        .sidebar-menu a,
+        .sidebar-bottom a {
+            gap: 10px;
+            padding: 10px 11px;
+            font-size: 11.5px;
+        }
+
+        .sidebar-menu a span:last-child,
+        .sidebar-bottom a span:last-child {
+            font-size: 11.5px;
+        }
+
+        .sidebar-heading {
+            font-size: 9px;
+        }
+    }
+
+    /* MOBILE */
+    @media (max-width: 750px) {
+        .mobile-menu-btn {
+            display: flex;
+        }
+
+        .admin-sidebar {
+            width: 280px;
+            min-width: 280px;
+            max-width: 85vw;
+            height: 100vh;
+            height: 100dvh;
+            padding: 20px 14px max(20px, env(safe-area-inset-bottom));
+            transform: translateX(-105%);
+            visibility: hidden;
+            z-index: 9999;
+            animation: none;
+            transition: transform .35s ease, visibility .35s ease;
+        }
+
+        .admin-sidebar.show {
+            transform: translateX(0);
+            visibility: visible;
+        }
+
+        .sidebar-close {
+            display: flex;
+        }
+
+        .sidebar-logo {
+            padding-top: 35px;
+            padding-bottom: 19px;
+            margin-bottom: 14px;
+        }
+
+        .sidebar-logo a {
+            font-size: 21px;
+        }
+
+        .sidebar-logo p {
+            font-size: 9px;
+            letter-spacing: 1.5px;
+        }
+
+        .sidebar-menu {
+            gap: 6px;
+        }
+
+        .sidebar-heading {
+            padding: 12px 10px 7px;
+        }
+
+        .sidebar-menu a,
+        .sidebar-bottom a {
+            min-height: 42px;
+            padding: 10px 12px;
+            gap: 11px;
+            font-size: 12px;
+        }
+
+        .sidebar-bottom {
+            margin-top: 18px;
+            padding-top: 14px;
+        }
+
+        .sidebar-overlay {
+            display: block;
+            position: fixed;
+            inset: 0;
+            z-index: 9998;
+            background: rgba(0,0,0,.65);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity .35s ease, visibility .35s ease;
+        }
+
+        .sidebar-overlay.show {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        body.sidebar-open {
+            overflow: hidden;
+        }
+    }
+
+    /* SMALL MOBILE */
+    @media (max-width: 380px) {
+        .admin-sidebar {
+            width: 270px;
+            min-width: 270px;
+            max-width: 88vw;
+            padding-left: 12px;
+            padding-right: 12px;
+        }
+
+        .sidebar-logo a {
+            font-size: 19px;
+        }
+
+        .sidebar-menu a,
+        .sidebar-bottom a {
+            padding: 9px 10px;
+            gap: 9px;
+            font-size: 11px;
+        }
+
+        .sidebar-menu a span:last-child,
+        .sidebar-bottom a span:last-child {
+            font-size: 11px;
+        }
+
+        .sidebar-heading {
+            font-size: 9px;
+        }
+
+        .mobile-menu-btn {
+            width: 42px;
+            height: 42px;
+            font-size: 23px;
+        }
+    }
+
+    @media (max-width: 300px) {
+        .admin-sidebar {
+            width: 88vw;
+            min-width: 0;
+            padding-left: 9px;
+            padding-right: 9px;
+        }
+
+        .sidebar-logo a {
+            font-size: 17px;
+        }
+
+        .sidebar-menu a,
+        .sidebar-bottom a {
+            gap: 8px;
+            font-size: 10px;
+        }
+
+        .sidebar-menu a span:last-child,
+        .sidebar-bottom a span:last-child {
+            font-size: 10px;
+        }
+    }
+
+    /* ACCESSIBILITY */
+    @media (prefers-reduced-motion: reduce) {
+        .admin-sidebar,
+        .admin-sidebar *,
+        .sidebar-overlay,
+        .mobile-menu-btn {
+            animation-duration: .01ms !important;
+            transition-duration: .01ms !important;
+        }
+    }
+</style>
+
+<!-- MOBILE HAMBURGER BUTTON -->
+<button
+    type="button"
+    class="mobile-menu-btn"
+    id="mobileMenuBtn"
+    onclick="toggleAdminSidebar()"
+    aria-label="Open sidebar"
+    aria-expanded="false">
+    ☰
+</button>
+
+<!-- ADMIN SIDEBAR -->
+<aside class="admin-sidebar" id="adminSidebar">
+
+    <!-- CLOSE BUTTON -->
+    <button
+        type="button"
+        class="sidebar-close"
+        onclick="closeAdminSidebar()"
+        aria-label="Close sidebar">
+        ×
+    </button>
+
+    <!-- LOGO -->
+    <div class="sidebar-logo">
+        <a href="/admin">♛ ROYAL HOTEL</a>
+        <p>ADMINISTRATION PANEL</p>
+    </div>
+
+    <!-- MAIN MENU -->
+    <nav class="sidebar-menu">
+
+        <div class="sidebar-heading">MAIN MENU</div>
+
+        <a href="/admin"
+           class="<%= sidebarCurrentPath === '/admin' ? 'active' : '' %>">
+            <span class="menu-icon">📊</span>
+            <span>Dashboard</span>
+        </a>
+
+        <div class="sidebar-heading">HOTEL MANAGEMENT</div>
+
+        <a href="/admin/rooms"
+           class="<%= sidebarCurrentPath.startsWith('/admin/rooms') ? 'active' : '' %>">
+            <span class="menu-icon">🛏️</span>
+            <span>Rooms</span>
+        </a>
+
+        <a href="/admin/room-categories"
+           class="<%= sidebarCurrentPath.startsWith('/admin/room-categories') ? 'active' : '' %>">
+            <span class="menu-icon">🗂️</span>
+            <span>Room Categories</span>
+        </a>
+
+        <a href="/admin/bookings"
+           class="<%= sidebarCurrentPath.startsWith('/admin/bookings') ? 'active' : '' %>">
+            <span class="menu-icon">📅</span>
+            <span>Bookings</span>
+        </a>
+
+        <a href="/admin/housekeeping"
+           class="<%= sidebarCurrentPath.startsWith('/admin/housekeeping') ? 'active' : '' %>">
+            <span class="menu-icon">🧹</span>
+            <span>Housekeeping</span>
+        </a>
+
+        <a href="/admin/laundry"
+           class="<%= sidebarCurrentPath.startsWith('/admin/laundry') ? 'active' : '' %>">
+            <span class="menu-icon">🧺</span>
+            <span>Laundry</span>
+        </a>
+
+        <a href="/admin/kitchen"
+           class="<%= sidebarCurrentPath.startsWith('/admin/kitchen') ? 'active' : '' %>">
+            <span class="menu-icon">👨‍🍳</span>
+            <span>Kitchen Dashboard</span>
+        </a>
+
+        <a href="/admin/customers"
+           class="<%= sidebarCurrentPath.startsWith('/admin/customers') ? 'active' : '' %>">
+            <span class="menu-icon">👥</span>
+            <span>Customers</span>
+        </a>
+
+        <div class="sidebar-heading">STAFF MANAGEMENT</div>
+
+        <a href="/admin/employees"
+           class="<%= sidebarCurrentPath.startsWith('/admin/employees') ? 'active' : '' %>">
+            <span class="menu-icon">👨‍💼</span>
+            <span>Employees</span>
+        </a>
+
+        <a href="/admin/departments"
+           class="<%= sidebarCurrentPath.startsWith('/admin/departments') ? 'active' : '' %>">
+            <span class="menu-icon">🏢</span>
+            <span>Departments</span>
+        </a>
+
+        <!-- <a href="/admin/attendance"
+           class="<%= sidebarCurrentPath.startsWith('/admin/attendance') ? 'active' : '' %>">
+            <span class="menu-icon">📝</span>
+            <span>Attendance</span>
+        </a> -->
+
+        <div class="sidebar-heading">SERVICES</div>
+
+        <a href="/admin/food-orders"
+           class="<%= sidebarCurrentPath.startsWith('/admin/food-orders') ? 'active' : '' %>">
+            <span class="menu-icon">🍽️</span>
+            <span>Food Orders</span>
+        </a>
+
+        <a href="/admin/food-categories"
+           class="<%= sidebarCurrentPath.startsWith('/admin/food-categories') ? 'active' : '' %>">
+            <span class="menu-icon">🥗</span>
+            <span>Food Categories</span>
+        </a>
+
+        <a href="/admin/food-items"
+           class="<%= sidebarCurrentPath.startsWith('/admin/food-items') ? 'active' : '' %>">
+            <span class="menu-icon">🍔</span>
+            <span>Food Items</span>
+        </a>
+
+        <a href="/admin/facilities"
+           class="<%= sidebarCurrentPath.startsWith('/admin/facilities') ? 'active' : '' %>">
+            <span class="menu-icon">🏊</span>
+            <span>Facilities</span>
+        </a>
+
+        <a href="/admin/events"
+           class="<%= sidebarCurrentPath.startsWith('/admin/events') ? 'active' : '' %>">
+            <span class="menu-icon">🎉</span>
+            <span>Events</span>
+        </a>
+
+        <div class="sidebar-heading">FINANCE &amp; REPORTS</div>
+
+        <a href="/admin/payments"
+           class="<%= sidebarCurrentPath.startsWith('/admin/payments') ? 'active' : '' %>">
+            <span class="menu-icon">💳</span>
+            <span>Payments</span>
+        </a>
+
+        <a href="/admin/parking"
+           class="<%= sidebarCurrentPath.startsWith('/admin/parking') ? 'active' : '' %>">
+            <span class="menu-icon">🅿️</span>
+            <span>Parking Orders</span>
+        </a>
+
+        <a href="/admin/expenses"
+           class="<%= sidebarCurrentPath.startsWith('/admin/expenses') ? 'active' : '' %>">
+            <span class="menu-icon">💸</span>
+            <span>Expenses</span>
+        </a>
+
+        <a href="/admin/salaries"
+           class="<%= sidebarCurrentPath.startsWith('/admin/salaries') ? 'active' : '' %>">
+            <span class="menu-icon">💰</span>
+            <span>Salary Management</span>
+        </a>
+
+        <a href="/admin/maintenance"
+           class="<%= sidebarCurrentPath.startsWith('/admin/maintenance') ? 'active' : '' %>">
+            <span class="menu-icon">🔧</span>
+            <span>Maintenance</span>
+        </a>
+
+        <a href="/admin/suppliers"
+           class="<%= sidebarCurrentPath.startsWith('/admin/suppliers') ? 'active' : '' %>">
+            <span class="menu-icon">🚚</span>
+            <span>Suppliers</span>
+        </a>
+
+     
+
+        <a href="/admin/reports"
+           class="<%= sidebarCurrentPath.startsWith('/admin/reports') ? 'active' : '' %>">
+            <span class="menu-icon">📈</span>
+            <span>Reports</span>
+        </a>
+
+    </nav>
+
+    <!-- BOTTOM MENU -->
+    <div class="sidebar-bottom">
+
+        <a href="/admin/profile"
+           class="<%= sidebarCurrentPath.startsWith('/admin/profile') ? 'active' : '' %>">
+            <span class="menu-icon">👤</span>
+            <span>Profile</span>
+        </a>
+
+        <a href="/admin/settings"
+           class="<%= sidebarCurrentPath.startsWith('/admin/settings') ? 'active' : '' %>">
+            <span class="menu-icon">⚙️</span>
+            <span>Settings</span>
+        </a>
+
+    </div>
+
+</aside>
+
+<!-- MOBILE OVERLAY -->
+<div
+    class="sidebar-overlay"
+    id="sidebarOverlay"
+    onclick="closeAdminSidebar()">
+</div>
+
+<!-- SIDEBAR JAVASCRIPT -->
+<script>
+    function toggleAdminSidebar() {
+        const sidebar = document.getElementById('adminSidebar');
+
+        if (!sidebar) return;
+
+        if (sidebar.classList.contains('show')) {
+            closeAdminSidebar();
+        } else {
+            openAdminSidebar();
+        }
+    }
+
+    function openAdminSidebar() {
+        const sidebar = document.getElementById('adminSidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        const button = document.getElementById('mobileMenuBtn');
+
+        if (!sidebar || window.innerWidth > 750) return;
+
+        sidebar.classList.add('show');
+
+        if (overlay) {
+            overlay.classList.add('show');
+        }
+
+        document.body.classList.add('sidebar-open');
+
+        if (button) {
+            button.innerHTML = '×';
+            button.setAttribute('aria-label', 'Close sidebar');
+            button.setAttribute('aria-expanded', 'true');
+        }
+    }
+
+    function closeAdminSidebar() {
+        const sidebar = document.getElementById('adminSidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        const button = document.getElementById('mobileMenuBtn');
+
+        if (sidebar) {
+            sidebar.classList.remove('show');
+        }
+
+        if (overlay) {
+            overlay.classList.remove('show');
+        }
+
+        document.body.classList.remove('sidebar-open');
+
+        if (button) {
+            button.innerHTML = '☰';
+            button.setAttribute('aria-label', 'Open sidebar');
+            button.setAttribute('aria-expanded', 'false');
+        }
+    }
+
+    /* CLOSE WITH ESCAPE */
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            closeAdminSidebar();
+        }
+    });
+
+    /* CLOSE ON DESKTOP RESIZE */
+    window.addEventListener('resize', function() {
+        if (window.innerWidth > 750) {
+            closeAdminSidebar();
+        }
+    });
+
+    /* CLOSE AFTER CLICKING A MOBILE LINK */
+    document.querySelectorAll('#adminSidebar .sidebar-menu a, #adminSidebar .sidebar-bottom a')
+        .forEach(function(link) {
+            link.addEventListener('click', function() {
+                if (window.innerWidth <= 750) {
+                    closeAdminSidebar();
+                }
+            });
+        });
+</script>

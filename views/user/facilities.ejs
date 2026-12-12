@@ -1,0 +1,300 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= typeof title !== 'undefined' ? title : 'Facilities | Royal Hotel' %></title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --black:#080808;
+            --brown:#21130F;
+            --brown-light:#382218;
+            --gold:#D6A84B;
+            --light-gold:#F4D58A;
+            --text:#E8DED0;
+            --muted:#B99C7C;
+            --border:rgba(214,168,75,.25);
+            --shadow:0 12px 35px rgba(33,19,15,.65);
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        html { scroll-behavior:smooth; scrollbar-width:none; }
+        html::-webkit-scrollbar,
+        body::-webkit-scrollbar { display:none; }
+
+        body {
+            background:var(--black);
+            color:var(--text);
+            font-family:'Poppins',sans-serif;
+            overflow-x:hidden;
+        }
+
+        a { text-decoration:none; color:inherit; }
+        .container { width:min(1150px,92%); margin:auto; }
+
+        .hero {
+            min-height:320px;
+            display:flex;
+            align-items:center;
+            text-align:center;
+            background:
+                radial-gradient(circle,rgba(214,168,75,.15),transparent 45%),
+                linear-gradient(120deg,var(--black),var(--brown));
+            border-bottom:1px solid var(--border);
+        }
+
+        .hero-content { width:100%; animation:rise .8s ease both; }
+        .eyebrow { color:var(--gold); font-size:11px; letter-spacing:3px; }
+
+        .hero h1 {
+            color:#fff;
+            font:700 clamp(38px,6vw,60px) 'Playfair Display',serif;
+            margin:15px 0;
+        }
+
+        .hero h1 span { color:var(--gold); }
+        .hero p { color:var(--muted); font-size:13px; line-height:1.9; }
+
+        .section { padding:75px 0; }
+        .section-title { text-align:center; margin-bottom:40px; }
+
+        .section-title small {
+            color:var(--gold);
+            font-size:11px;
+            letter-spacing:3px;
+        }
+
+        .section-title h2 {
+            color:#fff;
+            font:700 clamp(28px,4vw,40px) 'Playfair Display',serif;
+            margin-top:12px;
+        }
+
+        .facility-grid {
+            display:grid;
+            grid-template-columns:repeat(3,1fr);
+            gap:22px;
+        }
+
+        .facility-card {
+            display:block;
+            padding:30px 24px;
+            min-height:225px;
+            background:linear-gradient(145deg,var(--brown),#100b08);
+            border:1px solid var(--border);
+            border-radius:13px;
+            box-shadow:var(--shadow);
+            transition:.35s ease;
+            position:relative;
+            overflow:hidden;
+        }
+
+        .facility-card:hover {
+            transform:translateY(-8px);
+            border-color:var(--gold);
+            box-shadow:0 15px 35px rgba(214,168,75,.2);
+        }
+
+        .facility-icon {
+            width:55px;
+            height:55px;
+            display:grid;
+            place-items:center;
+            background:rgba(214,168,75,.12);
+            border:1px solid var(--border);
+            border-radius:12px;
+            font-size:27px;
+            margin-bottom:19px;
+            transition:.3s;
+        }
+
+        .facility-card:hover .facility-icon {
+            background:var(--gold);
+            transform:rotate(-7deg) scale(1.08);
+        }
+
+        .facility-card h3 {
+            color:var(--light-gold);
+            font:600 21px 'Playfair Display',serif;
+            margin-bottom:11px;
+        }
+
+        .facility-card p {
+            color:var(--muted);
+            font-size:12px;
+            line-height:1.9;
+        }
+
+        .card-action {
+            display:inline-block;
+            margin-top:15px;
+            color:var(--gold);
+            font-size:11px;
+            font-weight:600;
+            letter-spacing:1px;
+            transition:.3s;
+        }
+
+        .facility-card:hover .card-action {
+            color:var(--light-gold);
+            letter-spacing:1.5px;
+        }
+
+        .facility-note {
+            margin-top:35px;
+            padding:28px;
+            text-align:center;
+            border:1px solid var(--border);
+            border-radius:12px;
+            background:linear-gradient(120deg,var(--brown),#100b08);
+        }
+
+        .facility-note h3 {
+            color:var(--light-gold);
+            font:600 25px 'Playfair Display',serif;
+            margin-bottom:10px;
+        }
+
+        .facility-note p {
+            color:var(--muted);
+            font-size:12px;
+            line-height:1.9;
+        }
+
+        .reveal {
+            opacity:0;
+            transform:translateY(25px);
+            transition:.7s ease;
+        }
+
+        .reveal.visible { opacity:1; transform:translateY(0); }
+
+        @keyframes rise {
+            from { opacity:0; transform:translateY(25px); }
+            to { opacity:1; transform:translateY(0); }
+        }
+
+        @media(max-width:850px) {
+            .facility-grid { grid-template-columns:repeat(2,1fr); }
+        }
+
+        @media(max-width:550px) {
+            .facility-grid { grid-template-columns:1fr; }
+            .section { padding:55px 0; }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            *,*::before,*::after {
+                animation-duration:.01ms!important;
+                transition-duration:.01ms!important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <%- include('./partials/navbar') %>
+
+    <section class="hero">
+        <div class="container hero-content">
+            <span class="eyebrow">COMFORT & CONVENIENCE</span>
+            <h1>Our <span>Facilities</span></h1>
+            <p>Explore the facilities designed to make your visit comfortable and enjoyable.</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+
+            <div class="section-title reveal">
+                <small>EXPLORE ROYAL HOTEL</small>
+                <h2>Facilities & Amenities</h2>
+            </div>
+
+            <div class="facility-grid">
+
+                <div class="facility-card reveal">
+                    <div class="facility-icon">🛏️</div>
+                    <h3>Luxury Accommodation</h3>
+                    <p>Comfortable room options designed for a relaxing hotel stay.</p>
+                </div>
+
+                <div class="facility-card reveal">
+                    <div class="facility-icon">🍽️</div>
+                    <h3>Restaurant & Dining</h3>
+                    <p>Explore dining options and food selections available at our hotel.</p>
+                </div>
+
+                <div class="facility-card reveal">
+                    <div class="facility-icon">🎉</div>
+                    <h3>Event Spaces</h3>
+                    <p>Discover spaces and arrangements for gatherings and special occasions.</p>
+                </div>
+
+                <div class="facility-card reveal">
+                    <div class="facility-icon">🚐</div>
+                    <h3>Transport Service</h3>
+                    <p>Explore available transport options for your travel needs.</p>
+                </div>
+
+                <div class="facility-card reveal">
+                    <div class="facility-icon">🛎️</div>
+                    <h3>Guest Assistance</h3>
+                    <p>Our team aims to make your hotel experience smooth and welcoming.</p>
+                </div>
+
+                <div class="facility-card reveal">
+                    <div class="facility-icon">✨</div>
+                    <h3>Special Packages</h3>
+                    <p>Check our offers for available packages and special experiences.</p>
+                </div>
+
+                <!-- ROOM SERVICE CARD -->
+                <button class="facility-card reveal">
+                    <div class="facility-icon">🍛</div>
+                    <h3>Room Service</h3>
+                    <p>Order delicious food directly to your room and enjoy convenient in-room dining at Royal Hotel.</p>
+                   
+                </button>
+
+            </div>
+
+            <!-- MY BOOKING -->
+   <div class="service-card reveal">
+    <div class="service-icon">📋</div>
+    <h3>My Booking</h3>
+    <p>View your reservation details, check your booking status and access your booking confirmation.</p>
+  
+    </div>
+
+            <div class="facility-note reveal">
+                <h3>Enjoy Your Stay at Royal Hotel</h3>
+                <p>For questions about facilities or availability, please contact our team.</p>
+            </div>
+
+        </div>
+    </section>
+
+    <script>
+        const facilityObserver = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    facilityObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12 });
+
+        document.querySelectorAll('.reveal').forEach(el => {
+            facilityObserver.observe(el);
+        });
+    </script>
+
+</body>
+</html>

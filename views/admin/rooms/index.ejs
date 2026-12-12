@@ -1,0 +1,189 @@
+
+<%- include('../../partials/sidebar') %>
+
+<style>
+:root{
+    --bg:#080808;--card:#1b120d;--text:#fff;--muted:#b9a99b;
+    --brown:#100b08;--gold:#d6a84b;--light-gold:#f4d58a;
+    --border:rgba(214,168,75,.25);--table-head:#100b08;
+    --input-bg:#100b08;--shadow:0 8px 25px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;scrollbar-width:none!important;-ms-overflow-style:none!important}
+*::-webkit-scrollbar{display:none!important;width:0;height:0}
+html,body{margin:0;min-height:100%;background:var(--bg)!important;color:var(--text)!important;font-family:"Segoe UI",Arial,sans-serif}
+.rooms-page{width:calc(100% - 280px);margin-left:280px;padding:30px;min-height:100vh;background:radial-gradient(ellipse at top right,rgba(214,168,75,.07),transparent 38%),var(--bg);animation:pageReveal .8s ease both}
+@keyframes pageReveal{from{opacity:0;transform:translateY(25px) scale(.99);filter:blur(4px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:27px;animation:headingReveal .7s ease both}
+@keyframes headingReveal{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
+.heading h1{position:relative;display:inline-block;color:var(--light-gold);font-size:28px;font-weight:750;margin:0 0 12px;background:linear-gradient(90deg,var(--gold),var(--light-gold),#fff,var(--gold));background-size:220%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:goldShimmer 5s linear infinite}
+@keyframes goldShimmer{to{background-position:220% center}}
+.heading h1:after{content:"";position:absolute;left:0;bottom:-7px;width:65%;height:2px;background:linear-gradient(90deg,var(--gold),transparent);animation:underlineReveal 1s ease both}
+@keyframes underlineReveal{from{width:0}to{width:65%}}
+.heading p{color:var(--muted);font-size:13px;margin:0}
+.heading-icon{display:flex;align-items:center;gap:12px}
+.icon-box{width:48px;height:48px;flex-shrink:0;border-radius:12px;display:grid;place-items:center;font-size:24px;background:linear-gradient(145deg,#1b120d,#100b08);border:1px solid var(--border);box-shadow:0 5px 18px rgba(214,168,75,.13);animation:iconGlow 3s ease-in-out infinite}
+@keyframes iconGlow{50%{box-shadow:0 0 24px rgba(214,168,75,.28);transform:translateY(-2px)}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;border:1px solid transparent;border-radius:7px;padding:9px 12px;font-weight:750;font-size:11px;cursor:pointer;transition:all .3s;white-space:nowrap}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--light-gold));color:#100b08;border-color:var(--gold)}
+.btn-gold:hover{transform:translateY(-3px);box-shadow:0 7px 20px rgba(214,168,75,.25)}
+.btn-edit{background:rgba(214,168,75,.15);color:var(--light-gold);border-color:rgba(214,168,75,.3)}
+.btn-delete{background:rgba(196,59,59,.15);color:#ffaaaa;border-color:rgba(196,59,59,.3)}
+.btn-detail{background:#100b08;color:var(--light-gold);border-color:var(--border)}
+.btn-edit:hover,.btn-delete:hover,.btn-detail:hover{transform:translateY(-3px);filter:brightness(1.2);box-shadow:0 5px 13px rgba(0,0,0,.25)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:25px}
+.stat{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(145deg,#1b120d,#100b08);border:1px solid var(--border);border-radius:12px;padding:21px;box-shadow:var(--shadow);transition:.35s;animation:cardReveal .7s ease both}
+.stat:nth-child(2){animation-delay:.1s}.stat:nth-child(3){animation-delay:.2s}.stat:nth-child(4){animation-delay:.3s}
+@keyframes cardReveal{from{opacity:0;transform:translateY(25px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.stat:before{content:"";position:absolute;z-index:-1;width:125px;height:125px;right:-55px;top:-60px;border-radius:50%;background:radial-gradient(circle,rgba(214,168,75,.16),transparent 70%);transition:.5s}
+.stat:after{content:"";position:absolute;z-index:-1;top:-100%;left:-70%;width:50%;height:300%;transform:rotate(25deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.045),transparent);transition:left .7s}
+.stat:hover{transform:translateY(-7px) scale(1.015);border-color:var(--gold);box-shadow:0 13px 30px rgba(214,168,75,.14)}
+.stat:hover:before{transform:scale(1.7)}.stat:hover:after{left:130%}
+.stat small{display:block;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;font-size:11px;font-weight:650}
+.stat strong{display:block;color:var(--light-gold);font-size:27px;margin-top:11px;font-weight:750}
+.stat-icon{position:absolute;right:17px;bottom:15px;font-size:26px;opacity:.75;transition:.4s}
+.stat:hover .stat-icon{transform:rotate(12deg) scale(1.2)}
+.panel{background:linear-gradient(145deg,#1b120d,#100b08);border:1px solid var(--border);border-radius:13px;overflow:hidden;box-shadow:var(--shadow);animation:cardReveal .85s .15s both}
+.panel-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:18px 21px;border-bottom:1px solid var(--border);color:var(--light-gold);font-weight:750;font-size:15px}
+.panel-title small{font-weight:400;color:var(--muted);font-size:11px}
+.table-wrap{width:100%;overflow-x:auto}
+.table-wrap::-webkit-scrollbar{display:none}
+table{width:100%;min-width:920px;border-collapse:collapse}
+th{background:var(--table-head);color:var(--light-gold);font-size:11px;text-transform:uppercase;letter-spacing:.7px;font-weight:750}
+th,td{text-align:left;padding:15px 14px;border-bottom:1px solid rgba(214,168,75,.16);font-size:12px}
+td{color:var(--text)}
+tbody tr{transition:.3s;animation:rowReveal .45s ease both}
+tbody tr:nth-child(2){animation-delay:.06s}tbody tr:nth-child(3){animation-delay:.12s}tbody tr:nth-child(4){animation-delay:.18s}
+@keyframes rowReveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+tbody tr:hover{background:rgba(214,168,75,.07)}
+.room-no{font-weight:800;color:var(--light-gold)}
+.price{color:var(--light-gold);font-weight:800;white-space:nowrap}
+.status{display:inline-block;padding:6px 10px;border-radius:20px;font-size:10px;font-weight:750;white-space:nowrap}
+.Available{background:rgba(22,131,74,.17);color:#83d99a;border:1px solid rgba(22,131,74,.3)}
+.Occupied{background:rgba(196,59,59,.17);color:#ffaaaa;border:1px solid rgba(196,59,59,.3)}
+.Reserved{background:rgba(214,168,75,.15);color:var(--light-gold);border:1px solid rgba(214,168,75,.3)}
+.Maintenance{background:rgba(110,75,145,.2);color:#d7b5ff;border:1px solid rgba(150,110,190,.3)}
+.actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.actions form{margin:0}
+.actions .btn{padding:7px 9px;font-size:10px}
+.alert{padding:12px 16px;border-radius:8px;margin-bottom:18px;font-size:13px;animation:alertReveal .5s ease both}
+@keyframes alertReveal{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+.success{background:rgba(22,131,74,.15);color:#83d99a;border:1px solid rgba(22,131,74,.35)}
+.error{background:rgba(196,59,59,.15);color:#ffaaaa;border:1px solid rgba(196,59,59,.35)}
+.empty{text-align:center;padding:48px 15px;color:var(--muted)}
+.empty b{display:block;font-size:43px;margin-bottom:12px;animation:emptyFloat 2.8s ease-in-out infinite}
+@keyframes emptyFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.empty strong{display:block;color:var(--light-gold);font-size:16px}
+.empty p{font-size:12px;margin:8px 0 18px}
+html[data-theme="light"] body,html[data-theme="light"] .rooms-page{background:var(--bg)!important;color:var(--text)!important}
+html[data-theme="light"] .panel,html[data-theme="light"] .stat{background:linear-gradient(145deg,#1b120d,#100b08)!important;color:var(--text)!important}
+html[data-theme="light"] td{color:var(--text)!important}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.rooms-page{width:100%;margin-left:0;padding:25px}}
+@media(max-width:650px){.rooms-page{padding:85px 15px 22px}.heading h1{font-size:23px}.stats{gap:11px}.stat{padding:16px}.stat strong{font-size:23px}.panel-title{padding:15px}.heading-icon{gap:9px}}
+@media(max-width:450px){.stats{grid-template-columns:1fr}.heading h1{font-size:21px}.icon-box{width:42px;height:42px;font-size:21px}.heading>.btn-gold{width:100%}}
+@media(max-width:360px){.rooms-page{padding-left:11px;padding-right:11px}.stat{padding:14px}.panel-title{padding:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media print{.rooms-page{width:100%;margin:0;padding:0;background:#fff!important;color:#000!important}.heading>.btn,.actions,.sidebar{display:none!important}.panel,.stat{background:#fff!important;color:#000!important;box-shadow:none!important;border:1px solid #ccc}.panel-title,th{background:#eee!important;color:#000!important}td,.room-no,.price,.heading h1,.heading p,.stat strong,.stat small{color:#000!important}.table-wrap{overflow:visible}table{min-width:0}}
+</style>
+
+<main class="rooms-page">
+
+    <div class="heading">
+        <div class="heading-icon">
+            <div class="icon-box">🛏️</div>
+            <div>
+                <h1>Room Management</h1>
+                <p>Manage all rooms of Royal Hotel.</p>
+            </div>
+        </div>
+        <a href="/admin/rooms/add" class="btn btn-gold">➕ Add New Room</a>
+    </div>
+
+    <% if (success) { %>
+        <div class="alert success">✅ <%= success %></div>
+    <% } %>
+
+    <% if (error) { %>
+        <div class="alert error">⚠️ <%= error %></div>
+    <% } %>
+
+    <section class="stats">
+        <div class="stat">
+            <small>🏨 Total Rooms</small>
+            <strong><%= totalRooms %></strong>
+            <span class="stat-icon">🛏️</span>
+        </div>
+        <div class="stat">
+            <small>🟢 Available</small>
+            <strong><%= availableRooms %></strong>
+            <span class="stat-icon">🔑</span>
+        </div>
+        <div class="stat">
+            <small>🔴 Occupied</small>
+            <strong><%= occupiedRooms %></strong>
+            <span class="stat-icon">👥</span>
+        </div>
+        <div class="stat">
+            <small>📅 Reserved</small>
+            <strong><%= reservedRooms %></strong>
+            <span class="stat-icon">📋</span>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-title">
+            <span>📋 All Hotel Rooms</span>
+            <small>Royal Hotel Room Records</small>
+        </div>
+
+        <% if (rooms && rooms.length > 0) { %>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Room No.</th>
+                        <th>Room Type</th>
+                        <th>Floor</th>
+                        <th>Price / Night</th>
+                        <th>Capacity</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                <% rooms.forEach(room => { %>
+                    <tr>
+                        <td class="room-no"># <%= room.roomNumber %></td>
+                        <td>🛏️ <%= room.roomType %></td>
+                        <td>🏢 <%= room.floor %></td>
+                        <td class="price">Rs. <%= Number(room.pricePerNight).toLocaleString('en-PK') %></td>
+                        <td>👤 <%= room.capacity %></td>
+                        <td>
+                            <span class="status <%= room.status %>"><%= room.status %></span>
+                        </td>
+                        <td>
+                            <div class="actions">
+                                <a class="btn btn-detail" href="/admin/rooms/<%= room._id %>">👁️ Details</a>
+                                <a class="btn btn-edit" href="/admin/rooms/<%= room._id %>/edit">✏️ Edit</a>
+                                <form action="/admin/rooms/<%= room._id %>/delete" method="POST" onsubmit="return confirm('Are you sure you want to delete this room?')">
+                                    <button class="btn btn-delete" type="submit">🗑️ Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                <% }) %>
+                </tbody>
+            </table>
+        </div>
+        <% } else { %>
+            <div class="empty">
+                <b>🛏️</b>
+                <strong>No Rooms Found</strong>
+                <p>Add your first Royal Hotel room.</p>
+                <a href="/admin/rooms/add" class="btn btn-gold">➕ Add Room</a>
+            </div>
+        <% } %>
+    </section>
+</main>
+
+<%- include('../../partials/footer') %>
