@@ -45,11 +45,8 @@ import userRoomRoutes from "./routers/userRoomRoutes.js";
 import userRoomServiceRoutes from "./routers/userRoomServiceRoutes.js";
 import userBookingRoutes from "./routers/userBookingRoutes.js";
 import userEventRoutes from "./routers/userEventRoutes.js";
-import offerRoutes from "./routers/offerRoutes.js";
 import reviewRoutes from "./routers/reviewRoutes.js";
 import userFoodRoutes from "./routers/userFoodRoutes.js";
-
-// USER FOOD ORDER ROUTER
 import userFoodOrderRoutes from "./routers/userFoodOrderRoutes.js";
 
 // ==========================================
@@ -82,19 +79,22 @@ app.use(express.static(path.join(__dirname, "public")));
 
 // ==========================================
 // SESSION MIDDLEWARE
-// FOOD CART + CUSTOMER ORDER SESSION
 // ==========================================
-app.use(session({
-    secret: process.env.SESSION_SECRET || "royal-hotel-session-secret-change-this",
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-        maxAge: 24 * 60 * 60 * 1000,
-        httpOnly: true,
-        sameSite: "lax",
-        secure: process.env.NODE_ENV === "production"
-    }
-}));
+app.use(
+    session({
+        secret:
+            process.env.SESSION_SECRET ||
+            "royal-hotel-session-secret-change-this",
+        resave: false,
+        saveUninitialized: false,
+        cookie: {
+            maxAge: 24 * 60 * 60 * 1000,
+            httpOnly: true,
+            sameSite: "lax",
+            secure: process.env.NODE_ENV === "production"
+        }
+    })
+);
 
 // ==========================================
 // CURRENT PATH
@@ -147,7 +147,9 @@ app.use("/admin/facilities", facilityRoutes);
 app.use("/admin/food-categories", foodCategoryRoutes);
 app.use("/admin/food-items", foodItemRouter);
 
-// Existing Admin Food Orders
+// ==========================================
+// ADMIN FOOD ORDERS
+// ==========================================
 app.use("/", foodOrderRoutes);
 
 app.use("/", housekeepingRoutes);
@@ -175,18 +177,15 @@ app.use("/", userRoomRoutes);
 app.use("/", userRoomServiceRoutes);
 app.use("/", userBookingRoutes);
 app.use("/", userEventRoutes);
-app.use("/", offerRoutes);
 app.use("/", userFoodRoutes);
 
 // ==========================================
 // USER FOOD ORDER ROUTES
-// CART / CHECKOUT / MY ORDERS
 // ==========================================
 app.use("/", userFoodOrderRoutes);
 
 // ==========================================
 // LAUNDRY ROUTES
-// USER ADD / ADMIN VIEW SAME DATABASE RECORDS
 // ==========================================
 app.use("/", laundryRoutes);
 
@@ -222,8 +221,6 @@ app.get("/user/services", (req, res) => {
         title: "Royal Hotel - Services"
     });
 });
-
-// Contact page is handled by userContactRoutes.js
 
 // ==========================================
 // HEALTH CHECK

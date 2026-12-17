@@ -1,10 +1,11 @@
 
-import Offer from "../models/Offer.js";
+import Offer from "../models/offer.js";
 
 const BASE_URL = "/user/offers";
 
 const isValidId = (id) => /^[0-9a-fA-F]{24}$/.test(id);
 
+// DISPLAY STATUS
 function getDisplayStatus(offer) {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -22,6 +23,7 @@ function getDisplayStatus(offer) {
     return "Active";
 }
 
+// PREPARE DATA
 function prepareOfferData(body) {
     return {
         offerTitle: body.offerTitle?.trim(),
@@ -38,14 +40,12 @@ function prepareOfferData(body) {
     };
 }
 
+// VALIDATION
 function validateOfferData(data) {
     if (
         !data.offerTitle ||
         !data.description ||
         !data.discountType ||
-        data.discountValue === undefined ||
-        data.discountValue === null ||
-        data.discountValue === "" ||
         !data.startDate ||
         !data.endDate
     ) {
@@ -93,12 +93,12 @@ function validateOfferData(data) {
     return null;
 }
 
-// USER: Offers Index
+// GET ALL OFFERS
 export const getAllOffers = async (req, res) => {
     try {
         const offers = await Offer.find().sort({ createdAt: -1 });
 
-        const formattedOffers = offers.map(offer => ({
+        const formattedOffers = offers.map((offer) => ({
             ...offer.toObject(),
             displayStatus: getDisplayStatus(offer)
         }));
@@ -115,7 +115,7 @@ export const getAllOffers = async (req, res) => {
     }
 };
 
-// USER: Add Offer Page
+// ADD OFFER PAGE
 export const getAddOffer = (req, res) => {
     res.render("user/offers/add", {
         title: "Add Offer | Royal Hotel",
@@ -123,7 +123,7 @@ export const getAddOffer = (req, res) => {
     });
 };
 
-// USER: Save New Offer
+// CREATE OFFER
 export const createOffer = async (req, res) => {
     try {
         const data = prepareOfferData(req.body);
@@ -151,7 +151,7 @@ export const createOffer = async (req, res) => {
     }
 };
 
-// USER: Offer Details
+// OFFER DETAILS
 export const getOfferDetails = async (req, res) => {
     try {
         if (!isValidId(req.params.id)) {
@@ -175,7 +175,7 @@ export const getOfferDetails = async (req, res) => {
     }
 };
 
-// USER: Edit Offer Page
+// EDIT OFFER PAGE
 export const getEditOffer = async (req, res) => {
     try {
         if (!isValidId(req.params.id)) {
@@ -199,7 +199,7 @@ export const getEditOffer = async (req, res) => {
     }
 };
 
-// USER: Update Offer
+// UPDATE OFFER
 export const updateOffer = async (req, res) => {
     try {
         if (!isValidId(req.params.id)) {
@@ -231,13 +231,6 @@ export const updateOffer = async (req, res) => {
         );
     } catch (error) {
         console.error("Update Offer Error:", error);
-
-        const offer = await Offer.findById(req.params.id);
-
-        res.status(400).render("user/offers/edit", {
-            title: "Edit Offer | Royal Hotel",
-            offer,
-            error: error.message
-        });
+        res.status(500).send("Unable to update offer.");
     }
 };

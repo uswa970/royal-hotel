@@ -80,7 +80,8 @@ offerSchema.pre("validate", function () {
     }
 });
 
-const Offer = mongoose.models.Offer ||
+const Offer =
+    mongoose.models.Offer ||
     mongoose.model("Offer", offerSchema);
 
 export default Offer;
