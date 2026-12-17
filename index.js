@@ -74,7 +74,6 @@ app.set("views", path.join(__dirname, "views"));
 // ==========================================
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-
 app.use(express.static(path.join(__dirname, "public")));
 
 // ==========================================
@@ -151,7 +150,6 @@ app.use("/admin/food-items", foodItemRouter);
 // ADMIN FOOD ORDERS
 // ==========================================
 app.use("/", foodOrderRoutes);
-
 app.use("/", housekeepingRoutes);
 app.use("/", roomRoutes);
 app.use("/", kitchenRoutes);
@@ -263,7 +261,6 @@ const startServer = async () => {
         app.listen(PORT, () => {
             console.log(`Welcome: http://localhost:${PORT}`);
         });
-
     } catch (error) {
         console.error("Server Startup Failed:", error.message);
         process.exit(1);
